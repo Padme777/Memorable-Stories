@@ -156,12 +156,12 @@ function liveBadge(g,x,y,s=1){rr(g,x,y,150*s,58*s,10*s);fill(g,'#e91e3a');stroke
 function bgWall(g,top,bot){g.fillStyle=grad(g,0,H,[[0,top],[1,bot]]);g.fillRect(0,0,W,H)}
 function bedroom(g,t,o={}){ // the anchor set: purple room, LED strip, window, desk + chair
  bgWall(g,'#2a1850','#160c2c');g.fillStyle='rgba(58,214,255,.9)';g.fillRect(0,560,W,10);glowCircle(g,540,565,700,'rgba(58,214,255,.18)');
- // window
- rr(g,640,640,330,420,12);fill(g,'#0c1438');stroke(g,10);g.fillStyle='#ffffff';const r=rnd(5);for(let i=0;i<14;i++){g.globalAlpha=.6;g.fillRect(660+r()*290,660+r()*380,3,3)}g.globalAlpha=1;
- g.beginPath();g.moveTo(805,640);g.lineTo(805,1060);g.moveTo(640,850);g.lineTo(970,850);stroke(g,8);
- if(o.police){g.save();rr(g,650,650,310,400,8);g.clip();lights(g,805,850,t,o.police);g.restore()}
- // posters
- rr(g,90,640,230,300,8);fill(g,'#ffd23a');stroke(g,8);txt(g,'GG',205,790,110,'#0b1030');
+ // window on the LEFT wall (the door lives on the right, never overlapping)
+ const wx=o.wx??90;rr(g,wx,640,330,420,12);fill(g,'#0c1438');stroke(g,10);g.fillStyle='#ffffff';const r=rnd(5);for(let i=0;i<14;i++){g.globalAlpha=.6;g.fillRect(wx+20+r()*290,660+r()*380,3,3)}g.globalAlpha=1;
+ if(o.police){g.save();rr(g,wx+10,650,310,400,8);g.clip();lights(g,wx+165,850,t,o.police);g.restore()}
+ g.beginPath();g.moveTo(wx+165,640);g.lineTo(wx+165,1060);g.moveTo(wx,850);g.lineTo(wx+330,850);stroke(g,8);
+ // LED hex panels between the window and the door
+ for(let i=0;i<4;i++){const hx=500+i*70,hy=720+(i%2)*60;g.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;g.lineTo(hx+Math.cos(a)*34,hy+Math.sin(a)*34)}g.closePath();fill(g,['#3ad6ff','#9b6bff','#ff3a4e','#3ad6ff'][i]);stroke(g,5)}
  // floor
  g.fillStyle=grad(g,1400,H,[[0,'#3a2860'],[1,'#1a1030']]);g.fillRect(0,1400,W,H-1400)}
 
@@ -181,19 +181,44 @@ function S_hook(g,lt,t){ // 0 - 4.73: huge excited face + giant cheque, then the
   const pk=ease(seg(lt,3.55,3.95));person(g,{...BUG,x:lerp(1300,860,pk),y:1720,s:230,expr:'smug',mouth:'grin',blink:blinkAt(t,2),arms:'shrug',look:-1},lt);
   if(lt>4.15){const sp=back(seg(lt,4.15,4.45));g.save();g.translate(540,1000);g.scale(sp,sp);txt(g,'?',0,0,260,'#ffd23a','center',14);g.restore()}}}
 
-function stadium(g,lt,t){ // tennis bowl at night: crowd rings, stage with 100 booths, giant screens
- bgWall(g,'#05081a','#0c1640');const r=rnd(21);
- for(let ring=0;ring<6;ring++){const ry=780+ring*120,rx=900+ring*160;g.beginPath();g.ellipse(540,ry+300,rx,220+ring*60,0,Math.PI,0);g.lineWidth=110;g.strokeStyle=ring%2?'#16224e':'#1c2a5e';g.stroke();
-  for(let i=0;i<70;i++){const a=Math.PI+r()*Math.PI,px=540+Math.cos(a)*rx,py=ry+300+Math.sin(a)*(220+ring*60);g.fillStyle=['#ffd23a','#3ad6ff','#ff3a4e','#fff'][i%4];g.globalAlpha=.35+.65*Math.abs(Math.sin(lt*4+i));g.fillRect(px,py-8,6,6)}}
- g.globalAlpha=1;
- for(const [x,c] of [[200,'rgba(58,214,255,.25)'],[880,'rgba(255,58,78,.22)']]){g.save();g.translate(x,0);g.rotate(Math.sin(lt*.8+x)*.25);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(-180,1500);g.lineTo(180,1500);g.fill();g.restore()}
- // giant screen
- rr(g,240,560,600,340,16);fill(g,'#0a0a14');stroke(g,10);g.save();rr(g,256,576,568,308,10);g.clip();cover(g,IMG.c1_og3,540,730,.32);g.restore();
- // stage + booths
- g.beginPath();g.ellipse(540,1420,560,150,0,0,7);fill(g,'#1a1a30');stroke(g,10);
- for(let row=0;row<3;row++)for(let i=0;i<9;i++){const x=150+i*97+row*20,y=1330+row*70;rr(g,x,y,70,46,6);fill(g,['#3ad6ff','#9b6bff','#ff3a4e'][row]);stroke(g,4)}
- // screaming fans in the foreground, arms up, bouncing
- for(let i=0;i<5;i++){const fx=90+i*225;person(g,{skin:['#f2c9a4','#c98a63','#e8b890','#a8714a','#f0c8a0'][i],hair:'#2a1a10',hood:['#3ad6ff','#ffd23a','#9b6bff','#ff3a4e','#2ad48a'][i],x:fx,y:2150+Math.abs(Math.sin(lt*7+i))*-30,s:190,expr:'excited',mouth:'open',arms:'up',blink:blinkAt(t,30+i),noShadow:true},lt)}}
+// one simplified fan (crowds of hundreds): shirt bean, head, two waving stick arms; face=true draws eyes + open mouth
+const SKINS=['#f2c9a4','#c98a63','#e8b890','#a8714a','#f0c8a0','#8a5a3a'],SHIRTS=['#3ad6ff','#ffd23a','#9b6bff','#ff3a4e','#2ad48a','#ffffff','#ff8a3a'];
+function fan(g,x,y,s,i,t,face){const ph=i*1.7,jump=Math.max(0,Math.sin(t*7+ph))*s*.35,yy=y-jump,up=Math.sin(t*9+ph);
+ g.lineCap='round';for(const sx of [-1,1]){const hx=x+sx*s*(.55+.15*Math.sin(t*11+ph+sx)),hy=yy-s*(1.55+.25*up);g.beginPath();g.moveTo(x+sx*s*.3,yy-s*.6);g.lineTo(hx,hy);g.lineWidth=Math.max(2,s*.16);g.strokeStyle=INK;g.stroke();g.lineWidth=Math.max(1,s*.09);g.strokeStyle=SHIRTS[i%7];g.stroke()}
+ rr(g,x-s*.38,yy-s*.75,s*.76,s*.85,s*.3);fill(g,SHIRTS[i%7]);if(s>14)stroke(g,s*.07);
+ g.beginPath();g.arc(x,yy-s*1.05,s*.34,0,7);fill(g,SKINS[i%6]);if(s>14)stroke(g,s*.06);
+ if(face&&s>16){g.fillStyle=INK;for(const sx of [-1,1]){g.beginPath();g.arc(x+sx*s*.12,yy-s*1.1,s*.05,0,7);g.fill()}g.beginPath();g.ellipse(x,yy-s*.94,s*.09,s*.08+.04*s*Math.abs(up),0,0,7);fill(g,'#5a1a2a')}
+ if(!face){g.beginPath();g.arc(x,yy-s*1.12,s*.3,Math.PI*1.05,Math.PI*1.95);g.lineWidth=s*.16;g.strokeStyle=['#2a1a10','#6a3e1e','#c8a060','#1a1a2a'][i%4];g.stroke()}}
+// four-sided jumbotron cube hanging over centre court: front + two angled sides, each a live screen
+function jumbotron(g,cx,cy,w,h,t){const d=w*.32;
+ g.strokeStyle='#9aa8c8';g.lineWidth=4;for(const sx of [-.4,.4]){g.beginPath();g.moveTo(cx+sx*w,0);g.lineTo(cx+sx*w,cy-h/2);g.stroke()}
+ const face=(pts,img,ox,dark)=>{g.save();g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),bx=Math.min(...xs),by=Math.min(...ys),bw=Math.max(...xs)-bx,bh=Math.max(...ys)-by;const s=Math.max(bw/img.width,bh/img.height)*1.25;
+  g.drawImage(img,bx+bw/2-img.width*s/2+ox,by+bh/2-img.height*s/2,img.width*s,img.height*s);g.fillStyle=`rgba(0,0,20,${dark})`;g.fillRect(bx,by,bw,bh);g.restore();
+  g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.lineWidth=10;g.strokeStyle='#05071a';g.stroke()};
+ const L=cx-w/2,R=cx+w/2,T=cy-h/2,B=cy+h/2;
+ face([[L-d,T+h*.08],[L,T],[L,B],[L-d,B-h*.08]],IMG.c1_og1,Math.sin(t*.5)*30,.35);
+ face([[R,T],[R+d,T+h*.08],[R+d,B-h*.08],[R,B]],IMG.c1_og2,Math.sin(t*.5)*-30,.35);
+ face([[L,T],[R,T],[R,B],[L,B]],IMG.c1_og3,Math.sin(t*.7)*40,0);
+ rr(g,L-d,B+6,w+2*d,44,8);fill(g,'#0b1030');stroke(g,6);g.save();rr(g,L-d,B+6,w+2*d,44,8);g.clip();const msg='★ SOLO FINALS ★ NEW YORK ';g.font='900 28px MSD';const mw=g.measureText(msg).width;const off=(t*200)%mw;for(let k=0;k*mw<w+2*d+mw;k++)txt(g,msg,L-d+k*mw-off,B+30,28,'#3ad6ff','left');g.restore()}
+function stadium(g,lt,t){ // Arthur Ashe at night: hundreds of fans, a four-sided screen over the stage, camera pulls back to reveal the bowl
+ const z=lerp(1.55,1,ease(seg(lt,0,3.2)));g.save();g.translate(540,720);g.scale(z,z);g.translate(-540,-720);
+ bgWall(g,'#03050f','#0a1236');const r=rnd(21);
+ // sweeping beams
+ for(const [x,c,p] of [[120,'rgba(58,214,255,.20)',0],[540,'rgba(255,255,255,.12)',2],[960,'rgba(255,58,78,.18)',4]]){g.save();g.translate(x,-40);g.rotate(Math.sin(lt*.9+p)*.35);g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(-200,1400);g.lineTo(200,1400);g.fill();g.restore()}
+ // far side of the bowl: tiny fans facing us, rows rising toward the rim, phone lights twinkling
+ for(let row=0;row<9;row++){const y=1040-row*44,s=20-row*1.3,n=Math.ceil(W*1.6/(s*1.25));for(let i=0;i<n;i++){const x=-300+i*s*1.25+(row%2)*s*.6;fan(g,x,y,s,i+row*31,t,true)}}
+ for(let i=0;i<90;i++){const x=-280+r()*1640,y=650+r()*380;g.globalAlpha=.3+.7*Math.abs(Math.sin(lt*3+i*1.3));g.fillStyle='#fff';g.fillRect(x,y,4,4)}g.globalAlpha=1;
+ // centre court stage with the booths
+ g.beginPath();g.moveTo(140,1180);g.lineTo(940,1180);g.lineTo(1040,1300);g.lineTo(40,1300);g.closePath();fill(g,'#1a2a6a');stroke(g,8);
+ g.fillStyle='rgba(58,214,255,.5)';g.fillRect(40,1296,1000,8);
+ for(let row=0;row<2;row++)for(let i=0;i<12;i++){const x=150+i*66+row*22-row*11,y=1110+row*80;rr(g,x,y,50,40,5);fill(g,'#101420');stroke(g,4);g.fillStyle=['#3ad6ff','#9b6bff','#ff3a4e'][(i+row)%3];g.fillRect(x+6,y+6,38,22)}
+ jumbotron(g,540,660,400,250,lt);
+ g.restore();
+ // near side: a sea of fans seen from behind, arms up, bouncing - big, so you feel the noise
+ for(let row=0;row<5;row++){const y=1500+row*110,s=48+row*22,n=Math.ceil(W/(s*1.15))+2;for(let i=0;i<n;i++){const x=-s+i*s*1.15+(row%2)*s*.55;fan(g,x,y,s,i*7+row*13,t,false)}}
+ for(let i=0;i<4;i++){const fx=150+i*260;person(g,{skin:SKINS[i],hair:'#2a1a10',hood:SHIRTS[(i+2)%7],x:fx,y:2240-Math.abs(Math.sin(lt*7+i))*40,s:200,expr:'excited',mouth:'open',arms:'up',blink:blinkAt(t,30+i),look:i<2?1:-1,noShadow:true},lt)}
+ confetti(g,lt,0,11,40)}
 
 function booths(g,lt,t){ // you're one of the 99: three booths; each nameplate pops when its name is spoken, Bugha's glows
  bgWall(g,'#070a1e','#121a40');glowCircle(g,540,1000,700,'rgba(58,214,255,.12)');
@@ -205,17 +230,30 @@ function booths(g,lt,t){ // you're one of the 99: three booths; each nameplate p
   if(k>0){g.save();g.translate(0,810);g.scale(k,k);rr(g,-150,-48,300,96,12);fill(g,name==='BUGHA'?'#ffd23a':'#0b1030');stroke(g,8,'#3ad6ff');fitTxt(g,name,0,0,58,270,name==='BUGHA'?'#0b1030':'#fff');g.restore()}
   g.restore();rr(g,x-170,1420,340,40,8);fill(g,'#1a1a30');stroke(g,6)})}
 
-function gameOne(g,lt,t){ // official art + "#1" banner slam
- const sc=1.02+lt*.02;cover(g,IMG.c1_og2,540,960,sc);g.fillStyle='rgba(10,8,30,.25)';g.fillRect(0,0,W,H);
- const k=back(seg(lt,.35,.7));g.save();g.translate(540,1350);g.rotate(-.06);g.scale(k,k);rr(g,-420,-130,840,260,24);fill(g,'#ffd23a');stroke(g,12);txt(g,'#1  BUGHA',0,6,130,'#0b1030');g.restore()}
+// our own drawn "#1 VICTORY ROYALE" screen (game-style lettering, no logo): blue burst, gold #1, white banner text
+function victory(g,lt,t0,cy,sub){const k=back(seg(lt,t0,t0+.35)),a=clamp((lt-t0)/.15);if(a<=0)return;
+ g.save();g.globalAlpha=a*.72;const gr=g.createRadialGradient(540,cy,40,540,cy,900);gr.addColorStop(0,'rgba(80,140,255,.85)');gr.addColorStop(1,'rgba(10,8,60,.9)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.globalAlpha=a*.35;for(let i=0;i<24;i++){g.save();g.translate(540,cy);g.rotate(i/24*Math.PI*2+lt*.25);g.fillStyle='#bfe0ff';g.beginPath();g.moveTo(0,0);g.lineTo(1500,-50);g.lineTo(1500,50);g.fill();g.restore()}g.restore();
+ g.save();g.translate(540,cy);g.scale(k,k);
+ txt(g,'#1',0,-170,300,'#ffd23a','center',22,'#3a1a00');
+ g.save();g.transform(1,0,-.12,1,0,0);rr(g,-500,-20,1000,150,10);fill(g,'#6a2ad0');stroke(g,10,'#05071a');g.restore();
+ txt(g,'VICTORY ROYALE',0,58,110,'#ffffff','center',14,'#2a0a60');
+ if(sub)txt(g,sub,0,200,54,'#bfe0ff','center',10,'#05071a');g.restore()}
 
-function lobby(g,lt,t){ // the real game-1 kill (Kreo, shockwave on the high ground), then the elimination count climbs through games 2-4
- cover(g,IMG.c1_og3,540,960,1.05+lt*.02);g.fillStyle='rgba(8,6,24,.45)';g.fillRect(0,0,W,H);
- const k=back(seg(lt,.05,.35));g.save();g.translate(540,700);g.scale(k,k);rr(g,-470,-70,940,140,16);fill(g,'rgba(11,16,48,.95)');stroke(g,8,'#ffd23a');txt(g,'BUGHA',-270,4,72,'#ffd23a');txt(g,'⟶',-40,4,72,'#fff');txt(g,'KREO',220,4,72,'#ff7a8a');g.restore();
- if(lt>.2)txt(g,'GAME 1 · SHOCKWAVE ON THE HIGH GROUND',540,810,36,'#3ad6ff');
+function gameOne(g,lt,t){ // a firefight in game one... then the #1 VICTORY ROYALE slams in
+ cover(g,IMG.c1_og3,540,960,1.06+lt*.03,0,Math.sin(lt*2)*10);g.fillStyle='rgba(10,8,30,.2)';g.fillRect(0,0,W,H);
+ if(lt<.45){g.save();g.translate(540,960);g.strokeStyle='#fff';g.lineWidth=6;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){g.beginPath();g.moveTo(dx*22,dy*22);g.lineTo(dx*60,dy*60);g.stroke()}g.restore()}
+ victory(g,lt,.4,1150,'BUGHA')}
+
+function lobby(g,lt,t){ // real World Cup kill feed with names kids know, while Bugha's elimination count climbs through games 2-4
+ cover(g,IMG.c1_og2,540,960,1.05+lt*.03);g.fillStyle='rgba(8,6,24,.5)';g.fillRect(0,0,W,H);
+ // kill feed (all real World Cup Solo Finals eliminations)
+ const F=[[.1,'KING','TFUE'],[.75,'PSALM','MONGRAAL'],[1.4,'BUGHA','KREO']];
+ F.forEach(([t0,a,b],i)=>{const k=ease(seg(lt,t0,t0+.25));if(k<=0)return;const y=600+i*104,x=lerp(-700,0,k);g.save();g.translate(x,0);
+  rr(g,60,y,960,88,14);fill(g,'rgba(11,16,48,.92)');stroke(g,6,a==='BUGHA'?'#ffd23a':'#3ad6ff');txt(g,a,330,y+46,60,a==='BUGHA'?'#ffd23a':'#fff','right');txt(g,'⟶',420,y+46,56,'#fff');txt(g,b,510,y+46,60,'#ff7a8a','left');g.restore()});
  const games=[[.9,'GAME 2'],[1.6,'GAME 3'],[2.3,'GAME 4']];let gl='GAME 1';for(const [tt,l] of games)if(lt>=tt)gl=l;
  const el=Math.round(lerp(9,18,ease(seg(lt,.8,2.9))));
- rr(g,170,960,740,300,26);fill(g,'rgba(11,16,48,.95)');stroke(g,10,'#3ad6ff');txt(g,gl,540,1030,52,'#fff');txt(g,'ELIMINATIONS',540,1095,44,'#3ad6ff');txt(g,String(el),540,1190,120,'#ffd23a');
+ rr(g,170,960,740,300,26);fill(g,'rgba(11,16,48,.95)');stroke(g,10,'#ffd23a');txt(g,gl,540,1030,52,'#fff');txt(g,'BUGHA ELIMINATIONS',540,1095,44,'#3ad6ff');txt(g,String(el),540,1190,120,'#ffd23a');
  rr(g,300,1420,480,150,18);fill(g,'#ff3a4e');stroke(g,10);txt(g,'BACK TO LOBBY',540,1497,70,'#fff');
  for(let i=0;i<7;i++){const a=seg(lt,.5+i*.35,1.3+i*.35);if(a<=0||a>=1)continue;const x=lerp(120+i*140,540,a),y=lerp(1900,1495,a)-Math.sin(a*Math.PI)*260;
   g.save();g.translate(x,y);g.rotate(a*6);person(g,{skin:'#f0c8a0',hair:'#2a1a10',hood:['#9b6bff','#2ad48a','#3ad6ff'][i%3],x:0,y:90,s:70*(1-a*.6),expr:'shock',mouth:'o',arms:'up',noShadow:true},lt);g.restore()}}
@@ -232,7 +270,7 @@ function score(g,lt,t){ // 59 vs 33 bars
  txt(g,'FINAL SCORE',540,620,80,'#3ad6ff');
  rr(g,140,780,800*k1*(59/59),190,20);fill(g,'#ffd23a');stroke(g,10);txt(g,'BUGHA',190,875,70,'#0b1030','left');txt(g,String(Math.round(59*k1)),910,875,110,'#0b1030','right');
  if(k2>0){rr(g,140,1040,800*k2*(33/59),190,20);fill(g,'#c8c8d8');stroke(g,10);txt(g,'PSALM',190,1135,64,'#0b1030','left');txt(g,String(Math.round(33*k2)),140+800*k2*(33/59)+30,1135,96,'#c8c8d8','left',10)}
- if(lt>.9){person(g,{...BUG,x:780,y:1820,s:230,expr:'smug',mouth:'grin',blink:blinkAt(t,3),arms:'up',bob:Math.sin(lt*8)*10},lt)}}
+ if(lt>.9){const k=ease(seg(lt,.9,1.3));person(g,{...BUG,x:830,y:1910+(1-k)*500,s:185,expr:'smug',mouth:'grin',blink:blinkAt(t,3),arms:'up',bob:Math.sin(lt*8)*10},lt)}}
 
 function vbucks(g,lt,t){ // the cheque turns into a mountain of coins and a rolling counter
  bgWall(g,'#0a1a50','#040a24');glowCircle(g,540,1100,850,'rgba(58,184,255,.35)');const r=rnd(77);
@@ -250,15 +288,27 @@ function tv(g,lt,t){ // live TV interview: host asks, shy kid answers "a new des
  rr(g,40,1440,1000,130,10);fill(g,'#e91e3a');stroke(g,8);txt(g,ans?'"…PROBABLY A NEW DESK"':'WHAT WILL YOU BUY?',540,1507,58,'#fff');liveBadge(g,60,1600,1);
  if(lt>2.9){const k=back(seg(lt,2.9,3.3));g.save();g.translate(800,1000);g.scale(k*.55,k*.55);desk(g,0,0,520,{top:'#a07a52'});g.restore()}}
 
-function stream(g,lt,t){ // two weeks later: streaming in his room, dad bursts in, police lights at the window
- const pol=seg(lt,2.6,3.2);bedroom(g,t,{police:pol});
- desk(g,420,1500,700,{monitor:true,screen:(gg,x0,y0,w0,h0)=>{cover(gg,IMG.c1_og1,x0+w0/2,y0+h0/2,.3);liveBadge(gg,x0+10,y0+10,.7)}});
+// live gameplay on a screen: art pans + shakes, crosshair, shots, storm creeping, HP bar
+function gameplay(gg,x0,y0,w0,h0,lt,o={}){const img=o.img||IMG.c1_og3,s=Math.max(w0/img.width,h0/img.height)*1.35,px=Math.sin(lt*.9)*w0*.12+(Math.sin(lt*17)>.7?6:0);
+ gg.drawImage(img,x0+w0/2-img.width*s/2+px,y0+h0/2-img.height*s/2,img.width*s,img.height*s);
+ if(o.storm){gg.fillStyle=`rgba(150,40,220,${.25+.45*o.storm})`;gg.fillRect(x0,y0,w0*o.storm*1.1,h0)}
+ const cx=x0+w0/2,cy=y0+h0/2;gg.strokeStyle='#fff';gg.lineWidth=3;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){gg.beginPath();gg.moveTo(cx+dx*8,cy+dy*8);gg.lineTo(cx+dx*22,cy+dy*22);gg.stroke()}
+ if(!o.storm&&Math.sin(lt*13)>.6){gg.fillStyle='rgba(255,230,120,.9)';gg.beginPath();gg.arc(cx+w0*.18,cy+h0*.22,12,0,7);gg.fill()}
+ const hp=o.hp??1;gg.fillStyle='#111';gg.fillRect(x0+12,y0+h0-26,w0*.4,14);gg.fillStyle=hp>.35?'#2ad48a':'#ff3a4e';gg.fillRect(x0+12,y0+h0-26,w0*.4*hp,14)}
+function stream(g,lt,t){ // two weeks later: streaming in his room (camera pushes over his shoulder), dad bursts in, police lights at the window
+ const pol=seg(lt,2.6,3.2),z=lerp(1.25,1,ease(seg(lt,0,1.3)));g.save();g.translate(420,1250);g.scale(z,z);g.translate(-420,-1250);
+ bedroom(g,t,{police:pol});
+ rr(g,200,1075,540,300,14);fill(g,'#101420');stroke(g,8);g.save();rr(g,212,1087,516,276,8);g.clip();gameplay(g,212,1087,516,276,lt);g.restore();liveBadge(g,222,1097,.6);
+ const vw=Math.round(lerp(1203,1247,seg(lt,0,3)));rr(g,560,1097,155,40,8);fill(g,'rgba(0,0,0,.6)');txt(g,'👁 '+vw.toLocaleString('en-US'),638,1118,26,'#fff');
+ desk(g,420,1560,700);rr(g,300,1490,240,30,6);fill(g,'#1a1a28');stroke(g,5);
  chair(g,420,1880,320);
- const look=lt>1.6?1:0;person(g,{...BUG,x:420,y:1830,s:230,expr:lt>2.6?'shock':'focus',mouth:lt>2.6?'o':'flat',blink:blinkAt(t,4),arms:lt>1.6?'down':'keys',look,seated:true,noShadow:true},lt);
- // the door opens on the right and dad leans in
- const dk=ease(seg(lt,1.2,1.6));rr(g,820,900,240,620,8);fill(g,'#0a0618');g.save();g.translate(1060,900);g.scale(1-dk*.85,1);rr(g,-240,0,240,620,8);fill(g,'#7a5a3a');stroke(g,8);g.beginPath();g.arc(-200,320,14,0,7);fill(g,'#ffd23a');g.restore();
- if(dk>.3)person(g,{...DAD,x:950,y:1520,s:200,expr:'shock',mouth:talk(lt,lt>1.7&&lt<3.4)||'o',blink:blinkAt(t,70),arms:'door',look:-1},lt);
- if(pol>0){g.save();g.globalCompositeOperation='screen';lights(g,800,900,t,pol*.6);g.restore()}}
+ const look=lt>1.6?1:0,typing=lt<1.6;person(g,{...BUG,x:420,y:1830,s:230,expr:lt>2.6?'shock':'focus',mouth:lt>2.6?'o':'flat',blink:blinkAt(t,4),arms:typing?'keys':'down',look,seated:true,noShadow:true,bob:typing?Math.abs(Math.sin(lt*16))*-6:0},lt);
+ // door in the right wall: frame, dark gap, slab swinging open; dad steps into the gap
+ const dk=ease(seg(lt,1.2,1.6));rr(g,800,880,250,640,6);fill(g,'#5a3a2a');stroke(g,8);rr(g,815,895,220,625,4);fill(g,'#ffcf8a');
+ if(dk>.3)person(g,{...DAD,x:925,y:1515,s:175,expr:'shock',mouth:talk(lt,lt>1.7&&lt<3.4)||'o',blink:blinkAt(t,70),arms:'door',look:-1},lt);
+ g.save();g.translate(1035,895);g.scale(1-dk*.82,1);rr(g,-220,0,220,625,4);fill(g,'#8a6444');stroke(g,7);rr(g,-190,40,160,230,4);stroke(g,4,'#6a4a30');rr(g,-190,320,160,250,4);stroke(g,4,'#6a4a30');g.beginPath();g.arc(-195,330,13,0,7);fill(g,'#ffd23a');stroke(g,3);g.restore();
+ g.restore();
+ if(pol>0){g.save();g.globalCompositeOperation='screen';lights(g,255,850,t,pol*.6);g.restore()}}
 
 function surround(g,lt,t){ // armed police at the door: the house is surrounded
  bgWall(g,'#040818','#0a1030');const r=rnd(12);g.fillStyle='#fff';for(let i=0;i<40;i++){g.globalAlpha=.5;g.fillRect(r()*W,r()*700,3,3)}g.globalAlpha=1;
@@ -281,7 +331,8 @@ function surround(g,lt,t){ // armed police at the door: the house is surrounded
 
 function swatted(g,lt,t){ // here's the thing (night blue): the stream keeps running, the chair is empty
  bgWall(g,'#04081c','#0a1438');g.save();g.globalCompositeOperation='screen';lights(g,540,700,t,.35);g.restore();
- rr(g,60,560,960,560,16);fill(g,'#05071a');stroke(g,10,'#3ad6ff');g.save();rr(g,76,576,928,528,10);g.clip();cover(g,IMG.c1_og3,540,840,.5);g.restore();liveBadge(g,90,590);
+ rr(g,60,560,960,560,16);fill(g,'#05071a');stroke(g,10,'#3ad6ff');g.save();rr(g,76,576,928,528,10);g.clip();const st=ease(seg(lt,.2,2.4));gameplay(g,76,576,928,528,lt,{img:IMG.c1_og2,storm:st,hp:1-st*.92});g.restore();liveBadge(g,90,590);
+ if(lt>1.4){const k=back(seg(lt,1.4,1.7));g.save();g.translate(300,700);g.scale(k,k);rr(g,-200,-36,400,72,10);fill(g,'rgba(150,40,220,.95)');stroke(g,5);txt(g,'IN THE STORM',0,3,44,'#fff');g.restore()}
  // webcam box: empty chair
  rr(g,620,880,360,220,12);fill(g,'#1a1040');stroke(g,6);chair(g,800,1080,150,'#2a2a3a');
  const ak=back(seg(lt,.6,.95));g.save();g.translate(800,980);g.scale(ak,ak);rr(g,-110,-45,220,90,14);fill(g,'#ff3a4e');stroke(g,6);txt(g,'AFK',0,4,64,'#fff');g.restore();
@@ -295,12 +346,13 @@ function frontDoor(g,lt,t){ // the officer at the door recognises him: he's the 
  g.fillStyle='#1a1430';g.fillRect(0,1600,W,320);
  person(g,{...BUG,x:470,y:1590,s:170,expr:lt<.9?'shock':'worried',mouth:lt<.9?'o':'smile',blink:blinkAt(t,5),arms:'up',look:1},lt);
  const rec=lt>.9;person(g,{...COP,x:800,y:1780,s:250,expr:rec?'excited':'focus',mouth:rec?'grin':'flat',blink:blinkAt(t,80),arms:rec?'wave':'down',look:-1},lt);
- if(rec){const k=back(seg(lt,.9,1.2));g.save();g.translate(860,1060);g.scale(k,k);g.beginPath();g.arc(0,0,70,0,7);fill(g,'#ffd23a');stroke(g,8);txt(g,'!',0,4,100,'#0b1030');g.restore()}}
+ if(rec){const k=back(seg(lt,.9,1.25));g.save();g.translate(900,720);g.scale(k,k);for(const [bx,by,br] of [[-70,150,16],[-45,105,24]]){g.beginPath();g.arc(bx,by,br,0,7);fill(g,'#fff');stroke(g,5)}
+  g.beginPath();g.ellipse(0,0,120,85,0,0,7);fill(g,'#fff');stroke(g,7);g.beginPath();g.moveTo(-50,5);g.lineTo(0,-40);g.lineTo(50,5);g.closePath();fill(g,'#e2463a');stroke(g,5);rr(g,-38,5,76,50,4);fill(g,'#ffd23a');stroke(g,5);rr(g,-10,22,20,33,3);fill(g,'#5a3a2a');g.restore()}}
 
-function teammates(g,lt,t){ // the match goes on without him: two teammates, then #1
- bgWall(g,'#04081c','#0a1438');rr(g,60,520,960,1060,16);fill(g,'#05071a');stroke(g,10,'#3ad6ff');g.save();rr(g,76,536,928,1028,10);g.clip();cover(g,IMG.c1_og2,540,1050,.75+lt*.02);g.restore();
- const icons=[['YOU?','#666'],['MATE 1','#2ad48a'],['MATE 2','#9b6bff']];icons.forEach((ic,i)=>{rr(g,100+i*300,1620,260,90,12);fill(g,ic[1]);stroke(g,6);txt(g,ic[0],230+i*300,1666,46,'#fff')});
- if(lt>1.0){const k=back(seg(lt,1.0,1.35));g.save();g.translate(540,1050);g.rotate(-.05);g.scale(k,k);rr(g,-330,-110,660,220,20);fill(g,'#ffd23a');stroke(g,12);txt(g,'#1 (WITHOUT HIM)',0,6,64,'#0b1030');g.restore()}}
+function teammates(g,lt,t){ // the match goes on without him: Bizzle + Dubs (real teammates) win it -> VICTORY ROYALE, Bugha AFK
+ bgWall(g,'#04081c','#0a1438');rr(g,60,520,960,1060,16);fill(g,'#05071a');stroke(g,10,'#3ad6ff');g.save();rr(g,76,536,928,1028,10);g.clip();gameplay(g,76,536,928,1028,lt,{img:IMG.c1_og1});g.restore();
+ victory(g,lt,.9,1000,'WITHOUT HIM');
+ const icons=[['BUGHA','#555','AFK'],['BIZZLE','#2ad48a'],['DUBS','#9b6bff']];icons.forEach((ic,i)=>{const k=back(seg(lt,.1+i*.12,.4+i*.12));if(k<=0)return;g.save();g.translate(230+i*310,1666);g.scale(k,k);rr(g,-140,-48,280,96,12);fill(g,ic[1]);stroke(g,6);fitTxt(g,ic[0],0,2,50,250,i?'#fff':'#aaa');if(ic[2]){rr(g,60,-78,100,48,8);fill(g,'#ff3a4e');stroke(g,4);txt(g,'AFK',110,-53,32,'#fff')}g.restore()});}
 
 function facecam(g,lt,t){ // back on stream, shaken: "they come in with guns, bro"
  bedroom(g,t,{police:.25});rr(g,40,520,1000,1060,20);fill(g,'#05071a');stroke(g,12,'#3ad6ff');g.save();rr(g,58,538,964,1024,12);g.clip();bedroom(g,t,{police:.3});

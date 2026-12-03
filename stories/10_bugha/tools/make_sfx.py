@@ -77,6 +77,16 @@ def siren(d):
     n=int(d*SR); t=np.arange(n)/SR; f=750+350*np.sin(2*np.pi*.55*t)
     return np.sin(2*np.pi*np.cumsum(f)/SR)*np.minimum(1,t/.8)*np.minimum(1,(d-t)/.6)*.12
 def roar(d): n=int(d*SR); t=np.arange(n)/SR; return lp(hp(noise(n),250),2200)*np.minimum(1,t/.5)*np.minimum(1,(d-t)/.6)*.5
+def crowd(d,excite=1.0):  # stadium crowd: soft murmur bed + dozens of "whoo" voices + claps, rounded off (no hiss)
+    n=int(d*SR); t=np.arange(n)/SR; y=lp(lp(noise(n),700),900)*1.2*(0.8+0.2*np.sin(2*np.pi*0.7*t))
+    for k in range(int(28*d*excite)):
+        st=rng.random()*max(.01,d-.8); L=int((.35+rng.random()*.6)*SR); i=int(st*SR)
+        if i+L>n: continue
+        tt=np.arange(L)/SR; f0=220+rng.random()*320; f=f0*(1+.35*np.minimum(1,tt/.25))+8*np.sin(2*np.pi*6*tt)
+        v=np.sin(2*np.pi*np.cumsum(f)/SR)+.3*np.sin(4*np.pi*np.cumsum(f)/SR); v=lp(v,1500)*np.sin(np.pi*tt/(L/SR))**1.5
+        y[i:i+L]+=v*(.08+.06*rng.random())
+    y+=applause(d,90*excite)*1.1
+    return y*np.minimum(1,t/.5)*np.minimum(1,(d-t)/.7)
 def keys(d):
     y=np.zeros(int(d*SR))
     for k in range(int(d*14)): i=int((k/14+rng.random()*.03)*SR); c=tick(); y[i:i+len(c)]+=c*.5
@@ -88,10 +98,10 @@ def sting(f0=523):
 def wah(): n=int(1.2*SR); t=np.arange(n)/SR; f=330-120*t; s=np.sign(np.sin(2*np.pi*np.cumsum(f)/SR)); return lp(s,1200)*env(n,.02,.6)*.14
 def boing(): n=int(.5*SR); t=np.arange(n)/SR; f=220+500*np.exp(-t*6)*np.abs(np.sin(t*40)); return np.sin(2*np.pi*np.cumsum(f)/SR)*env(n,.005,.25)*.25
 def click(): n=int(.05*SR); return hp(noise(n),2500)*env(n,.0003,.006)*1.0
-for tt in [4.78,11.6,13.42,20.14,23.08,30.08,43.71,47.05,50.85]: place(swish(.3,1600),tt-.15,.6,-.2)
-place(roar(1.3),0.0,.5); place(shimmer(1.0),0.05,.5); place(thud(),0.45,.8)
+for tt in [4.78,11.6,13.42,20.14,23.08,30.08,43.71,47.05,50.85]: place(swish(.3,1200),tt-.15,.35,-.2)
+place(crowd(1.3,.6),0.0,.35); place(shimmer(1.0),0.05,.5); place(thud(),0.45,.8)
 place(boing(),4.18,.8)
-place(roar(3.4),4.8,.9)
+place(crowd(3.6),4.65,.55)
 for tt in [9.3,10.15,11.0]: place(ping(1320),tt,.5)
 place(sting(523),11.95,.9)
 for k in range(9): place(ping(880+k*60),13.5+k*.33,.45,(k%2-.5)*.4)
@@ -105,7 +115,7 @@ place(keys(1.3),30.1,.8); place(creak(.5),31.3,.6); place(siren(2.6),32.0,.8,.3)
 for tt in [32.9,33.05,33.2,33.35,33.5]: place(click(),tt,.8,(rng.random()-.5)*.6)
 place(rumble(2.6,80,.5),33.9,1.0)
 for k in range(8): place(ping(2000),34.2+k*.25,.25)
-place(ping(1760),37.5,.6); place(sting(659),40.1,.6)
+place(ping(1760),37.5,.6); place(sting(659),39.95,.6); place(crowd(1.2,.5),40.0,.25)
 for k in range(4): place(ping(1500),41.4+k*.5,.3)
 place(shimmer(1.2),47.3,.7); place(bell(1047,1.4),47.6,.4)
 sf.write('sfx.wav',out.astype(np.float32),SR)

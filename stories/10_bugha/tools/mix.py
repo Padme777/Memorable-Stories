@@ -6,6 +6,13 @@ subprocess.run(['ffmpeg','-v','error','-y','-i','vo.mp3','-ar',str(SR),'-ac','2'
 v,_=sf.read('vo48.wav');s,_=sf.read('sfx.wav')
 n=max(len(v),len(s));V=np.zeros((n,2));S=np.zeros((n,2));V[:len(v)]=v;S[:len(s)]=s
 S/=np.abs(S).max();S*=10**(-6/20)*np.abs(V).max()
+# loudness ceiling: no SFX moment may be louder than ~-9 dB under the speech level (kills any "ear rape" spike)
+def rms(x,w=int(SR*.05)):
+    from scipy.ndimage import uniform_filter1d
+    return np.sqrt(uniform_filter1d((x**2).mean(1),w)+1e-12)
+vr=rms(V);speech=np.percentile(vr[vr>vr.max()*.1],60);sr_=rms(S);cap=speech*10**(-9/20)
+g=np.minimum(1,cap/sr_);a2=np.exp(-1/(SR*.03));g=lfilter([1-a2],[1,-a2],g);S*=g[:,None]
+print('sfx peak-limited frames %:',round(100*(g<.99).mean(),1))
 e=np.abs(V).mean(1);a=np.exp(-1/(SR*.08));env=lfilter([1-a],[1,-a],e);env/=np.percentile(env,95)
 duck=1-.62*np.clip(env*1.6,0,1)
 t=np.arange(n)/SR;duck*=np.where(t<2.6,.55,1.0)
