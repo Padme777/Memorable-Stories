@@ -369,6 +369,10 @@ Before scripting final: check that no big Shorts channel already did "fax machin
 - **YouTube Studio:** tags and "Altered or synthetic content" live under Show more; AI use = Yes; category Education.
 
 
+## 13b. Toolkit repo (2026-12-03)
+- Private GitHub repo **Padme777/Memorable-Stories** holds the toolkit, the channel skills (`.claude/skills/`), this bible and CLAUDE.md. Start every new chat by attaching it; cloud sessions load its skills automatically.
+- After every video: commit the story sources + the updated bible to the repo (never videos, frames, tokens). The PC copy in `C:\MemorableStories` stays the render workspace.
+
 ## 14. Tools radar (update at the PICK stage of every video, rule 22)
 
 ### 2026-12-03 check
