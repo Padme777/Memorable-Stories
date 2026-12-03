@@ -1,0 +1,12 @@
+node_modules/
+frames/
+patch/
+preview_*.png
+*.mp4
+*.mov
+*.m4a
+vo48.wav
+mix_pre.wav
+sfx.wav
+__pycache__/
+.DS_Store

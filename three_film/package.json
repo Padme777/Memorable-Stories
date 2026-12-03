@@ -1,0 +1,9 @@
+{
+  "name": "memorable-stories-rocky",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.170.0",
+    "puppeteer-core": "23.11.1"
+  }
+}
