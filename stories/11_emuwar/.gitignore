@@ -1,0 +1,14 @@
+# story 11: keep sources only (no videos, audio, renders, previews)
+*.mp3
+*.wav
+*.raw
+*.png
+*.jpg
+!covers/cover_spoiler.jpg
+!covers/cover_tiktok_nospoiler.jpg
+covers/*_3x4check.jpg
+art/
+music/*.wav
+music/*.mp3
+node_modules/
+yavg*.txt

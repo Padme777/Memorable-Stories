@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'MSD';src:url('fonts/InterDisplay-Black.otf');font-weight:900}
+html,body{margin:0;background:#000;overflow:hidden;width:1080px;height:1920px}canvas{display:block}
+#cap{position:absolute;left:0;right:0;top:250px;text-align:center;font-family:'MSD',sans-serif;font-weight:900;pointer-events:none}
+#cap span{display:inline-block;white-space:nowrap;background:#f6ead0;color:#1a120c;font-size:96px;line-height:1;padding:18px 38px 24px;text-transform:uppercase;border:8px solid #1a120c;box-shadow:12px 12px 0 #1a120c;transform:rotate(-2deg)}
+#cap b{color:#1e9a46}#cap i{color:#e2302f;font-style:normal}
+#hook{position:absolute;left:0;right:0;top:230px;text-align:center;font-family:'MSD',sans-serif;font-weight:900;pointer-events:none}
+#hook div{display:inline-block;white-space:nowrap;font-size:84px;line-height:1;padding:18px 36px 24px;margin:0 0 24px;text-transform:uppercase;border:8px solid #1a120c;box-shadow:12px 12px 0 #1a120c}
+#hook .a{background:#f6ead0;color:#1a120c;transform:rotate(-2deg)}#hook .b{background:#e2302f;color:#fff;transform:rotate(1.5deg)}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><div id="cap"></div><div id="hook"></div>
+<script type="module">
+import * as R from './rig4.js';import {makeShots} from './shots4.js';
+const {W,H,clamp,lerp,ss,seg,ease,back,rnd,INK,CREAM,RED,txt,glow,lin,inkStroke,emu,emuFront,truck,lewis,soldier,sky,land,wheat,fgWheat,dust,dustCloud,speedLines}=R;
+await document.fonts.load('900 80px MSD');
+const FPS=30;const cv=document.getElementById('c'),G=cv.getContext('2d');
+const CH=await (await fetch('chunks.json')).json(),WD=await (await fetch('words.json')).json();const wt=k=>WD[k][0];const DUR=47.77;
+const capEl=document.getElementById('cap'),hookEl=document.getElementById('hook');
+const blinkAt=(t,seed)=>{const r=rnd(seed*97+3);let tt=r()*1.5;while(tt<t){const nb=tt+.7+r()*2.2;if(t>=tt&&t<tt+4/30)return 1;tt=nb}return 0};
+function cam(g,z,cx,cy,sh=0,t=0,rot=0){g.translate(W/2+Math.sin(t*47)*sh,H/2+Math.cos(t*39)*sh);g.rotate(rot);g.scale(z,z);g.translate(-cx,-cy)}
+function stamp(g,s,x,y,size,t0,t,col=RED,rot=-.12){const a=t-t0;if(a<0)return;const k=1+1.2*Math.exp(-a*14);g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);g.font=`900 ${size}px MSD`;const w=g.measureText(s).width+size*.6,h=size*1.25;g.globalAlpha=clamp(a/.06);g.beginPath();g.roundRect(-w/2,-h/2,w,h,size*.12);g.lineWidth=size*.1;g.strokeStyle=col;g.stroke();txt(g,s,0,size*.05,size,col);g.restore()}
+
+// ------------------------------------------------------------ SHOTS
+function hookFrame(g,k,t,camX,mouthT){sky(g,t,{hz:1150,suny:760,camX});land(g,t,{hz:1150,camX,scrub:false});
+ wheat(g,t,1190,{camX,part:[W/2,0,160+Math.max(0,k)*240]});
+ const sc=k<0?lerp(60,40,-k):lerp(60,135,easeInOut(k));
+ g.save();g.translate(Math.sin(t*40)*Math.max(0,k)*8,Math.cos(t*33)*Math.max(0,k)*8);emuFront(g,W/2,k<0?1250:lerp(1250,1150,k),sc,t,{run:11,mouth:.35+.65*Math.abs(Math.sin(mouthT*6)),angry:1,look:0});g.restore();
+ wheat(g,t,1560,{camX:camX*1.1,part:[W/2,0,200+Math.max(0,k)*300]});
+ dustCloud(g,W/2-200,1700,120,t,3,.6);dustCloud(g,W/2+220,1720,110,t,5,.6);fgWheat(g,t,{camX:camX*1.2});
+ lewis(g,-60+Math.sin(t*3)*6,1880,760,-.42);dust(g,t,{n:30,vx:-60})}
+function S_hook(g,lt,t,dur){hookFrame(g,lt/dur,t,t*120,lt)}
+function S_end(g,lt,t,dur){hookFrame(g,-(1-lt/dur),t,(t-DUR)*120,lt)}
+const easeInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function S_chase(g,lt,t,dur){ // side tracking shot: emus run past the bouncing truck; gunner can't aim; speedometer
+ const camX=lt*1400;sky(g,t,{hz:1060,suny:640,sunx:300,camX});land(g,t,{hz:1060,camX});
+ const fall=ease(seg(lt,0,dur));g.save();cam(g,1.25,520,1540,4,t);
+ const tx=lerp(470,330,fall);
+ // bump physics: wheel hits at fixed times kick the bed; the rider is thrown up and falls under gravity (no free floating)
+ const HITS=[.18,.62,.95,1.4,1.75,2.2,2.55,2.95].map(x=>x);let jolt=0,hop=0,squash=0;
+ for(const h of HITS){const d=lt-h;if(d<0)continue;jolt+=-9*Math.exp(-d*14)*Math.cos(d*40);const v0=230,gr=2200,y=v0*d-gr*d*d/2;if(y>0)hop=Math.max(hop,y);const land=2*v0/gr;if(d>=land&&d<land+.12)squash=Math.max(squash,1-(d-land)/.12)}
+ truck(g,tx,1640,600,t,{bumpY:jolt,spin:22,driver:true,gun:true,rider:(gg)=>{
+   // in truck units (1 unit = 2 px): feet on the bed, knees bend on landing, arms flail with the hop
+   gg.save();gg.translate(0,-hop/2);gg.scale(1+squash*.08,1-squash*.12);
+   soldier(gg,0,0,46,{who:'kid',expr:t>wt(113)?'shock':'sweat',arms:hop>4?'up':'shrug',seed:2},t);gg.restore()}});
+ for(let i=0;i<3;i++){const ex=640+i*140+fall*40+Math.sin(t*3+i)*18,ey=1790-(i%2)*50;emu(g,ex,ey,lerp(150,175,i%2),{run:t*24+i*1.7,brow:i===1?'smug':'calm',lid:i===1?.45:blinkAt(t,i+20),look:i===1?-1:0,seed:i+3},t);dustCloud(g,ex-80,ey-6,40,t,i+9,.5)}
+ g.restore();speedLines(g,t,.8,1);
+ g.save();g.translate(860,640);g.beginPath();g.arc(0,0,140,Math.PI,0);g.fillStyle=CREAM;g.fill();inkStroke(g,10);txt(g,'km/h',0,-40,32,INK);const a=Math.PI+clamp(lt/1.4)*Math.PI*.82+Math.sin(t*40)*.03;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*112,Math.sin(a)*112);inkStroke(g,10,RED);txt(g,String(Math.round(clamp(lt/1.4)*50)),0,58,60,'#fff','center',10);g.restore();
+ stamp(g,'MISS',W/2,1250,130,wt(114),t,RED,.08)}
+function S_lineup(g,lt,t){ // character check (not in the film)
+ sky(g,t,{hz:1150});land(g,t,{hz:1150});g.save();
+ soldier(g,230,1500,105,{who:'kid',expr:'serious',arms:'salute',blink:blinkAt(t,1)},t);soldier(g,540,1500,110,{who:'major',expr:'talk',arms:'hips'},t);soldier(g,850,1500,105,{who:'lanky',expr:'sad',arms:'down'},t);
+ emu(g,300,1880,280,{brow:'smug',lid:.45},t);emu(g,800,1880,280,{run:t*14,brow:'angry',mouth:.5},t);g.restore()}
+
+
+function punch(t,beats,amt=.08){let z=1;for(const b of beats){const d=t-b;if(d>=0&&d<.35)z+=amt*Math.exp(-d*9)*(1-d/.35)}return z}
+function scoreboard(g,x,y,s,army,emus,t,flipT=-9){g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.roundRect(-330,-110,660,220,24);g.fillStyle='#20160f';g.fill();inkStroke(g,10,CREAM);
+ txt(g,'ARMY',-170,-58,54,CREAM);txt(g,'EMUS',170,-58,54,CREAM);g.beginPath();g.moveTo(0,-90);g.lineTo(0,90);inkStroke(g,6,CREAM);
+ txt(g,String(army),-170,36,110,RED);const k=t-flipT;const sc=k>=0&&k<.25?Math.abs(Math.cos(k/.25*Math.PI)):1;g.save();g.translate(170,36);g.scale(1,sc);txt(g,String(emus),0,0,110,'#3ad06a');g.restore();g.restore()}
+function bigNum(g,s,y,t0,t){const a=t-t0;if(a<0)return;const k=1+.6*Math.exp(-a*12);g.save();g.translate(W/2,y);g.scale(k,k);txt(g,s,0,0,170,CREAM,'center',18);g.restore()}
+const off2=document.createElement('canvas');off2.width=W;off2.height=H;const O2=off2.getContext('2d');
+const S=makeShots({wt,cam,stamp,blinkAt,punch,scoreboard,bigNum,O2,off2});
+const SHOTS=[[0,S_hook],[wt(6),S.S_guns],[wt(9),S.S_won],[wt(13),S.S_army],[wt(18),S.S_eat],[wt(25),S.S_farmer],[wt(33),S.S_send],[wt(40),S.S_squad],[wt(48),S.S_cam],[wt(57),S.S_day1],[wt(68),S.S_hide],[wt(76),S.S_drink],[wt(84),S.S_fire],[wt(93),S.S_truck],[wt(104),S_chase],[wt(117),S.S_crash],[wt(125),S.S_retreat],[wt(135),S.S_thing],[wt(138),S.S_tank],[wt(147),S.S_paper],[wt(159),S.S_round2],[wt(169),S.S_leave],[wt(174),S.S_today],[wt(180),S.S_medal],[wt(187),S_end]];
+const WHIP=new Set([wt(13),wt(40),wt(57),wt(84),wt(93),wt(104),wt(159),wt(187)]);
+const TEST=new URLSearchParams(location.search).get('lineup');
+function drawScene(g,t){if(TEST){S_lineup(g,t,t);return}let i=0;while(i<SHOTS.length-1&&t>=SHOTS[i+1][0])i++;const [t0,fn]=SHOTS[i];const t1=i<SHOTS.length-1?SHOTS[i+1][0]:DUR;
+ g.save();if(fn)fn(g,t-t0,t,t1-t0);else{g.fillStyle='#222';g.fillRect(0,0,W,H)}g.restore()}
+function grade(g,t){const blue=seg(t,wt(135)-.05,wt(135)+.15)*(1-seg(t,wt(147)-.1,wt(147)+.1)),gold=seg(t,wt(174)-.1,wt(174)+.2)*(1-seg(t,wt(187)-.1,wt(187)+.3));
+ if(blue>0){g.save();g.globalCompositeOperation='multiply';g.fillStyle=`rgba(120,150,255,${.3*blue})`;g.fillRect(0,0,W,H);g.restore()}
+ if(gold>0){g.save();g.globalCompositeOperation='soft-light';g.fillStyle=`rgba(255,200,100,${.35*gold})`;g.fillRect(0,0,W,H);g.restore()}
+ const vg=g.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(30,8,0,.42)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
+const offW=document.createElement('canvas');offW.width=W;offW.height=H;const OW=offW.getContext('2d');
+window.setTime=function(tIn){const t=clamp(tIn,0,DUR-1e-4);G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,W,H);let wc=null;if(!TEST)for(const c of WHIP)if(Math.abs(t-c)<.15)wc=c;
+ if(wc!==null){const u=(t-wc)/.15;OW.setTransform(1,0,0,1,0,0);OW.clearRect(0,0,W,H);drawScene(OW,t);G.filter=`blur(${Math.round(16*(1-Math.abs(u)))}px)`;G.drawImage(offW,u<0?-(1+u)*W*.4:(1-u)*W*.4,0);G.filter='none'}else drawScene(G,t);grade(G,t);
+ const hk=t<wt(6)&&!TEST;hookEl.innerHTML=hk?'<div class="a">Australia vs birds</div><br><div class="b">the birds won</div>':'';
+ const ch=(hk||TEST)?null:CH.find(c=>t>=c[0]&&t<c[1]);const html=ch?`<span>${ch[2]}</span>`:'';if(capEl.innerHTML!==html){capEl.innerHTML=html;const s=capEl.querySelector('span');if(s){s.style.fontSize='96px';const w=s.getBoundingClientRect().width;if(w>980)s.style.fontSize=Math.floor(96*980/w)+'px'}}};
+window.DUR=DUR;window.FPS=FPS;window.__ready=true;
+</script></body></html>

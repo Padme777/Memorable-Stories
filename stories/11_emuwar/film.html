@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'MSD';src:url('fonts/InterDisplay-Black.otf');font-weight:900}
+html,body{margin:0;background:#000;overflow:hidden;width:1080px;height:1920px}canvas{display:block}
+/* war-poster caption: cream paper slab, black ink border, slight tilt */
+#cap{position:absolute;left:0;right:0;top:250px;text-align:center;font-family:'MSD',sans-serif;font-weight:900;pointer-events:none}
+#cap span{display:inline-block;white-space:nowrap;background:#f6ead0;color:#1a120c;font-size:96px;line-height:1;padding:18px 38px 24px;text-transform:uppercase;
+ border:8px solid #1a120c;box-shadow:12px 12px 0 #1a120c;transform:rotate(-2deg)}
+#cap b{color:#1e9a46}#cap i{color:#e2302f;font-style:normal}
+#hook{position:absolute;left:0;right:0;top:230px;text-align:center;font-family:'MSD',sans-serif;font-weight:900;pointer-events:none}
+#hook div{display:inline-block;white-space:nowrap;font-size:84px;line-height:1;padding:18px 36px 24px;margin:0 0 24px;text-transform:uppercase;border:8px solid #1a120c;box-shadow:12px 12px 0 #1a120c}
+#hook .a{background:#f6ead0;color:#1a120c;transform:rotate(-2deg)}#hook .b{background:#e2302f;color:#fff;transform:rotate(1.5deg)}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><div id="cap"></div><div id="hook"></div>
+<script type="module">
+// #11 The Great Emu War. All characters drawn in code (cartoon emus, invented soldiers; no real likeness, no photos).
+await document.fonts.load('900 80px MSD');
+const W=1080,H=1920,DUR=47.77,FPS=30;
+const cv=document.getElementById('c'),G=cv.getContext('2d');
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,ss=t=>{t=clamp(t);return t*t*(3-2*t)},seg=(t,a,b)=>clamp((t-a)/(b-a));
+const ease=t=>1-Math.pow(1-clamp(t),3),back=t=>{t=clamp(t);const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const CH=await (await fetch('chunks.json')).json();
+const WD=await (await fetch('words.json')).json(); const wt=k=>WD[k][0];
+const capEl=document.getElementById('cap'),hookEl=document.getElementById('hook');
+function rnd(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return ()=>((s=(s*16807)%2147483647)/2147483647)}
+const INK='#1a120c',KHAKI='#b39a5e',KHAKI_D='#8a7442',SKIN='#f0c08e',RED='#e2302f',CREAM='#f6ead0';
+
+// ===================== helpers =====================
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function stroke(g,w=8,c=INK){g.lineWidth=w;g.strokeStyle=c;g.lineJoin='round';g.lineCap='round';g.stroke()}
+function fill(g,c){g.fillStyle=c;g.fill()}
+function txt(g,s,x,y,size,col='#fff',align='center',sw=0,sc=INK){g.font=`900 ${size}px MSD`;g.textAlign=align;g.textBaseline='middle';if(sw){g.lineWidth=sw;g.strokeStyle=sc;g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=col;g.fillText(s,x,y)}
+function line(g,pts,w,c=INK){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))g.lineTo(p[0],p[1]);stroke(g,w,c)}
+function grad(g,y0,y1,stops){const gr=g.createLinearGradient(0,y0,0,y1);stops.forEach(([o,c])=>gr.addColorStop(o,c));return gr}
+function glow(g,x,y,r,col,a=1){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.globalAlpha=1}
+function shadow(g,x,y,w){g.fillStyle='rgba(60,20,10,.28)';g.beginPath();g.ellipse(x,y,w,w*.16,0,0,7);g.fill()}
+// camera: zoom around a point + shake. punches = list of beat times -> quick zoom bump
+function cam(g,z,cx,cy,sh=0,t=0,rot=0){g.translate(W/2+Math.sin(t*47)*sh,H/2+Math.cos(t*39)*sh);g.rotate(rot);g.scale(z,z);g.translate(-cx,-cy)}
+function punch(t,beats,amt=.08){let z=1;for(const b of beats){const d=t-b;if(d>=0&&d<.35)z+=amt*Math.exp(-d*9)*(1-d/.35)}return z}
+// stamp: slams in (scale 2 -> 1) with a tilt
+function stamp(g,s,x,y,size,t0,t,col=RED,rot=-.12){const a=t-t0;if(a<0)return;const k=1+1.2*Math.exp(-a*14);g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);
+ g.font=`900 ${size}px MSD`;const w=g.measureText(s).width+size*.6,h=size*1.25;g.globalAlpha=clamp(a/.06);rr(g,-w/2,-h/2,w,h,size*.12);g.lineWidth=size*.1;g.strokeStyle=col;g.stroke();
+ txt(g,s,0,size*.05,size,col);g.restore();g.globalAlpha=1}
+function puff(g,x,y,r,t0,t,col='rgba(240,220,190,'){const a=t-t0;if(a<0||a>1.2)return;const R=rnd(Math.floor(x+y));for(let i=0;i<9;i++){const an=R()*6.28,d=r*(.3+a*1.6)*R();g.fillStyle=col+(.75*(1-a/1.2))+')';g.beginPath();g.arc(x+Math.cos(an)*d,y+Math.sin(an)*d*.6-a*r*.5,r*(.35+a*.6),0,7);g.fill()}}
+function feathers(g,x,y,t0,t,n=10){const a=t-t0;if(a<0||a>1.5)return;const R=rnd(77+Math.floor(x));for(let i=0;i<n;i++){const vx=(R()-.5)*700,vy=-300-R()*500;const px=x+vx*a,py=y+vy*a+600*a*a;g.save();g.translate(px,py);g.rotate(a*6+i);g.globalAlpha=1-a/1.5;g.beginPath();g.ellipse(0,0,26,8,0,0,7);fill(g,'#4a3a2e');g.restore()}g.globalAlpha=1}
+
+// ===================== world =====================
+const R0=rnd(5);const STALKS=[...Array(170)].map(()=>[R0(),R0(),R0()]);
+function outback(g,t,o={}){const hz=o.hz??1080;
+ g.fillStyle=grad(g,0,hz,[[0,o.sky0||'#ff9a3c'],[1,o.sky1||'#ffe0a0']]);g.fillRect(0,0,W,hz+4);
+ if(o.sun!==false){glow(g,o.sunx??780,o.suny??(hz-420),360,'rgba(255,250,210,.9)');g.beginPath();g.arc(o.sunx??780,o.suny??(hz-420),120,0,7);fill(g,'#fff4c8')}
+ // distant mesas
+ g.fillStyle=o.hill||'#d0703a';g.beginPath();g.moveTo(0,hz);g.lineTo(0,hz-90);g.lineTo(180,hz-110);g.lineTo(240,hz-60);g.lineTo(520,hz-70);g.lineTo(600,hz-150);g.lineTo(820,hz-150);g.lineTo(880,hz-80);g.lineTo(W,hz-100);g.lineTo(W,hz);g.fill();
+ g.fillStyle=grad(g,hz,H,[[0,o.e0||'#c9562a'],[1,o.e1||'#8e3418']]);g.fillRect(0,hz,W,H-hz);
+ if(o.wheat){const wy=o.wheatY??hz+120,eat=o.eat??0;g.fillStyle='#e7b444';g.fillRect(0,wy,W*(1-eat),H-wy);
+  for(const [a,b,c] of STALKS){const x=a*W;if(x>W*(1-eat))continue;const y=wy+b*(H-wy);const sw=Math.sin(t*3+a*9)*10;line(g,[[x,y],[x+sw,y-60-c*40]],5,'#b8862a');g.beginPath();g.ellipse(x+sw,y-70-c*40,8,20,sw*.02,0,7);fill(g,'#f6cf5e')}}}
+// film grain (deterministic per frame)
+const grainC=document.createElement('canvas');grainC.width=540;grainC.height=960;{const gg=grainC.getContext('2d'),id=gg.createImageData(540,960),R=rnd(9);for(let i=0;i<id.data.length;i+=4){const v=R()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=22}gg.putImageData(id,0,0)}
+
+// ===================== characters =====================
+// side emu facing right (dir=-1 flips). feet at (x,y). s = scale (1 => ~380 px tall)
+function emu(g,x,y,s,o={},t=0){const u=s*2,d=o.dir||1,p=o.run!=null?o.run:null;g.save();g.translate(x,y);g.scale(d,1);
+ shadow(g,0,0,60*u);
+ // legs
+ const legs=p==null?[[0,0],[0,0]]:[[Math.sin(p),Math.cos(p)],[Math.sin(p+Math.PI),Math.cos(p+Math.PI)]];
+ legs.forEach(([a,b],i)=>{const hx=(i?-6:8)*u,hy=-92*u;const kx=hx-18*u+a*22*u,ky=hy+44*u-Math.max(0,b)*8*u;const fx=kx+12*u+a*30*u,fy=-Math.max(0,b)*22*u;
+  line(g,[[hx,hy],[kx,ky],[fx,fy]],11*u,INK);line(g,[[hx,hy],[kx,ky],[fx,fy]],6.5*u,'#7a6656');line(g,[[fx-8*u,fy],[fx+14*u,fy]],5*u,INK)});
+ // body (shaggy)
+ const by=-118*u+(p!=null?Math.abs(Math.sin(p))*-6*u:Math.sin(t*2)*2*u);
+ g.beginPath();g.ellipse(-6*u,by,60*u,40*u,-.1,0,7);fill(g,'#5b4a3d');stroke(g,6*u);
+ const R=rnd(33);for(let i=0;i<16;i++){const a=.2+i*.17;const px=-6*u+Math.cos(a)*56*u,py=by+Math.sin(a)*36*u;line(g,[[px,py],[px-6*u,py+14*u]],4*u,'#3e3128')}
+ g.beginPath();g.ellipse(-14*u,by-10*u,34*u,16*u,-.1,0,7);fill(g,'#6e5b4b');
+ // neck + head
+ const pk=o.peck!=null?Math.pow(Math.max(0,Math.sin(o.peck)),1.5):0; // 0 = head up, 1 = beak at the ground
+ const nx=40*u,hx=lerp(62*u,100*u,pk),hy=lerp(by-70*u,-22*u,pk),cx=lerp(nx+18*u,nx+48*u,pk),cy=lerp(by-40*u,by-12*u,pk);
+ g.beginPath();g.moveTo(nx-8*u,by-20*u);g.quadraticCurveTo(cx,cy,hx,hy);stroke(g,22*u);g.beginPath();g.moveTo(nx-8*u,by-20*u);g.quadraticCurveTo(cx,cy,hx,hy);stroke(g,15*u,'#7e9ab8');
+ g.save();g.translate(hx,hy);g.rotate(pk*1.15);
+ g.beginPath();g.ellipse(0,0,15*u,13*u,0,0,7);fill(g,'#4d3e33');stroke(g,5*u);
+ g.beginPath();g.moveTo(10*u,-3*u);g.lineTo(34*u,3*u);g.lineTo(10*u,8*u);g.closePath();fill(g,'#3a2f28');stroke(g,4*u);
+ const blink=o.blink?1:0;g.beginPath();g.arc(4*u,-3*u,7*u,0,7);fill(g,'#fff');stroke(g,3*u);
+ if(!blink){g.beginPath();g.arc(6*u+(o.look||0)*2*u,-3*u,4*u,0,7);fill(g,'#e9732a');g.beginPath();g.arc(6.5*u+(o.look||0)*2*u,-3*u,2*u,0,7);fill(g,INK)}
+ if(o.smug||blink){g.beginPath();g.moveTo(-4*u,-6*u);g.lineTo(12*u,-4*u);stroke(g,4*u)}
+ g.restore();
+ if(o.medal){line(g,[[nx,by-28*u],[nx+6*u,by-6*u]],5*u,RED);g.beginPath();g.arc(nx+8*u,by,10*u,0,7);fill(g,'#ffcf3a');stroke(g,3*u)}
+ g.restore()}
+// giant front face (hook + ending)
+function emuFace(g,cx,cy,s,t,o={}){g.save();g.translate(cx,cy);g.scale(s,s);
+ // shaggy head
+ const R=rnd(4);g.beginPath();for(let i=0;i<=60;i++){const a=i/60*6.283,r=300+(i%2?24:0)+R()*14;g.lineTo(Math.cos(a)*r*.86,Math.sin(a)*r)}g.closePath();fill(g,'#4e3e32');stroke(g,12);
+ for(let i=0;i<70;i++){const a=R()*6.28,r=R()*260;const x=Math.cos(a)*r*.8,y=Math.sin(a)*r;line(g,[[x,y],[x+(R()-.5)*20,y+30]],7,'#3a2e25')}
+ // blue skin patches + eyes
+ for(const sx of [-1,1]){g.beginPath();g.ellipse(sx*130,-60,95,80,sx*.2,0,7);fill(g,'#7e9ab8');stroke(g,8);
+  g.beginPath();g.arc(sx*130,-60,58,0,7);fill(g,'#fff');stroke(g,8);const lk=o.look||0;g.beginPath();g.arc(sx*130+lk*12,-56,34,0,7);fill(g,'#e9732a');g.beginPath();g.arc(sx*130+lk*12,-56,17,0,7);fill(g,INK);g.beginPath();g.arc(sx*130+lk*12-10,-68,8,0,7);fill(g,'#fff');
+  // angry brow
+  g.beginPath();g.moveTo(sx*60,-140+(o.calm?14:0));g.lineTo(sx*210,-160-(o.calm?0:30));stroke(g,22)}
+ // beak (open shriek)
+ const op=o.open??(.5+.5*Math.sin(t*9));g.beginPath();g.moveTo(-110,40);g.quadraticCurveTo(0,0,110,40);g.lineTo(60,120);g.quadraticCurveTo(0,140,-60,120);g.closePath();fill(g,'#3a2f28');stroke(g,10);
+ g.beginPath();g.moveTo(-80,120);g.quadraticCurveTo(0,150+op*120,80,120);g.quadraticCurveTo(0,135,-80,120);fill(g,'#2a201b');stroke(g,10);
+ if(op>.2){g.beginPath();g.ellipse(0,140+op*40,46,op*44,0,0,7);fill(g,'#b8333a')}
+ g.restore()}
+// soldier: o {x,y feet, s, expr, hat, mustache, salute, arms:'gun'|'wave'|...}
+function soldier(g,o,t){const s=o.s,x=o.x,y=o.y;g.save();g.translate(x,y);
+ shadow(g,0,0,s*.6);
+ line(g,[[-s*.16,-s*.9],[-s*.2,0]],s*.17,INK);line(g,[[s*.16,-s*.9],[s*.2,0]],s*.17,INK);line(g,[[-s*.16,-s*.9],[-s*.2,0]],s*.11,KHAKI_D);line(g,[[s*.16,-s*.9],[s*.2,0]],s*.11,KHAKI_D);
+ rr(g,-s*.36,-s*1.75,s*.72,s*.95,s*.16);fill(g,KHAKI);stroke(g,s*.05);rr(g,-s*.36,-s*1.02,s*.72,s*.1,0);fill(g,'#5a4426');
+ [-1,1].forEach(sd=>{g.beginPath();g.arc(sd*s*.14,-s*1.45,s*.035,0,7);fill(g,'#e3c46a')});
+ // arms
+ const ar=o.arms||'down';const sh=[[-s*.34,-s*1.6],[s*.34,-s*1.6]];
+ if(ar==='salute'){line(g,[sh[0],[-s*.6,-s*1.2],[-s*.66,-s*.85]],s*.12,KHAKI);line(g,[sh[1],[s*.6,-s*1.95],[s*.18,-s*2.35]],s*.12,KHAKI)}
+ else if(ar==='up'){line(g,[sh[0],[-s*.7,-s*2.1],[-s*.65,-s*2.6]],s*.12,KHAKI);line(g,[sh[1],[s*.7,-s*2.1],[s*.65,-s*2.6]],s*.12,KHAKI)}
+ else if(ar==='slam'){const r=o.raise||0;line(g,[sh[0],[-s*.55,-s*1.15],[-s*.5,-s*.85]],s*.12,KHAKI);const ex=lerp(s*.75,s*.95,r),ey=lerp(-s*1.25,-s*2.2,r),hx=lerp(s*.95,s*1.0,r),hy=lerp(-s*.33,-s*2.75,r);line(g,[sh[1],[ex,ey],[hx,hy]],s*.12,KHAKI);g.beginPath();g.arc(hx,hy,s*.1,0,7);fill(g,SKIN);stroke(g,s*.03)}
+ else if(ar==='point'){line(g,[sh[0],[-s*.6,-s*1.2],[-s*.66,-s*.85]],s*.12,KHAKI);line(g,[sh[1],[s*.9,-s*1.7],[s*1.3,-s*1.75]],s*.12,KHAKI)}
+ else {line(g,[sh[0],[-s*.55,-s*1.15],[-s*.5,-s*.85]],s*.12,KHAKI);line(g,[sh[1],[s*.55,-s*1.15],[s*.5,-s*.85]],s*.12,KHAKI)}
+ // head
+ const hy=-s*2.15;g.beginPath();g.ellipse(0,hy,s*.36,s*.38,0,0,7);fill(g,SKIN);stroke(g,s*.05);
+ const e=o.expr||'serious',bl=o.blink;
+ for(const sd of [-1,1]){const ex=sd*s*.13,ey=hy-s*.02;if(bl){line(g,[[ex-s*.05,ey],[ex+s*.05,ey]],s*.03)}else{g.beginPath();g.ellipse(ex,ey,s*(e==='shock'?.07:.045),s*(e==='shock'?.08:.06),0,0,7);fill(g,INK)}
+  if(e==='serious'||e==='sweat'){line(g,[[ex-s*.08,ey-s*.13+sd*0],[ex+s*.08,ey-s*.1-sd*.03]],s*.035)}}
+ if(e==='shock'){g.beginPath();g.ellipse(0,hy+s*.2,s*.08,s*.1,0,0,7);fill(g,'#5a1a1a');stroke(g,s*.03)}
+ else if(e==='happy'){g.beginPath();g.arc(0,hy+s*.12,s*.13,.2,2.9);stroke(g,s*.04)}
+ else {line(g,[[-s*.1,hy+s*.18],[s*.1,hy+s*.18]],s*.04)}
+ if(o.mustache){g.beginPath();g.ellipse(-s*.1,hy+s*.11,s*.12,s*.05,.2,0,7);g.ellipse(s*.1,hy+s*.11,s*.12,s*.05,-.2,0,7);fill(g,'#e8e2d6');stroke(g,s*.02)}
+ if(e==='sweat'){g.beginPath();g.ellipse(s*.3,hy-s*.1+((t*1.5)%1)*s*.3,s*.04,s*.07,0,0,7);fill(g,'#8fd0ff')}
+ // slouch hat, brim pinned up on the left
+ g.beginPath();g.ellipse(0,hy-s*.25,s*.62,s*.12,0,0,7);fill(g,KHAKI_D);stroke(g,s*.04);
+ g.beginPath();g.moveTo(-s*.62,hy-s*.25);g.quadraticCurveTo(-s*.55,hy-s*.6,-s*.3,hy-s*.42);g.lineTo(-s*.25,hy-s*.25);fill(g,KHAKI_D);stroke(g,s*.04);
+ rr(g,-s*.32,hy-s*.62,s*.64,s*.36,s*.14);fill(g,KHAKI);stroke(g,s*.04);rr(g,-s*.32,hy-s*.36,s*.64,s*.08,0);fill(g,'#5a4426');
+ g.restore()}
+// Lewis gun (side view, pointing right). x,y = grip, s = length
+function lewis(g,x,y,s,rot=0,o={}){g.save();g.translate(x,y);g.rotate(rot);const u=s/100;
+ g.beginPath();g.moveTo(-34*u,-4*u);g.lineTo(-10*u,-6*u);g.lineTo(-8*u,6*u);g.lineTo(-38*u,12*u);g.closePath();fill(g,'#8a5a32');stroke(g,2.2*u);
+ rr(g,-10*u,-9*u,82*u,16*u,6*u);fill(g,'#3a3d42');stroke(g,2.2*u);
+ for(let i=0;i<9;i++){line(g,[[-2*u+i*8*u,-9*u],[-2*u+i*8*u,7*u]],1.2*u,'#55595f')}
+ rr(g,72*u,-4*u,26*u,6*u,2*u);fill(g,'#2a2c30');stroke(g,1.6*u);
+ g.save();g.translate(12*u,-12*u);g.scale(1,.32);g.beginPath();g.arc(0,0,22*u,0,7);fill(g,'#2f3236');stroke(g,4*u);g.beginPath();g.arc(0,0,7*u,0,7);fill(g,'#55595f');g.restore();
+ rr(g,-6*u,6*u,6*u,14*u,2*u);fill(g,'#2a2c30');stroke(g,1.5*u);
+ if(o.steam!=null){const a=o.steam;for(let i=0;i<5;i++){g.fillStyle=`rgba(240,240,240,${.7*(1-a)})`;g.beginPath();g.arc(30*u+i*9*u,-24*u-a*40*u-i*4*u,(6+a*12)*u,0,7);g.fill()}}
+ if(o.flash){g.fillStyle='#ffe066';g.beginPath();g.moveTo(98*u,0);g.lineTo(118*u,-10*u);g.lineTo(112*u,0);g.lineTo(122*u,8*u);g.closePath();g.fill()}
+ g.restore()}
+// 1930s truck (side view, facing right). x,y = ground under middle, s = length
+function truck(g,x,y,s,t,o={}){const u=s/100;g.save();g.translate(x,y);g.rotate(o.rot||0);shadow(g,0,0,s*.55);
+ const bump=o.bump?Math.sin(t*30)*2*u:0;g.translate(0,bump);
+ rr(g,-50*u,-30*u,58*u,12*u,2*u);fill(g,'#5f6b3a');stroke(g,2*u); // flatbed
+ rr(g,8*u,-46*u,20*u,30*u,3*u);fill(g,'#6e7a44');stroke(g,2*u);rr(g,11*u,-43*u,13*u,11*u,2*u);fill(g,'#bfe3f2');stroke(g,1.4*u);
+ g.beginPath();g.moveTo(28*u,-30*u);g.lineTo(48*u,-28*u);g.quadraticCurveTo(52*u,-20*u,50*u,-16*u);g.lineTo(28*u,-16*u);g.closePath();fill(g,'#6e7a44');stroke(g,2*u);
+ rr(g,-52*u,-18*u,104*u,4*u,2*u);fill(g,INK);
+ for(const wx of [-34*u,34*u]){g.save();g.translate(wx,-8*u);g.rotate(t*(o.spin??10));g.beginPath();g.arc(0,0,10*u,0,7);fill(g,'#222');g.beginPath();g.arc(0,0,5*u,0,7);fill(g,'#9a8a6a');for(let k=0;k<4;k++){g.rotate(Math.PI/4);line(g,[[-5*u,0],[5*u,0]],1*u,'#222')}g.restore()}
+ if(o.flag){line(g,[[-46*u,-30*u],[-46*u,-70*u]],1.6*u);g.beginPath();g.moveTo(-46*u,-70*u);g.quadraticCurveTo(-34*u,-66*u+Math.sin(t*8)*3*u,-24*u,-64*u);g.lineTo(-24*u,-54*u);g.quadraticCurveTo(-34*u,-56*u+Math.sin(t*8+1)*3*u,-46*u,-58*u);fill(g,'#fff');stroke(g,1.2*u)}
+ g.restore()}
+function cameraGuy(g,x,y,s,t){g.save();g.translate(x,y);line(g,[[0,-s*.9],[-s*.4,0]],s*.04);line(g,[[0,-s*.9],[s*.4,0]],s*.04);line(g,[[0,-s*.9],[0,0]],s*.04);
+ rr(g,-s*.3,-s*1.25,s*.55,s*.38,s*.05);fill(g,'#2a2420');stroke(g,s*.03);for(const cx of [-s*.15,s*.12]){g.beginPath();g.arc(cx,-s*1.42,s*.17,0,7);fill(g,'#3a322c');stroke(g,s*.03);g.save();g.translate(cx,-s*1.42);g.rotate(t*6);line(g,[[-s*.12,0],[s*.12,0]],s*.02,'#888');g.restore()}
+ rr(g,s*.25,-s*1.12,s*.18,s*.14,s*.03);fill(g,'#444');stroke(g,s*.02);
+ line(g,[[-s*.3,-s*1.05],[-s*.45,-s*1.05+Math.sin(t*12)*s*.08]],s*.03);g.restore();
+ soldier(g,{x:x-s*.75,y,s:s*.62,expr:'happy',arms:'point'},t)}
+function farmer(g,x,y,s,t,o={}){soldier(g,{x,y,s,expr:o.expr||'serious',arms:o.arms||'down',raise:o.raise,mustache:true},t);
+ // farmer: straw hat over the slouch hat area + medals
+ const hy=y-s*2.15;g.beginPath();g.ellipse(x,hy-s*.25,s*.75,s*.14,0,0,7);fill(g,'#e9c36a');stroke(g,s*.04);rr(g,x-s*.32,hy-s*.62,s*.64,s*.38,s*.14);fill(g,'#e9c36a');stroke(g,s*.04);rr(g,x-s*.32,hy-s*.36,s*.64,s*.08,0);fill(g,RED);
+ const j=o.jump||0;for(let i=0;i<3;i++){const mx=x-s*.2+i*s*.13,my=y-s*1.45-j*(i%2?1:.6);line(g,[[mx,my-s*.12],[mx,my]],s*.05,['#3a6ad6',RED,'#3a6ad6'][i]);g.beginPath();g.arc(mx,my+s*.03,s*.05,0,7);fill(g,'#ffcf3a');stroke(g,s*.015)}}
+function scoreboard(g,x,y,s,army,emus,t,flipT=-9){g.save();g.translate(x,y);g.scale(s,s);rr(g,-330,-110,660,220,24);fill(g,'#20160f');stroke(g,10,'#f6ead0');
+ txt(g,'ARMY',-170,-58,54,'#f6ead0');txt(g,'EMUS',170,-58,54,'#f6ead0');line(g,[[0,-90],[0,90]],6,'#f6ead0');
+ txt(g,String(army),-170,36,110,RED);const k=t-flipT;const sc=k>=0&&k<.25?Math.abs(Math.cos(k/.25*Math.PI)):1;g.save();g.translate(170,36);g.scale(1,sc);txt(g,String(emus),0,0,110,'#3ad06a');g.restore();g.restore()}
+
+// ===================== scenes =====================
+// each scene: (g, lt local time, t global time)
+function S_hook(g,lt,t){ // 0-2.06 giant emu face charging the lens through the wheat, gun barrel foreground
+ outback(g,t,{hz:1240,wheat:true,wheatY:1300,sun:true,suny:820});
+ const z=1+lt*.18;g.save();cam(g,z,W/2,1000,6+lt*6,t);
+ // wheat bursting
+ emuFace(g,W/2,960+Math.sin(lt*22)*10,1.12+lt*.12,t,{open:.4+.6*Math.abs(Math.sin(lt*7))});g.restore();
+ const R=rnd(11);for(let i=0;i<26;i++){const a=(lt*1.4+R())%1;const x=W/2+(R()-.5)*W*1.6*a,y=1500+(R()-.5)*300-a*600;g.save();g.translate(x,y);g.rotate(R()*6+a*4);g.globalAlpha=1-a;g.beginPath();g.ellipse(0,0,12+a*30,36+a*70,0,0,7);fill(g,'#f6cf5e');g.restore()}g.globalAlpha=1;
+ lewis(g,-60+ease(lt/.4)*0,1720,980,-.32)}
+function S_guns(g,lt,t){ // 2.06-3.1 low telephoto: the gun swings in, three soldiers behind it
+ outback(g,t,{hz:1150,sky0:'#ff8a2c',suny:700});
+ const z=punch(lt,[0,.62],.1);g.save();cam(g,z*1.05,W/2,1200,3,t,-.05);
+ soldier(g,{x:300,y:1480,s:230,expr:'serious'},t);soldier(g,{x:560,y:1440,s:250,expr:'serious',mustache:true},t);soldier(g,{x:800,y:1480,s:230,expr:'serious'},t);g.restore();
+ lewis(g,lerp(-500,-80,ease(lt/.3)),1650,1200,-.12)}
+function S_won(g,lt,t){ // 3.1-4.12 the scoreboard: EMUS 1, smug emu on top
+ outback(g,t,{hz:1200,wheat:true,wheatY:1260});const z=punch(lt,[.47],.12);g.save();cam(g,z,W/2,1100,0,t);
+ scoreboard(g,W/2,1120,1.3,0,1,t,.47);emu(g,W/2+40,940,1.15,{smug:true,blink:blinkAt(t,2)},t);g.restore()}
+function S_army(g,lt,t){ // 4.12-5.6 twenty thousand emus pour over the hill
+ outback(g,t,{hz:980,sun:true,suny:600});g.save();cam(g,1+lt*.06,W/2,1100,2,t);
+ const R=rnd(21);for(let row=0;row<7;row++){const n=6+row*2,sc=.25+row*.13,yy=1000+row*130,off=(lt*(120+row*50))%(W/n);
+  for(let i=-1;i<=n;i++){const x=i*(W/n)+off+(row%2)*40-60;emu(g,x,yy,sc,{run:t*12+i*1.3+row,blink:0},t)}}
+ g.restore();const k=seg(lt,.0,.8);txt(g,(Math.round(ease(k)*20000)).toLocaleString('en-US'),W/2,1690,170,CREAM,'center',16)}
+function S_eat(g,lt,t){ // 5.6-7.1 emus gobbling the wheat: grains fly from each beak
+ outback(g,t,{hz:1000,wheat:true,wheatY:1180});g.save();cam(g,1.15+lt*.08,560,1300,0,t);
+ emu(g,520,1560,1.25,{peck:t*14},t);emu(g,880,1440,.8,{peck:t*12+2,dir:-1},t);g.restore();
+ const R=rnd(8);for(let i=0;i<14;i++){const a=(lt*2.2+R())%1;const bx=i%2?840:610,by=i%2?1300:1330;g.save();g.translate(bx+(R()-.5)*120*a,by-a*260+a*a*200);g.rotate(a*8);g.globalAlpha=1-a;g.beginPath();g.ellipse(0,0,8,20,0,0,7);fill(g,'#f6cf5e');g.restore()}g.globalAlpha=1}
+function S_farmer(g,lt,t){ // 7.1-8.9 the farmer had fought in a real war: raises his fist, slams it on the table, medals jump
+ g.fillStyle=grad(g,0,H,[[0,'#6b4a2e'],[1,'#3a2416']]);g.fillRect(0,0,W,H);
+ rr(g,640,560,340,420,10);fill(g,'#ffcf7a');stroke(g,12);line(g,[[810,560],[810,980]],10);line(g,[[640,770],[980,770]],10);
+ const slam=wt(28);const hit=t>=slam?Math.exp(-(t-slam)*8):0;g.save();cam(g,1.08+hit*.06,W/2,1300,hit*14,t);
+ farmer(g,420,1620,330,t,{expr:'serious',jump:hit*60,arms:'slam',raise:t<slam?ss(seg(t,slam-.45,slam-.15)):0});
+ rr(g,-40,1520,W+80,60,10);fill(g,'#7a4a26');stroke(g,10);
+ g.restore();if(t>=slam)puff(g,600,1520,60,slam,t)}
+function S_send(g,lt,t){ // 8.9-10.5 telegram: SEND THE MACHINE GUNS
+ g.fillStyle='#3a2416';g.fillRect(0,0,W,H);const k=ease(lt/.35);g.save();cam(g,1+lt*.05,W/2,1000,0,t,lerp(.25,-.04,k));
+ rr(g,110,640,860,720,8);fill(g,CREAM);stroke(g,10);txt(g,'TELEGRAM',W/2,740,70,INK);line(g,[[170,800],[910,800]],6);
+ txt(g,'TO: THE ARMY',W/2,880,52,INK);txt(g,'EMUS EATING WHEAT',W/2,980,52,INK);
+ g.restore();stamp(g,'SEND THE GUNS',W/2,1180,92,wt(36),t,RED,-.08)}
+function S_squad(g,lt,t){ // 10.5-12.8 three soldiers pop in on "three", two guns drop on "two"
+ outback(g,t,{hz:1160,sun:true,suny:760});const z=punch(t,[wt(43),wt(45)],.08);g.save();cam(g,z,W/2,1250,0,t);
+ const t3=wt(43);[260,540,820].forEach((x,i)=>{const k=back(seg(t,t3+i*.12,t3+i*.12+.3));if(k<=0)return;soldier(g,{x,y:1640,s:300*k,expr:'serious',arms:'salute',mustache:i===1,blink:blinkAt(t,i+5)},t)});
+ const t2=wt(45);[0,1].forEach(i=>{const k=ease(seg(t,t2+i*.15,t2+i*.15+.35));if(k<=0)return;lewis(g,lerp(W+300,200+i*440,k),1720,460,0);if(k>=1)puff(g,320+i*440,1730,40,t2+i*.15+.35,t)});g.restore()}
+function S_cam(g,lt,t){ // 12.8-14.5 the camera guy, to film the big win
+ outback(g,t,{hz:1160,wheat:true,wheatY:1300});const k=back(seg(t,wt(50)-.05,wt(50)+.25));g.save();cam(g,1.12+lt*.05,W/2,1350,0,t);
+ soldier(g,{x:200,y:1700,s:260,expr:'serious'},t);if(k>0){g.save();g.translate(760,1740);g.scale(k,k);cameraGuy(g,0,0,340,t);g.restore()}g.restore();
+ // clapperboard slate
+ const ks=back(seg(t,wt(55),wt(55)+.3));if(ks>0){g.save();g.translate(W/2,820);g.scale(ks,ks);g.rotate(-.05);rr(g,-330,-120,660,250,14);fill(g,'#20160f');stroke(g,10,CREAM);txt(g,'THE BIG WIN',0,0,92,CREAM);txt(g,'TAKE 1',0,82,40,'#ffcf3a');g.restore()}}
+function S_day1(g,lt,t){ // 14.5-16.7 DAY 1: the flock spins and sprints off in a dust cloud
+ outback(g,t,{hz:1080});const run=t>=wt(66)-.3;g.save();cam(g,1+lt*.04,W/2,1300,run?3:0,t);
+ const R=rnd(3);for(let i=0;i<14;i++){const x=120+(i%7)*140+R()*40,y=1180+Math.floor(i/7)*170;const dx=run?(t-wt(66)+.3)*(900+R()*500):0;
+  const sees=t>=wt(61);emu(g,x+dx,y+120,.6+Math.floor(i/7)*.14,{dir:run?1:(sees?-1:1),run:run?t*16+i:null,look:sees?-1:0},t);if(run)puff(g,x+dx-60,y,50,wt(66)-.3+i*.02,t)}
+ soldier(g,{x:230,y:1840,s:250,expr:t>=wt(66)?'shock':'serious'},t);soldier(g,{x:520,y:1860,s:265,expr:t>=wt(66)?'shock':'serious',mustache:true},t);g.restore();
+ stamp(g,'DAY 1',W/2,640,150,0,lt,INK,-.06)}
+function S_hide(g,lt,t){ // 16.7-18.4 side view: three soldiers crouch behind a low bush, the gun barrel poking through; the water hole ahead
+ outback(g,t,{hz:1000,sky0:'#ffae50'});
+ g.save();cam(g,1.15+lt*.04,520,1450,0,t);
+ g.beginPath();g.ellipse(860,1320,300,60,0,0,7);fill(g,'#3a9ad0');stroke(g,8); // water hole, far right
+ const k=ss(seg(lt,.0,.4));[[230,0],[420,1],[610,2]].forEach(([x,i])=>{soldier(g,{x,y:lerp(1640,1720,k),s:230,expr:'serious',arms:i===1?'point':'down',blink:blinkAt(t,i+50)},t)});
+ lewis(g,520,1500,420,-.02);
+ // bush in front: leafy clumps with ink edges + leaf ticks (covers the soldiers from the chest down)
+ const R=rnd(14);for(let i=0;i<9;i++){const x=110+i*80,y=1600+(i%2)*25,r=110+R()*30;g.beginPath();g.arc(x,y,r,0,7);g.closePath();fill(g,i%2?'#5a8a32':'#4a7628');stroke(g,8)}
+ for(let i=0;i<40;i++){const x=R()*780+60,y=1500+R()*260;line(g,[[x,y],[x+14,y-18]],6,'#2f5418')}
+ g.restore();txt(g,'SHHH...',830,600,90,CREAM,'center',12)}
+function S_drink(g,lt,t){ // 18.4-20.3 a thousand emus: every one walks in from the left (facing right), stops at the water and drinks
+ outback(g,t,{hz:900,sky0:'#ffae50'});g.beginPath();g.ellipse(W/2,1330,600,150,0,0,7);fill(g,'#3a9ad0');stroke(g,10);
+ g.save();cam(g,1+lt*.05,W/2,1200,0,t);
+ for(let row=0;row<4;row++){const n=6+row,sc=.3+row*.12,gap=W/n;for(let i=0;i<n;i++){const tx=i*gap+gap*.4;const arrive=row*.12+i*.04,walk=1-ease(seg(lt,arrive,arrive+.8));
+  emu(g,tx-walk*700,1040+row*85+(row===3?120:0),sc,{dir:1,run:walk>0.02?t*9+i:null,peck:walk<=0.02?t*5+i*1.7:null},t)}}g.restore();
+ txt(g,'1,000',W/2,1720,170,CREAM,'center',16)}
+function S_fire(g,lt,t){ // 20.3-22.9 perfect shot... open fire... the gun JAMS
+ outback(g,t,{hz:1100,sky0:'#ff8a2c'});const jam=wt(92),fire=wt(88);const firing=t>=fire&&t<jam;
+ g.save();cam(g,1.05+seg(t,wt(84),fire)*.25,W/2,1300,firing?14:0,t);
+ soldier(g,{x:230,y:1700,s:290,expr:t>=jam?'shock':'sweat'},t);
+ lewis(g,380,1440,720,-.04,{flash:firing&&Math.sin(t*90)>0,steam:t>=jam?seg(t,jam,jam+1):null});g.restore();
+ if(firing)txt(g,'RAT-TAT-TAT',W/2,700,110,'#ffe066','center',14);
+ if(t>=jam){stamp(g,'JAMMED',640,520,120,jam,t,RED,-.1);txt(g,'CLICK.',760,1180,70,CREAM,'center',10)}}
+function S_truck(g,lt,t){ // 22.9-24.9 new plan: a soldier slides the gun onto the flatbed and bolts it (wrench), then the engine roars
+ outback(g,t,{hz:1150});const z=punch(t,[wt(103)],.1);g.save();cam(g,z*1.3,W/2,1420,t>wt(103)?4:0,t);
+ truck(g,W/2,1560,820,t,{spin:0,bump:t>wt(103)});const k=ease(seg(t,wt(95),wt(97)));lewis(g,lerp(-200,240,k),1250,420,-.05);
+ soldier(g,{x:lerp(-330,110,k),y:1560,s:200,expr:'serious',arms:'point'},t);
+ if(t>=wt(97)&&t<wt(103)){const a=Math.sin(t*30)*.5;g.save();g.translate(330,1300);g.rotate(a);rr(g,-8,-70,16,90,6);fill(g,'#9aa0a8');stroke(g,5);g.restore()}
+ if(t>=wt(103))puff(g,90,1520,60,wt(103),t,'rgba(80,70,60,');g.restore();stamp(g,'NEW PLAN',W/2,1500,120,0,lt,INK,-.06)}
+function S_chase(g,lt,t){ // 24.9-28.1 emus outrun the truck; gunner bounces, can't hit anything
+ outback(g,t,{hz:1100,sun:false});const sc=(t*900)%W;g.save();cam(g,1.3,470,1420,6,t);
+ for(let i=0;i<3;i++){const x=(i*420-sc*.5+3000)%1400-150;g.beginPath();g.arc(x,1260,40,0,7);fill(g,'#7a8a3a');stroke(g,6)} // passing scrub
+ const fast=seg(lt,0,2.2);for(let i=0;i<4;i++){emu(g,320+i*190+fast*500,1560-(i%2)*60,.75,{run:t*22+i*1.7,smug:i===1},t)}
+ truck(g,lerp(420,200,fast),1640,620,t,{bump:true,spin:20});
+ const bx=Math.sin(t*28)*30,by=Math.abs(Math.sin(t*21))*-50;soldier(g,{x:lerp(320,100,fast)+bx,y:1440+by,s:150,expr:t>wt(113)?'shock':'sweat',arms:'up'},t);
+ g.restore();
+ // speedometer
+ g.save();g.translate(840,700);g.beginPath();g.arc(0,0,150,Math.PI,0);fill(g,CREAM);stroke(g,10);txt(g,'km/h',0,-40,34,INK);const a=Math.PI+clamp(lt/1.3)*Math.PI*.82+Math.sin(t*40)*.03;line(g,[[0,0],[Math.cos(a)*120,Math.sin(a)*120]],10,RED);txt(g,String(Math.round(clamp(lt/1.3)*50)),0,60,64,'#fff','center',10);g.restore();
+ if(t>=wt(114))stamp(g,'MISS',W/2,1250,140,wt(114),t,RED,.08)}
+function S_crash(g,lt,t){ // 28.1-30.4 truck smashes into an emu (emu bounces off fine)... and crashes into a fence
+ outback(g,t,{hz:1100});const hit=wt(119)+.25,crash=wt(124);g.save();cam(g,1.45,700,1560,t>=crash?16*Math.exp(-(t-crash)*3):0,t);
+ // fence
+ for(let i=0;i<9;i++){const x=600+i*70;line(g,[[x,1700],[x,1520]],12,'#6b4a2a')}line(g,[[580,1560],[W,1560]],8,'#6b4a2a');line(g,[[580,1630],[W,1630]],8,'#6b4a2a');
+ if(t<crash){const x=lerp(-200,560,seg(t,t-lt,crash));truck(g,x,1700,560,t,{spin:16,bump:true});
+  const ex=t<hit?680:680+(t-hit)*500,ey=t<hit?1620:1620-Math.sin(clamp((t-hit)/1.2)*Math.PI)*500;emu(g,ex,ey,.8,{dir:t<hit?-1:1,run:t<hit?null:t*20,look:-1},t);if(t>=hit)feathers(g,680,1500,hit,t)}
+ else {truck(g,640,1700,560,t,{rot:.5,spin:2});puff(g,700,1600,110,crash,t);stamp(g,'CRASH',W/2,700,170,crash,t,RED,-.12);
+  const hx=640+(t-crash)*400;g.save();g.translate(hx,1690);g.rotate((t-crash)*9);g.beginPath();g.arc(0,0,34,0,7);fill(g,'#9a8a6a');stroke(g,6);g.restore()}
+ g.restore()}
+function S_retreat(g,lt,t){ // 30.4-32.8 white flag: the army gives up and drives home, emus watch; scoreboard EMUS 2
+ outback(g,t,{hz:1150,sky0:'#ff9a3c'});g.save();cam(g,1.3,W/2,1450,0,t);
+ const away=ease(seg(lt,1.0,2.6));truck(g,lerp(380,1300,away),1640-away*120,lerp(560,280,away),t,{flag:true,spin:12});
+ for(let i=0;i<5;i++)emu(g,110+i*120,1640+(i%2)*50,.7,{dir:1,look:1,smug:i%2===0,blink:blinkAt(t,i+30)},t);g.restore();
+ stamp(g,'RETREAT',W/2,660,130,wt(130)-t+lt,lt,INK,-.06);scoreboard(g,W/2,1880-180,.8,0,2,t,wt(133))}
+function S_thing(g,lt,t){ // 32.8-33.6 here's the thing: silence, one emu turns to camera
+ g.fillStyle=grad(g,0,H,[[0,'#1a2a4a'],[1,'#0a1224']]);g.fillRect(0,0,W,H);g.save();cam(g,1+lt*.12,W/2,1000,0,t);emuFace(g,W/2,1100,1.0,t,{open:0,calm:true,look:lerp(-1,0,ss(lt/.5))});g.restore()}
+function S_tank(g,lt,t){ // 33.6-35.9 the major speaks, then a blueprint: the emu drawn as a TANK (turret on its back, tracks under its feet)
+ const bp=t>=wt(141);
+ if(!bp){g.fillStyle=grad(g,0,H,[[0,'#2a3a5a'],[1,'#141c30']]);g.fillRect(0,0,W,H);g.save();cam(g,1.2+lt*.15,W/2,1250,0,t);soldier(g,{x:W/2,y:1800,s:420,expr:Math.sin(t*26)>0?'shock':'serious',mustache:true},t);g.restore();return}
+ g.fillStyle='#1f4f8f';g.fillRect(0,0,W,H);g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=2;for(let x=0;x<W;x+=60){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<H;y+=60){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+ const k=t-wt(141);g.save();cam(g,1+k*.04,W/2,1300,0,t);
+ // white silhouette emu (drawn offscreen, recoloured white) + darker inner fill so it reads as line art
+ O2.setTransform(1,0,0,1,0,0);O2.clearRect(0,0,W,H);emu(O2,480,1720,1.3,{},t);O2.globalCompositeOperation='source-in';O2.fillStyle='#e8f2ff';O2.fillRect(0,0,W,H);O2.globalCompositeOperation='source-over';
+ g.drawImage(off2,0,0);g.save();g.globalAlpha=.85;g.translate(0,0);g.restore();
+ // turret + cannon on its back, tracks under the feet (appear one after another)
+ const a1=back(seg(t,wt(143),wt(143)+.3)),a2=back(seg(t,wt(144),wt(144)+.3));
+ if(a1>0){g.save();g.translate(430,1300);g.scale(a1,a1);rr(g,-120,-70,240,90,30);fill(g,'#1f4f8f');stroke(g,10,'#e8f2ff');rr(g,-400,-50,290,34,10);fill(g,'#1f4f8f');stroke(g,10,'#e8f2ff');g.restore()}
+ if(a2>0){g.save();g.translate(470,1740);g.scale(a2,a2);rr(g,-280,-55,560,110,55);fill(g,'#1f4f8f');stroke(g,10,'#e8f2ff');for(let i=0;i<5;i++){g.beginPath();g.arc(-220+i*110,0,38,0,7);stroke(g,8,'#e8f2ff')}g.restore()}
+ const tl=seg(t,wt(146),wt(146)+.3);g.globalAlpha=tl;txt(g,'ARMOUR: FEATHERS',1040,1480,46,'#e8f2ff','right');txt(g,'TOP SPEED: 50 KM/H',1040,1545,46,'#e8f2ff','right');g.globalAlpha=1;g.restore();
+ stamp(g,'TANK',W/2,590,150,wt(146),t,'#e8f2ff',-.08)}
+function S_paper(g,lt,t){ // 35.9-38.8 the newspaper spins in: MINISTER FOR THE EMU WAR
+ g.fillStyle='#2a1a10';g.fillRect(0,0,W,H);const k=ease(seg(lt,0,.45));g.save();g.translate(W/2,1180);g.rotate((1-k)*6.28*1.5);g.scale(.2+k*.85,.2+k*.85);
+ rr(g,-460,-620,920,1240,6);fill(g,CREAM);stroke(g,10);txt(g,'THE DAILY NEWS',0,-540,64,INK);line(g,[[-420,-480],[420,-480]],6);
+ const hl=t>=wt(154);txt(g,hl?'MINISTER':'EMU WAR',0,-360,120,INK);txt(g,hl?'FOR THE':'CONTINUES',0,-230,hl?84:96,INK);if(hl)txt(g,'EMU WAR',0,-100,130,RED);
+ g.fillStyle='#cdbf9e';for(let i=0;i<9;i++)g.fillRect(-400,40+i*56,i%3===2?520:800,26);
+ emu(g,250,520,.42,{smug:true},t);g.restore()}
+function S_round2(g,lt,t){ // 38.9-41.6 round two: ten bullets for every single bird
+ outback(g,t,{hz:1150,sky0:'#ff7a2c'});g.save();cam(g,1+lt*.05,W/2,1300,0,t);
+ const R=rnd(6);const k=seg(t,wt(163),wt(168)+.3);for(let i=0;i<10;i++){const kk=ease(seg(k,i*.07,i*.07+.25));if(kk<=0)continue;const x=170+(i%5)*185,y=1100+Math.floor(i/5)*150;
+  g.save();g.translate(x,y);g.scale(kk,kk);rr(g,-18,-60,36,100,14);fill(g,'#d8a43a');stroke(g,6);g.beginPath();g.arc(0,-60,18,Math.PI,0);fill(g,'#b0b4ba');stroke(g,6);g.restore()}
+ if(t>=wt(166)){txt(g,'=',W/2,1460,120,CREAM,'center',12);emu(g,W/2,1880,1.0,{smug:true,blink:blinkAt(t,9)},t)}g.restore();
+ stamp(g,'ROUND 2',W/2,640,140,0,lt,INK,-.06)}
+function S_leave(g,lt,t){ // 41.6-43.1 the truck shrinks into the sunset, forever
+ outback(g,t,{hz:1200,sky0:'#ff6a3c',sky1:'#ffb070',suny:1100,sunx:W/2});const k=ss(seg(lt,0,1.5));truck(g,lerp(W/2,620,k),lerp(1500,1230,k),lerp(520,40,k),t,{flag:true,spin:10});emu(g,60,1980,1.3,{dir:1,look:1,smug:true,blink:blinkAt(t,41)},t);emu(g,1020,1990,1.35,{dir:-1,look:1,blink:blinkAt(t,43)},t);
+ if(t>=wt(173))stamp(g,'FOREVER',W/2,660,130,wt(173),t,INK,-.06)}
+function S_today(g,lt,t){ // 43.1-44.7 the emus are still there today, relaxed in the wheat (gold)
+ outback(g,t,{hz:1050,wheat:true,wheatY:1200,sky0:'#ffb84a',sky1:'#fff0c0'});g.save();cam(g,1.05+lt*.05,W/2,1400,0,t);
+ emu(g,260,1640,1.2,{peck:t*5},t);emu(g,800,1600,1.35,{smug:true,blink:blinkAt(t,12),dir:-1},t);emu(g,540,1800,1.0,{peck:t*6+2},t);g.restore();
+ stamp(g,'TODAY',W/2,640,120,wt(178)-t+lt,lt,'#1e9a46',-.06)}
+function S_medal(g,lt,t){ // 44.7-46.6 a medal pinned on the emu
+ g.fillStyle=grad(g,0,H,[[0,'#ffcf7a'],[1,'#e08a3a']]);g.fillRect(0,0,W,H);for(let i=0;i<14;i++){g.save();g.translate(W/2,1100);g.rotate(i/14*6.28+lt*.2);g.fillStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(0,0);g.lineTo(-90,-1400);g.lineTo(90,-1400);g.fill();g.restore()}
+ g.save();cam(g,1.1+lt*.06,W/2,1250,0,t);emu(g,W/2-60,1650,1.35,{medal:t>=wt(183),smug:true,blink:blinkAt(t,4)},t);
+ {const pin=wt(183),u=2.7,mx=W/2-60+48*u,my=1650-118*u*1-0;const kin=ease(seg(t,pin-.6,pin)),kout=ease(seg(t,pin+.25,pin+.75));const k=kin*(1-kout);
+  if(k>0){const hx=lerp(1250,mx+14,k),hy=lerp(1500,my+6,k);line(g,[[hx+700,hy+260],[hx+40,hy+10]],70,INK);line(g,[[hx+700,hy+260],[hx+40,hy+10]],56,KHAKI);g.beginPath();g.arc(hx+20,hy,36,0,7);fill(g,SKIN);stroke(g,6);
+   if(t<pin){g.beginPath();g.arc(hx-14,hy-6,22,0,7);fill(g,'#ffcf3a');stroke(g,5)}}}
+ g.restore();
+ if(t>=wt(183))glow(g,W/2+20,1260,160,'rgba(255,255,220,.6)',ss(seg(t,wt(183),wt(183)+.3))*(1-seg(t,wt(183)+.3,wt(183)+1)))}
+function S_end(g,lt,t){ // 46.6-47.77 the emu stares, then charges the lens -> loops into frame 0
+ outback(g,t,{hz:1240,wheat:true,wheatY:1300,suny:820});const k=ss(seg(lt,.2,1.17));g.save();cam(g,1+k*.0,W/2,1000,k*8,t);emuFace(g,W/2,960,lerp(.8,1.12,k),t,{open:k*.5,calm:k<.5});g.restore();
+ lewis(g,lerp(-500,-60,k),1720,980,-.32)}
+
+function blinkAt(t,seed){const r=rnd(seed*97+3);let tt=r()*1.5;while(tt<t){const nb=tt+.6+r()*2;if(t>=tt&&t<tt+4/30)return 1;tt=nb}return 0}
+
+// ===================== timeline =====================
+const SC=[[0,S_hook],[wt(6),S_guns],[wt(9),S_won],[wt(13),S_army],[wt(18),S_eat],[wt(25),S_farmer],[wt(33),S_send],[wt(40),S_squad],[wt(48),S_cam],[wt(57),S_day1],[wt(68),S_hide],[wt(76),S_drink],[wt(84),S_fire],[wt(93),S_truck],[wt(104),S_chase],[wt(117),S_crash],[wt(125),S_retreat],[wt(135),S_thing],[wt(138),S_tank],[wt(147),S_paper],[wt(159),S_round2],[wt(169),S_leave],[wt(174),S_today],[wt(180),S_medal],[wt(187),S_end]];
+const WHIP=new Set([wt(13),wt(40),wt(57),wt(84),wt(93),wt(104),wt(159),wt(187)]);
+const off2=document.createElement('canvas');off2.width=W;off2.height=H;const O2=off2.getContext('2d');
+const off=document.createElement('canvas');off.width=W;off.height=H;const O=off.getContext('2d');
+function drawScene(g,t){let i=0;while(i<SC.length-1&&t>=SC[i+1][0])i++;const [t0,fn]=SC[i];
+ g.save();g.textAlign='center';g.globalAlpha=1;g.filter='none';g.globalCompositeOperation='source-over';fn(g,t-t0,t);g.restore();return i}
+function grade(g,t){ // light follows the story: hot warm -> night blue at the pivot -> back to warm -> gold payoff
+ const blue=seg(t,wt(135)-.05,wt(135)+.15)*(1-seg(t,wt(147)-.1,wt(147)+.1)),gold=seg(t,wt(174)-.1,wt(174)+.2);
+ if(blue>0){g.save();g.globalCompositeOperation='multiply';g.fillStyle=`rgba(120,150,255,${.3*blue})`;g.fillRect(0,0,W,H);g.restore()}
+ if(gold>0){g.save();g.globalCompositeOperation='soft-light';g.fillStyle=`rgba(255,200,100,${.35*gold})`;g.fillRect(0,0,W,H);g.restore()}
+ g.save();g.globalCompositeOperation='overlay';const f=Math.floor(t*FPS);g.drawImage(grainC,-(f*37)%200,-(f*53)%300,W+400,H+600);g.restore();
+ const vg=g.createRadialGradient(W/2,H/2,H*.32,W/2,H/2,H*.78);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(30,8,0,.45)');g.fillStyle=vg;g.fillRect(0,0,W,H)}
+
+window.setTime=function(tIn){const t=clamp(tIn,0,DUR-1e-4);
+ let wc=null;for(const c of WHIP)if(Math.abs(t-c)<.15){wc=c}
+ G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,W,H);
+ if(wc!==null){const u=(t-wc)/.15;O.setTransform(1,0,0,1,0,0);O.clearRect(0,0,W,H);drawScene(O,t);
+  G.filter=`blur(${Math.round(16*(1-Math.abs(u)))}px)`;G.drawImage(off,u<0?-(1+u)*W*.4:(1-u)*W*.4,0);G.filter='none'}
+ else drawScene(G,t);
+ grade(G,t);
+ const hk=t<wt(6);hookEl.innerHTML=hk?'<div class="a">Australia vs birds</div><br><div class="b">the birds won</div>':'';
+ const ch=hk?null:CH.find(c=>t>=c[0]&&t<c[1]);const html=ch?`<span>${ch[2]}</span>`:'';if(capEl.innerHTML!==html){capEl.innerHTML=html;const s=capEl.querySelector('span');if(s){s.style.fontSize='96px';const w=s.getBoundingClientRect().width;if(w>980)s.style.fontSize=Math.floor(96*980/w)+'px'}}
+};
+window.DUR=DUR;window.FPS=FPS;window.__ready=true;
+</script></body></html>

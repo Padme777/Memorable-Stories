@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'MSD';src:url('fonts/InterDisplay-Black.otf');font-weight:900}
+html,body{margin:0;background:transparent;overflow:hidden;width:1080px;height:1920px}canvas{display:block}
+#cap{position:absolute;left:0;right:0;top:250px;text-align:center;font-family:'MSD',sans-serif;font-weight:900;pointer-events:none}
+#cap span{display:inline-block;white-space:nowrap;background:#f6ead0;color:#1a120c;font-size:96px;line-height:1;padding:18px 38px 24px;text-transform:uppercase;border:8px solid #1a120c;box-shadow:12px 12px 0 #1a120c;transform:rotate(-2deg)}
+#cap b{color:#1e9a46}#cap i{color:#e2302f;font-style:normal}
+#hook{position:absolute;left:0;right:0;top:230px;text-align:center;font-family:'MSD',sans-serif;font-weight:900;pointer-events:none}
+#hook div{display:inline-block;white-space:nowrap;font-size:84px;line-height:1;padding:18px 36px 24px;margin:0 0 24px;text-transform:uppercase;border:8px solid #1a120c;box-shadow:12px 12px 0 #1a120c}
+#hook .a{background:#f6ead0;color:#1a120c;transform:rotate(-2deg)}#hook .b{background:#e2302f;color:#fff;transform:rotate(1.5deg)}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><div id="cap"></div><div id="hook"></div>
+<script type="module">
+import * as R from './rig4.js';
+const {W,H,clamp,lerp,seg,ease,back,INK,CREAM,RED,txt,inkStroke}=R;
+await document.fonts.load('900 80px MSD');
+const cv=document.getElementById('c'),G=cv.getContext('2d');
+const CH=await (await fetch('chunks.json')).json(),WD=await (await fetch('words.json')).json();const wt=k=>WD[k][0];const DUR=47.77;
+const capEl=document.getElementById('cap'),hookEl=document.getElementById('hook');
+function stamp(g,s,x,y,size,t0,t,col=RED,rot=-.12){const a=t-t0;if(a<0)return;const k=1+1.2*Math.exp(-a*14);g.save();g.translate(x,y);g.rotate(rot);g.scale(k,k);g.font=`900 ${size}px MSD`;const w=g.measureText(s).width+size*.6,h=size*1.25;g.globalAlpha=clamp(a/.06);g.beginPath();g.roundRect(-w/2,-h/2,w,h,size*.12);g.fillStyle='rgba(246,234,208,.92)';g.fill();g.lineWidth=size*.1;g.strokeStyle=col;g.stroke();txt(g,s,0,size*.05,size,col);g.restore()}
+function scoreboard(g,x,y,s,army,emus,t,flipT=-9){g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.roundRect(-330,-110,660,220,24);g.fillStyle='#20160f';g.fill();inkStroke(g,10,CREAM);
+ txt(g,'ARMY',-170,-58,54,CREAM);txt(g,'EMUS',170,-58,54,CREAM);g.beginPath();g.moveTo(0,-90);g.lineTo(0,90);inkStroke(g,6,CREAM);
+ txt(g,String(army),-170,36,110,RED);const k=t-flipT;const sc=k>=0&&k<.25?Math.abs(Math.cos(k/.25*Math.PI)):1;g.save();g.translate(170,36);g.scale(1,sc);txt(g,String(emus),0,0,110,'#3ad06a');g.restore();g.restore()}
+function bigNum(g,s,y,t0,t){const a=t-t0;if(a<0)return;const k=1+.6*Math.exp(-a*12);g.save();g.translate(W/2,y);g.scale(k,k);txt(g,s,0,0,170,CREAM,'center',18);g.restore()}
+const inr=(t,a,b)=>t>=a&&t<b;
+function overlays(g,t){
+ if(inr(t,wt(9),wt(13)))scoreboard(g,W/2,1600,.95,0,1,t,wt(12));
+ if(inr(t,wt(13),wt(18)))bigNum(g,(Math.round(ease(seg(t,wt(13),wt(16)))*20000)).toLocaleString('en-US'),620,wt(13),t);
+ if(inr(t,wt(57),wt(68)))stamp(g,'DAY 1',W/2,640,150,wt(57),t,INK,-.06);
+ if(inr(t,wt(68)+.5,wt(76)))txt(g,'SHHH...',W/2,640,96,CREAM,'center',12);
+ if(inr(t,wt(76),wt(84)))bigNum(g,'1,000',640,wt(77),t);
+ if(inr(t,wt(88),wt(91)+.15))txt(g,'RAT-TAT-TAT',W/2,640,110,'#ffe066','center',14);
+ if(inr(t,wt(92),wt(93))){stamp(g,'JAMMED',W/2,640,140,wt(92),t,RED,-.1);txt(g,'CLICK.',W/2,800,64,CREAM,'center',10)}
+ if(inr(t,wt(93),wt(104)))stamp(g,'NEW PLAN',W/2,640,120,wt(93),t,INK,-.06);
+ if(inr(t,wt(104),wt(117))){const lt=t-wt(104);g.save();g.translate(860,640);g.beginPath();g.arc(0,0,140,Math.PI,0);g.fillStyle=CREAM;g.fill();inkStroke(g,10);txt(g,'km/h',0,-40,32,INK);const a=Math.PI+clamp(lt/1.4)*Math.PI*.82+Math.sin(t*40)*.03;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a)*112,Math.sin(a)*112);inkStroke(g,10,RED);txt(g,String(Math.round(clamp(lt/1.4)*50)),0,58,60,'#fff','center',10);g.restore();stamp(g,'MISS',W/2,1250,130,wt(114),t,RED,.08)}
+ if(inr(t,wt(124),wt(125)))stamp(g,'CRASH',W/2,640,170,wt(124),t,RED,-.12);
+ if(inr(t,wt(125),wt(135))){stamp(g,'RETREAT',W/2,640,130,wt(130),t,INK,-.06);if(t>=wt(130))scoreboard(g,W/2,1640,.8,0,2,t,wt(133))}
+ if(inr(t,wt(159),wt(169))){stamp(g,'ROUND 2',W/2,640,140,wt(159),t,INK,-.06);if(t>=wt(166)){const k=back(seg(t,wt(166),wt(166)+.3));txt(g,'= 1 EMU',W/2,1400,110*k,CREAM,'center',12)}}
+ if(inr(t,wt(173),wt(174)))stamp(g,'FOREVER',W/2,660,130,wt(173),t,INK,-.06);
+ if(inr(t,wt(178),wt(180)))stamp(g,'TODAY',W/2,640,120,wt(178),t,'#1e9a46',-.06);
+}
+const NOCAP=[[wt(33),wt(40)],[wt(141),wt(159)]]; // 2D inserts draw their own captions
+window.setTime=function(t){G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,W,H);overlays(G,t);
+ const ins=NOCAP.some(([a,b])=>t>=a&&t<b);const hk=t<wt(6);hookEl.innerHTML=hk?'<div class="a">Australia vs birds</div><br><div class="b">the birds won</div>':'';
+ const ch=(hk||ins)?null:CH.find(c=>t>=c[0]&&t<c[1]);const html=ch?`<span>${ch[2]}</span>`:'';if(capEl.innerHTML!==html){capEl.innerHTML=html;const s=capEl.querySelector('span');if(s){s.style.fontSize='96px';const w=s.getBoundingClientRect().width;if(w>980)s.style.fontSize=Math.floor(96*980/w)+'px'}}};
+window.__ready=true;
+</script></body></html>
