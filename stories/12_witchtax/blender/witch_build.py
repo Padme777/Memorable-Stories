@@ -2,11 +2,11 @@
 import bpy, math, os
 from mathutils import Vector
 
-def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug', cloak_hex=None, hat_hex=None):
+def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug', cloak_hex=None, hat_hex=None, hair_hex=None, mole=True):
     """Bratara, queen of the witches. Faces -Y. Fantasy-witch look (pointed hat, cloak), no ethnic coding."""
     skin = toon('W_skin', '#efc4a0', '#b07272')
     cloak = toon('W_cloak' + (cloak_hex or ''), cloak_hex or '#4a2a6a', '#24123a'); hatm = toon('W_hat' + (hat_hex or ''), hat_hex or '#3a2050', '#1a0c28')
-    band = toon('W_band', '#ff9632', '#b0501a'); hair = toon('W_hair', '#e8e2f0', '#9a8ab4'); white = flat('W_white', '#ffffff'); pupil = flat('W_pupil', '#1a0c14')
+    band = toon('W_band', '#ff9632', '#b0501a'); hair = toon('W_hair' + (hair_hex or ''), hair_hex or '#e8e2f0', '#2a1a14' if hair_hex else '#9a8ab4'); white = flat('W_white', '#ffffff'); pupil = flat('W_pupil', '#1a0c14')
     gold = flat('W_gold', '#ffd23a'); lip = toon('W_lip', '#9a3a4a', '#5a1a2a')
     root = piv(pre, c, loc, rot=(0, 0, face))
     body = piv(pre + '_body', c, (0, 0, 0), root, rot=(lean, 0, 0))
@@ -22,19 +22,19 @@ def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug', cloak_he
     for sx in (1, -1):
         if mood == 'wink' and sx == 1:
             cube(pre + f'_eyeW{sx}', c, (sx * 0.16, fy, hs * 0.57), (0.18, 0.014, 0.025), pupil, head, rot=(0, -0.15, 0), outl=0)   # closed eye
-            cube(pre + f'_brow{sx}', c, (sx * 0.16, fy - 0.012, hs * 0.66), (0.22, 0.02, 0.05), toon('W_brow', '#d8d0e4', '#8a7aa4'), head, rot=(0, 0.25, 0), outl=0.004)
+            cube(pre + f'_brow{sx}', c, (sx * 0.16, fy - 0.012, hs * 0.66), (0.22, 0.02, 0.05), hair, head, rot=(0, 0.25, 0), outl=0.004)
             continue
         cube(pre + f'_eyeW{sx}', c, (sx * 0.16, fy, hs * 0.58), (0.17, 0.012, eh), white, head, outl=0.004)
         cube(pre + f'_eyeP{sx}', c, (sx * 0.15, fy - 0.008, hs * 0.58), (0.07, 0.012, min(eh, 0.07)), pupil, head, outl=0)
         tilt = sx * (0.32 if mood == 'furious' else 0.18)
-        cube(pre + f'_brow{sx}', c, (sx * 0.16, fy - 0.012, hs * 0.69), (0.22, 0.02, 0.05), toon('W_brow', '#d8d0e4', '#8a7aa4'), head, rot=(0, tilt, 0), outl=0.004)
+        cube(pre + f'_brow{sx}', c, (sx * 0.16, fy - 0.012, hs * 0.69), (0.22, 0.02, 0.05), hair, head, rot=(0, tilt, 0), outl=0.004)
     # long hooked nose
     cube(pre + '_nose', c, (0, fy - 0.07, hs * 0.44), (0.1, 0.16, 0.2), skin, head, rot=(-0.25, 0, 0), outl=0.006)
     cube(pre + '_nosetip', c, (0, fy - 0.15, hs * 0.34), (0.09, 0.07, 0.07), skin, head, outl=0.005)
     # smug smirk + one gold tooth + chin mole
     cube(pre + '_mouth', c, (0.03, fy - 0.004, hs * 0.2), (0.24, 0.012, 0.035), lip, head, rot=(0, -0.18, 0), outl=0)
     cube(pre + '_tooth', c, (0.07, fy - 0.01, hs * 0.18), (0.04, 0.012, 0.035), gold, head, outl=0)
-    cube(pre + '_mole', c, (-0.13, fy - 0.006, hs * 0.1), (0.035, 0.012, 0.035), toon('W_mole', '#5a2a2a', '#2a1010'), head, outl=0)
+    if mole: cube(pre + '_mole', c, (-0.13, fy - 0.006, hs * 0.1), (0.035, 0.012, 0.035), toon('W_mole', '#5a2a2a', '#2a1010'), head, outl=0)
     # silver hair sticking out under the hat
     for sx in (1, -1):
         for k in range(3):
@@ -307,9 +307,9 @@ def jar(pre, c, loc, kind):
             for d in (1, -1): cube(pre + f'_x{sx}{d}', c, (sx * 0.07, -0.175, 0.36), (0.07, 0.004, 0.015), flat('W_pupil', '#1a0c14'), r, rot=(0, d * 0.785, 0), outl=0)
     return r
 
-def official(pre, c, loc, face=0.0, sweat=False):
-    o = client(pre, c, loc, face, coat='#4a4e5a', coat_s='#22242e')
-    cube(pre + '_tie', c, (0, -0.165, 0.95), (0.07, 0.01, 0.3), toon('T_tie', '#c03a3a', '#6a1a2a'), o['root'], outl=0)
+def official(pre, c, loc, face=0.0, sweat=False, coat='#4a4e5a', coat_s='#22242e', tie='#c03a3a', tie_s='#6a1a2a'):
+    o = client(pre, c, loc, face, coat=coat, coat_s=coat_s)
+    cube(pre + '_tie', c, (0, -0.165, 0.95), (0.07, 0.01, 0.3), toon('T_tie' + tie, tie, tie_s), o['root'], outl=0)
     if sweat: cube(pre + '_sweat', c, (0.17, -0.2, 0.36), (0.04, 0.01, 0.07), flat('X_sweat', '#8fd0ff'), o['head'], outl=0)
     return o
 
@@ -363,4 +363,129 @@ def stadium(pre, c):
         for yy in (PY0 - 4, PY1 + 3):
             cube(pre + f'_mast{sx}{yy}', c, (sx * (PX + 6), yy, 8), (0.5, 0.5, 16), roof, root, outl=0.01)
             cube(pre + f'_lamp{sx}{yy}', c, (sx * (PX + 6), yy, 16.4), (2.4, 0.5, 1.4), flat('Z_lamp', '#fffbe8'), root, outl=0.01)
+    return root
+
+
+# ---------------- Night batch (shots 16-21): pivot to night blue, purple suits, flashback jail
+def plight(name, c, loc, hexc, power, r=0.2):
+    ld = bpy.data.lights.new(name, 'POINT'); ld.energy = power; ld.color = srgb(hexc); ld.shadow_soft_size = r
+    o = bpy.data.objects.new(name, ld); c.objects.link(o); o.location = loc; return o
+
+def closed_room(pre, c, x0, x1, y0, y1, h, wall, floor, ceil, window=None):
+    """Box room closed on ALL sides (bible: every angle sees a real space). window=(x, z, w, h) is cut into the back wall (y1)."""
+    root = piv(pre, c); t = 0.2; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    cube(pre + '_floor', c, (cx, cy, -0.03), (x1 - x0, y1 - y0, 0.06), floor, root, outl=0)
+    cube(pre + '_ceil', c, (cx, cy, h), (x1 - x0, y1 - y0, 0.12), ceil, root, outl=0)
+    for sx, x in ((1, x1), (-1, x0)): cube(pre + f'_side{sx}', c, (x, cy, h / 2), (t, y1 - y0, h), wall, root, outl=0)
+    cube(pre + '_front', c, (cx, y0, h / 2), (x1 - x0, t, h), wall, root, outl=0)
+    if window is None:
+        cube(pre + '_back', c, (cx, y1, h / 2), (x1 - x0, t, h), wall, root, outl=0); return root
+    wx, wz, ww, wh = window; a, b, lo, hi = wx - ww / 2, wx + ww / 2, wz - wh / 2, wz + wh / 2
+    cube(pre + '_backL', c, ((x0 + a) / 2, y1, h / 2), (a - x0, t, h), wall, root, outl=0)
+    cube(pre + '_backR', c, ((b + x1) / 2, y1, h / 2), (x1 - b, t, h), wall, root, outl=0)
+    cube(pre + '_backB', c, (wx, y1, lo / 2), (ww, t, lo), wall, root, outl=0)
+    cube(pre + '_backT', c, (wx, y1, (hi + h) / 2), (ww, t, h - hi), wall, root, outl=0)
+    fr = toon('N_frame', '#d8d0c0', '#6a6470')
+    for k, (lx, lz, sx_, sz) in enumerate(((wx, lo, ww + 0.14, 0.1), (wx, hi, ww + 0.14, 0.1), (a, wz, 0.1, wh), (b, wz, 0.1, wh), (wx, wz, 0.06, wh))):
+        cube(pre + f'_frame{k}', c, (lx, y1 - 0.12, lz), (sx_, 0.08, sz), fr, root, outl=0.006)
+    return root
+
+def night_city(pre, c, y, x0=-16, x1=16, seed=5):
+    """What a night window looks onto: block towers with lit windows, ground running to the horizon, a moon."""
+    import random; random.seed(seed); root = piv(pre, c)
+    bld = toon('N_bld', '#26305a', '#10142c'); lit = flat('N_win', '#ffd27a', 1.6)
+    cube(pre + '_ground', c, (0, y + 30, -3.0), (120, 70, 1), toon('N_gnd', '#141a30', '#080a18'), root, outl=0)
+    for row in range(3):
+        x = x0
+        while x < x1:
+            w = random.uniform(1.4, 2.8); hgt = random.uniform(4, 9) + row * 4; yy = y + 3 + row * 5 + random.uniform(0, 1.5)
+            cube(pre + f'_b{row}_{x:.1f}', c, (x + w / 2, yy, hgt / 2 - 2.5), (w, 1.6, hgt), bld, root, outl=0)
+            for k in range(int(hgt / 0.9)):
+                for j in range(int(w / 0.6)):
+                    if random.random() < 0.28:
+                        cube(pre + f'_w{row}_{x:.1f}_{k}_{j}', c, (x + 0.35 + j * 0.6, yy - 0.81, -2.0 + k * 0.9), (0.26, 0.02, 0.36), lit, root, outl=0)
+            x += w + random.uniform(0.3, 0.9)
+    cube(pre + '_moon', c, (3.5, y + 28, 12), (1.8, 0.2, 1.8), flat('N_moon', '#f4f0dc', 2.0), root, outl=0)
+    return root
+
+def phone(pre, c, loc, rot=(0, 0, 0), parent=None):
+    """Phone with a glowing 'crystal ball' app: a purple orb icon, no readable text."""
+    o = cube(pre, c, loc, (0.13, 0.015, 0.24), toon('P_case', '#22222a', '#0c0c10'), parent, rot=rot, outl=0.004)
+    cube(pre + '_screen', c, (0, -0.009, 0), (0.115, 0.004, 0.215), flat('P_screen', '#4a2a8a', 1.6), o, outl=0)
+    cube(pre + '_orb', c, (0, -0.012, 0.01), (0.07, 0.004, 0.07), flat('P_orb', '#d8a8ff', 3.0), o, rot=(0, 0.785, 0), outl=0)
+    return o
+
+def suit_on_hanger(pre, c, loc, hexc, shade):
+    m = toon('V_suit' + hexc, hexc, shade); root = piv(pre, c, loc)
+    cube(pre + '_hook', c, (0, 0, 0.1), (0.03, 0.03, 0.12), toon('V_metal', '#b8b8c0', '#5a5a64'), root, outl=0)
+    cube(pre + '_bar', c, (0, 0, 0.02), (0.6, 0.04, 0.04), toon('V_wood', '#9a6232', '#5a3418'), root, outl=0.004)
+    cube(pre + '_jacket', c, (0, 0, -0.38), (0.58, 0.18, 0.76), m, root)
+    for sx in (1, -1): cube(pre + f'_sleeve{sx}', c, (sx * 0.34, 0, -0.42), (0.13, 0.15, 0.66), m, root)
+    cube(pre + '_lapel', c, (0, -0.095, -0.2), (0.16, 0.01, 0.34), toon('V_shirt', '#eeeaf4', '#9a96a8'), root, outl=0)
+    return root
+
+def curse_bolt(pre, c, pts, w=0.05, mat=None):
+    """Zig-zag lightning made of blocks between successive points."""
+    from mathutils import Vector
+    mat = mat or flat('E_bolt', '#d890ff', 2.2)
+    for i in range(len(pts) - 1):
+        a, b = Vector(pts[i]), Vector(pts[i + 1]); d = b - a; mid = (a + b) / 2
+        o = cube(pre + f'_{i}', c, mid, (w, w, d.length), mat, outl=0)
+        o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+
+def silhouette_man(pre, c, loc, face=0.0, sit=False):
+    """The dictator as a pure shadow: generic long coat + peaked cap. No face, no insignia, no likeness (bible)."""
+    blk = flat('D_black', '#07060c'); root = piv(pre, c, loc, rot=(0, 0, face))
+    if not sit:
+        for sx in (1, -1): cube(pre + f'_leg{sx}', c, (sx * 0.13, 0, 0.4), (0.22, 0.26, 0.8), blk, root, outl=0)
+    cube(pre + '_coat', c, (0, 0, 1.15), (0.68, 0.42, 1.0), blk, root, outl=0)
+    cube(pre + '_hem', c, (0, 0, 0.7), (0.74, 0.46, 0.3 if not sit else 0.5), blk, root, outl=0)
+    cube(pre + '_neck', c, (0, 0, 1.7), (0.2, 0.2, 0.12), blk, root, outl=0)
+    cube(pre + '_head', c, (0, 0, 1.9), (0.4, 0.42, 0.42), blk, root, outl=0)
+    cube(pre + '_capband', c, (0, 0.02, 2.14), (0.44, 0.46, 0.1), blk, root, outl=0)
+    cube(pre + '_capcrown', c, (0, 0.06, 2.24), (0.6, 0.62, 0.1), blk, root, outl=0)    # crown flares out: a peaked cap at a glance
+    cube(pre + '_visor', c, (0, -0.28, 2.1), (0.42, 0.22, 0.04), blk, root, rot=(0.25, 0, 0), outl=0)
+    arms = {}
+    for sx, sd in ((1, 'L'), (-1, 'R')):
+        sh = piv(pre + f'_sh{sd}', c, (sx * 0.43, 0, 1.6), root)
+        cube(pre + f'_arm{sd}', c, (0, 0, -0.36), (0.2, 0.22, 0.72), blk, sh, outl=0); arms[sd] = sh
+    return dict(root=root, arms=arms)
+
+def jail(pre, c):
+    """Stone corridor (runs +y). Barred cell on the left (x < -1.2), lit guard room through a doorway at the far end."""
+    import random; random.seed(4); root = piv(pre, c)
+    st = [toon('J_st' + str(k), h, s) for k, (h, s) in enumerate((('#8a8478', '#3e3a44'), ('#7a7468', '#34303c'), ('#968e80', '#46404a')))]
+    flo = toon('J_floor', '#5a5650', '#26242a')
+    cube(pre + '_floor', c, (-1, 3, -0.03), (8, 16, 0.06), flo, root, outl=0)
+    cube(pre + '_ceil', c, (-1, 3, 3.2), (8, 16, 0.12), toon('J_ceil', '#4a4640', '#201e22'), root, outl=0)
+    for z in range(8):                                   # right wall + cell back wall: staggered stone blocks
+        for k in range(16):
+            y = -5 + k * 1.0 + (0.5 if z % 2 else 0)
+            cube(pre + f'_r{z}_{k}', c, (1.5, y, 0.2 + z * 0.4), (0.3, 0.96, 0.38), st[random.randrange(3)], root, outl=0.006)
+            cube(pre + f'_l{z}_{k}', c, (-4.0, y, 0.2 + z * 0.4), (0.3, 0.96, 0.38), st[random.randrange(3)], root, outl=0.006)
+    for yy in (-0.6, 3.4): cube(pre + f'_cellwall{yy}', c, (-2.6, yy, 1.6), (2.8, 0.3, 3.2), st[0], root, outl=0.006)
+    iron = toon('J_iron', '#3a3a44', '#14141a')
+    cube(pre + '_barTop', c, (-1.2, 1.4, 3.1), (0.1, 3.7, 0.12), iron, root, outl=0.006)
+    cube(pre + '_barMid', c, (-1.2, 1.4, 0.9), (0.08, 3.7, 0.08), iron, root, outl=0.006)
+    for k in range(19): cube(pre + f'_bar{k}', c, (-1.2, -0.4 + k * 0.2, 1.6), (0.06, 0.06, 3.2), iron, root, outl=0.004)
+    cube(pre + '_lock', c, (-1.12, 1.9, 1.2), (0.12, 0.22, 0.26), toon('J_lock', '#8a6a2a', '#4a3410'), root, outl=0.006)
+    cube(pre + '_cot', c, (-3.3, 1.4, 0.3), (0.9, 2.0, 0.2), toon('J_cot', '#6a5a40', '#2e2618'), root, outl=0.008)
+    cube(pre + '_window', c, (-3.84, 1.4, 2.5), (0.04, 0.6, 0.4), flat('J_moon', '#9ab4ff', 1.8), root, outl=0)
+    cube(pre + '_nearend', c, (-1.25, -5.4, 1.6), (5.8, 0.3, 3.2), st[2], root, outl=0.006)   # corridor closed behind the camera too
+    # far end: wall with a doorway, warm guard room behind it (a real space, never a void)
+    for sx, w, x in ((-1, 3.0, -2.6), (1, 0.9, 1.2)): cube(pre + f'_end{sx}', c, (x, 9.0, 1.6), (w, 0.3, 3.2), st[1], root, outl=0.006)
+    cube(pre + '_endTop', c, (0.15, 9.0, 2.85), (1.2, 0.3, 0.7), st[1], root, outl=0.006)
+    glow = toon('J_room', '#ffcf8a', '#c08040')
+    cube(pre + '_gfloor', c, (0, 11, -0.02), (4, 4, 0.05), glow, root, outl=0)
+    cube(pre + '_gback', c, (0, 12.9, 1.6), (4, 0.2, 3.2), flat('J_glowwall', '#ffd9a0', 1.4), root, outl=0)
+    for sx in (1, -1): cube(pre + f'_gside{sx}', c, (sx * 2, 11, 1.6), (0.2, 4, 3.2), glow, root, outl=0)
+    cube(pre + '_gceil', c, (0, 11, 3.2), (4, 4, 0.1), glow, root, outl=0)
+    cube(pre + '_gtable', c, (0.9, 11.5, 0.45), (1.0, 0.7, 0.9), toon('J_tbl', '#7a4a2a', '#3e2214'), root, outl=0.008)
+    return root
+
+def velvet_curtain(pre, c, loc, w, h, face=0.0, hexc='#9a1e2e', shade='#3a0814'):
+    """Heavy curtain as vertical folds."""
+    root = piv(pre, c, loc, rot=(0, 0, face)); n = max(3, int(w / 0.22))
+    for k in range(n):
+        cube(pre + f'_f{k}', c, (-w / 2 + (k + 0.5) * w / n, 0.06 * (k % 2), h / 2), (w / n + 0.02, 0.16, h), toon('V_velvet' + str(k % 2), (hexc, '#b02838')[k % 2], shade), root, outl=0.006)
     return root
