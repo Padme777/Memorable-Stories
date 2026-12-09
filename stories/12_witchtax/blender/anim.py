@@ -193,7 +193,7 @@ elif n == 19:  # flashback: young Bratara, chin up
     push_in(cam, 0.35)
 elif n == 20:  # the dictator's shadow walks out; she rattles the bars
     d = O['DIC']; e = d.location.copy()
-    for j in range(8): key(d, 'location', j * 0.33, (e.x + 0.03 * j, e.y + 0.3 * j - 0.1, e.z + (0.04 if j % 2 else 0)))   # starts at the frame edge, never over her face
+    for j in range(8): key(d, 'location', j * 0.33, (e.x + 0.02 * j, e.y - 0.05 + 0.16 * j, e.z + (0.04 if j % 2 else 0)))   # cap + shoulder at the frame edge, slowly walks out; never over her face
     for sd in ('L', 'R'):
         h = O[f'Q_sh{sd}']; r0 = h.rotation_euler.copy()
         for j in range(8): key(h, 'rotation_euler', 0.4 + j * 0.1, (r0.x + 0.06 * (-1) ** j, r0.y, r0.z))
