@@ -1,37 +1,89 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 @font-face{font-family:'MSD';src:url('fonts/InterDisplay-Black.otf');font-weight:900}
+@font-face{font-family:'Bowlby';src:url('fonts/BowlbyOneSC.woff2')}
+@font-face{font-family:'Elite';src:url('fonts/SpecialElite.woff2')}
 html,body{margin:0;background:transparent;overflow:hidden}</style></head><body><canvas id="c"></canvas>
 <script type="module">
-// Channel brand assets for "Completely Absurd": ?icon (800x800) or ?banner (2560x1440, safe area 1546x423).
-import {absurdMeter} from './absurd_meter.js';
-await document.fonts.load('900 80px MSD');
+// "Completely Absurd" brand assets, v2 (vintage enamel instrument + print look, made to feel hand-made, not AI-slick).
+//   ?icon   800x800      ?banner 2560x1440 (safe area 1546x423 in the centre)
+await Promise.all(['400 80px Bowlby','400 40px Elite','900 40px MSD'].map(f=>document.fonts.load(f)));
 const q=new URLSearchParams(location.search), cv=document.getElementById('c'), g=cv.getContext('2d');
-const INK='#1c130d',CREAM='#f6ead0',ORANGE='#ff9632',RED='#f2343e',YEL='#ffd23a';
-const ZONES=['#3ad06a','#c8d93a','#ffd23a','#ff9632','#f2343e'];
-const BEATS=[[0.2,.15],[0.4,.35],[0.6,.55],[0.8,.75],[1.0,1]];
+const INK='#1c130d', PAPER='#f1e2c2', RED='#d9332b', ORANGE='#e8812f', MUST='#d9a23a', SAGE='#7fa35a', OLIVE='#b5b04a', YEL='#f6c64a';
+let seed=7; const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+
+function grain(w,h,amt=.10){                       // speckle + fibre noise, deterministic
+  const id=g.getImageData(0,0,w,h),d=id.data;
+  for(let i=0;i<d.length;i+=4){const n=(rnd()-.5)*255*amt;d[i]+=n;d[i+1]+=n;d[i+2]+=n}
+  g.putImageData(id,0,0);
+}
+function halftone(cx,cy,r0,r1,step,col,maxR){       // dots shrink with distance from (cx,cy)
+  g.fillStyle=col;
+  for(let y=step/2;y<cv.height;y+=step)for(let x=((y/step)%2)*step/2;x<cv.width;x+=step){
+    const d=Math.hypot(x-cx,y-cy),k=Math.min(1,Math.max(0,(d-r0)/(r1-r0)));const r=maxR*k;if(r>.6){g.beginPath();g.arc(x,y,r,0,7);g.fill()}}
+}
 function flame(bx,base,w,h,sway){g.beginPath();g.moveTo(bx-w,base);g.bezierCurveTo(bx-w,base-h*.45,bx+sway-w*.25,base-h*.7,bx+sway,base-h);g.bezierCurveTo(bx+sway+w*.25,base-h*.7,bx+w,base-h*.45,bx+w,base);g.closePath();g.fill()}
+
+// vintage enamel dial, centre (0,0), radius R, needle pinned past ABSURD with a flame at its tip
+function dial(R,{labels=true,fire=true,cy=.12,ar=.66,nl=.78,fs=1}={}){
+  // shadow (offset print)
+  g.beginPath();g.arc(R*.05,R*.06,R*1.06,0,7);g.fillStyle=INK;g.fill();
+  g.beginPath();g.arc(0,0,R*1.06,0,7);g.fillStyle=INK;g.fill();
+  g.beginPath();g.arc(0,0,R*.98,0,7);g.fillStyle=PAPER;g.fill();
+  // rivets
+  for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;g.beginPath();g.arc(Math.cos(a)*R*.86,Math.sin(a)*R*.86,R*.035,0,7);g.fillStyle=INK;g.fill()}
+  // zones (muted enamel colours), arc from 200deg to 340deg
+  const A0=Math.PI*1.1,A1=Math.PI*1.9,Z=[SAGE,OLIVE,MUST,ORANGE,RED];
+  for(let i=0;i<5;i++){g.beginPath();g.arc(0,R*cy,R*ar,A0+(A1-A0)*i/5,A0+(A1-A0)*(i+1)/5);g.lineWidth=R*ar*.3;g.strokeStyle=Z[i];g.stroke()}
+  g.beginPath();g.arc(0,R*cy,R*(ar+ar*.167),A0,A1);g.lineWidth=R*.025;g.strokeStyle=INK;g.stroke();
+  g.beginPath();g.arc(0,R*cy,R*(ar-ar*.159),A0,A1);g.lineWidth=R*.02;g.strokeStyle=INK;g.stroke();
+  for(let i=0;i<=20;i++){const a=A0+(A1-A0)*i/20,ri=R*(ar-ar*.159),r0=ri-(i%5?R*.055:R*.11);g.beginPath();g.moveTo(Math.cos(a)*r0,R*cy+Math.sin(a)*r0);g.lineTo(Math.cos(a)*ri,R*cy+Math.sin(a)*ri);g.lineWidth=i%5?R*.012:R*.022;g.strokeStyle=INK;g.stroke()}
+  if(labels){g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.font=`${R*.1}px Elite`;
+    g.save();g.translate(Math.cos(A0)*R*.36,R*cy+Math.sin(A0)*R*.36+R*.06);g.rotate(-.45);g.fillText('MILD',0,0);g.restore();
+    g.save();g.translate(R*.36,R*cy+R*.2);g.rotate(.08);g.fillStyle=RED;g.fillText('ABSURD',0,0);g.restore();
+    g.font=`${R*.085}px Elite`;g.fillStyle=INK;g.fillText('ABSURD-O-METER',0,R*.5);g.font=`${R*.06}px Elite`;g.fillText('EST. 2026 · CALIBRATED BADLY',0,R*.63)}
+  // needle pinned PAST the red, with motion arcs
+  const na=A1+.16;
+  for(let k=1;k<=3;k++){g.beginPath();g.arc(0,R*cy,R*(.25+k*.09)*nl/.78,na-.35-k*.03,na-.08);g.lineWidth=R*.018;g.strokeStyle=INK;g.globalAlpha=.55-k*.12;g.stroke();g.globalAlpha=1}
+  g.save();g.translate(0,R*cy);g.rotate(na);
+  g.beginPath();g.moveTo(-R*.12,-R*.05);g.lineTo(R*(nl-.06),-R*.014);g.lineTo(R*nl,0);g.lineTo(R*(nl-.06),R*.014);g.lineTo(-R*.12,R*.05);g.closePath();g.fillStyle=INK;g.fill();
+  if(fire){for(const [c,s] of [[RED,1],[ORANGE,.7],[YEL,.4]]){g.fillStyle=c;g.save();g.translate(R*nl,0);g.rotate(-na-Math.PI/2+.25);flame(0,0,(R*.09*s+R*.03)*fs,R*.42*s*fs,R*.05);flame(-R*.07*fs,0,(R*.05*s+R*.02)*fs,R*.25*s*fs,-R*.03);g.restore()}}
+  g.restore();
+  g.beginPath();g.arc(0,R*cy,R*.09,0,7);g.fillStyle=INK;g.fill();g.beginPath();g.arc(-R*.025,R*cy-R*.025,R*.03,0,7);g.fillStyle=PAPER;g.fill();
+}
+function stamp(text,x,y,size,rot){                  // rough rubber stamp
+  g.save();g.translate(x,y);g.rotate(rot);g.font=`${size}px Elite`;g.textAlign='center';g.textBaseline='middle';
+  const w=g.measureText(text).width+size*1.1,h=size*1.9;g.strokeStyle=RED;g.fillStyle=RED;
+  g.lineWidth=size*.12;g.strokeRect(-w/2,-h/2,w,h);g.lineWidth=size*.05;g.strokeRect(-w/2+size*.22,-h/2+size*.22,w-size*.44,h-size*.44);g.fillText(text,0,size*.06);
+  g.globalCompositeOperation='destination-out';for(let i=0;i<260;i++){g.beginPath();g.arc((rnd()-.5)*w,(rnd()-.5)*h,rnd()*size*.07,0,7);g.fill()}g.restore();
+}
+function bouncyWord(word,x,y,size,col){             // hand-set letters: each one slightly rotated/raised, misregistered ink shadow
+  g.font=`${size}px Bowlby`;g.textBaseline='alphabetic';g.textAlign='left';let cx=x;
+  const L=[...word].map((ch,i)=>({ch,w:g.measureText(ch).width,r:[-.05,.04,-.02,.05,-.04,.03,-.03,.04,-.05,.02][i%10],dy:[0,-8,4,-4,6,-6,2,-3,5,-2][i%10]*size/150}));
+  for(const pass of [0,1]){cx=x;for(const l of L){g.save();g.translate(cx+l.w/2,y+l.dy);g.rotate(l.r);
+    if(pass===0){g.fillStyle=INK;g.fillText(l.ch,-l.w/2+size*.05,size*.05)}else{g.lineWidth=size*.07;g.strokeStyle=INK;g.lineJoin='round';g.strokeText(l.ch,-l.w/2,0);g.fillStyle=col;g.fillText(l.ch,-l.w/2,0)}
+    g.restore();cx+=l.w*.97}}
+  return cx-x;
+}
+
 if(q.has('icon')){
-  cv.width=cv.height=800; const c=400;
-  g.fillStyle='#211a26';g.fillRect(0,0,800,800);
-  // flames behind the dial
-  for(const [col,sc] of [[RED,1],[ORANGE,.72],[YEL,.42]]){g.fillStyle=col;[[250,.8],[330,1.1],[410,1.25],[490,1],[560,.75]].forEach(([x,h],i)=>flame(x,330,60*(.6+.4*sc),230*h*sc,(i-2)*6))}
-  g.beginPath();g.arc(c,520,300,Math.PI,0);g.lineTo(700,560);g.lineTo(100,560);g.closePath();g.fillStyle=INK;g.fill();g.lineWidth=18;g.strokeStyle=CREAM;g.stroke();
-  for(let i=0;i<5;i++){g.beginPath();g.arc(c,520,240,Math.PI+i*Math.PI/5+.02,Math.PI+(i+1)*Math.PI/5-.02);g.lineWidth=70+(i==4?18:0);g.strokeStyle=ZONES[i];g.stroke()}
-  g.save();g.translate(c,520);g.rotate(Math.PI*2.06);g.beginPath();g.moveTo(-30,-20);g.lineTo(260,-7);g.lineTo(260,7);g.lineTo(-30,20);g.closePath();g.fillStyle=CREAM;g.fill();g.lineWidth=10;g.strokeStyle=INK;g.stroke();g.restore();
-  g.beginPath();g.arc(c,520,44,0,Math.PI*2);g.fillStyle=ORANGE;g.fill();g.lineWidth=12;g.strokeStyle=INK;g.stroke();
-  g.font='900 92px MSD';g.textAlign='center';g.textBaseline='middle';g.lineWidth=18;g.strokeStyle=INK;g.lineJoin='round';g.strokeText('ABSURD!',c,670);g.fillStyle=RED;g.fillText('ABSURD!',c,670);
+  cv.width=cv.height=800;
+  g.fillStyle=RED;g.fillRect(0,0,800,800);
+  halftone(400,400,240,560,22,'#b3221c',8);
+  g.save();g.translate(400,420);g.rotate(-.06);dial(300,{labels:false,cy:.3,ar:.74,nl:.86,fs:1.5});g.restore();
+  grain(800,800,.09);
 } else {
   cv.width=2560;cv.height=1440;
-  g.fillStyle='#211a26';g.fillRect(0,0,2560,1440);
-  // faint repeating meter ticks pattern for texture (flat, no gradients)
-  g.globalAlpha=.06;g.strokeStyle=CREAM;g.lineWidth=6;for(let y=-100;y<1600;y+=180)for(let x=-100;x<2700;x+=220){g.beginPath();g.arc(x+((y/180)%2)*110,y,60,Math.PI,0);g.stroke()}g.globalAlpha=1;
-  absurdMeter(g,1.9,BEATS,{x:790,y:770,s:.78,appear:0});
-  g.textAlign='left';g.textBaseline='alphabetic';g.lineJoin='round';
-  const tx=1010;
-  g.font='900 150px MSD';g.lineWidth=22;g.strokeStyle=INK;
-  g.strokeText('COMPLETELY',tx,675);g.fillStyle=CREAM;g.fillText('COMPLETELY',tx,675);
-  g.save();g.translate(tx,825);g.rotate(-.04);g.strokeText('ABSURD',0,0);g.fillStyle=RED;g.fillText('ABSURD',0,0);g.restore();
-  g.font='900 46px MSD';g.fillStyle=YEL;g.fillText('True stories so absurd they sound made up.',tx+6,900);
+  g.fillStyle=PAPER;g.fillRect(0,0,2560,1440);
+  halftone(1280,720,500,1500,26,'#e2b57a',9);
+  // smoke puffs behind the dial
+  g.save();g.translate(720,735);g.rotate(-.07);dial(205);g.restore();
+  g.save();g.translate(1010,640);g.rotate(-.025);
+  g.font='96px Bowlby';g.fillStyle=INK;g.fillText('COMPLETELY',8,0);
+  g.restore();
+  bouncyWord('ABSURD',1000,850,222,RED);
+  g.font='44px Elite';g.fillStyle=INK;g.textAlign='left';g.fillText('True stories so absurd they sound made up.',1018,915);
+  stamp('100% TRUE',1880,590,46,.18);
+  grain(2560,1440,.07);
 }
 window.__ready=true;
 </script></body></html>

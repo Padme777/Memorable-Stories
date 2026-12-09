@@ -7,7 +7,7 @@ rule; everything else goes to the archive.
 
 ## 1. Identity (2026-12-09, replaces "every video looks different")
 
-- **Channel name: COMPLETELY ABSURD** (rebrand from Memorable Stories, creator pick 2026-12-09; handle to confirm). Icon `brand/completely_absurd_icon.png` (gauge on fire), banner `brand/completely_absurd_banner.png` (both regenerate from `brand/brand_assets.html?icon|banner`). Same name + icon on YouTube, TikTok, Instagram, Facebook.
+- **Channel name: COMPLETELY ABSURD** (rebrand from Memorable Stories, creator pick 2026-12-09; handle to confirm). Icon `brand/completely_absurd_icon.png` (v2: vintage enamel gauge on red halftone, needle on fire), banner `brand/completely_absurd_banner.png` (v2: cream paper + halftone, hand-set Bowlby One SC title, Special Elite typewriter text, rubber stamp; fonts in brand/fonts with licences; both regenerate from `brand/brand_assets.html?icon|banner`). Same name + icon on YouTube, TikTok, Instagram, Facebook.
 
 - **Promise:** *True stories so absurd they sound made up.* (bio, banner, pinned comments, titles where it fits)
 - **Story sources, in this order (creator 2026-12-09):** (1) recent absurd true events (last ~18 months: AI models and AI-driven channels don't know them; find them by web search), (2) games / internet / money (our best data: GTA bug, Fortnite, Bugha), (3) Romania / Eastern Europe (English channels barely cover it), (4) classics ONLY with a new angle (object/animal POV, the overlooked detail, a recent hook). Don't limit to one topic.
