@@ -96,7 +96,18 @@ def witch_hut_door(pre, c, loc=(0, 0, 0)):
             cube(pre + f'_log{sx}{i}', c, (sx * 2.1, 0.15, 0.17 + i * 0.34), (2.6, 0.34, 0.32), log if i % 2 else log2, root, outl=0.014)
     cube(pre + '_lintel', c, (0, 0.12, 4.15), (2.0, 0.44, 0.34), frame, root)   # tall witch door: the hat fits
     for sx in (1, -1): cube(pre + f'_post{sx}', c, (sx * 0.86, 0.1, 2.0), (0.22, 0.46, 4.0), frame, root)
-    cube(pre + '_inside', c, (0, 1.4, 2.0), (1.5, 0.1, 4.0), glow, root, outl=0)         # warm interior glow behind her
+    # a real room behind the doorway: back wall, side walls, ceiling, shelves, warm lamp (no sky visible through the door)
+    roomw = toon('H_room', '#8a5a34', '#4a2a1a')
+    cube(pre + '_rback', c, (0, 3.2, 2.2), (3.2, 0.12, 4.4), roomw, root, outl=0)
+    for sx in (1, -1): cube(pre + f'_rside{sx}', c, (sx * 1.6, 1.8, 2.2), (0.12, 2.8, 4.4), roomw, root, outl=0)
+    cube(pre + '_rceil', c, (0, 1.8, 4.35), (3.2, 2.8, 0.12), toon('H_ceil', '#5e3a20', '#2e1a0e'), root, outl=0)
+    for row in range(2):
+        cube(pre + f'_rshelf{row}', c, (0.6, 3.0, 1.8 + row * 0.8), (1.6, 0.3, 0.07), toon('I_shelf', '#9a6232', '#5a3418'), root, outl=0.008)
+        for j in range(4): cube(pre + f'_rjar{row}{j}', c, (0.05 + j * 0.36, 2.98, 1.97 + row * 0.8), (0.2, 0.2, 0.3), toon(f'I_jar{(j + row) % 5}', ('#6fbf73', '#bf6fbf', '#e8c44a', '#6fa8d8', '#e8743a')[(j + row) % 5], '#3a2a4a'), root, outl=0.006)
+    cube(pre + '_rlamp', c, (-0.7, 2.9, 2.4), (0.22, 0.22, 0.3), glow, root, outl=0.006)
+    if STYLE == 'lit':
+        ld = bpy.data.lights.new(pre + '_roomlight', 'POINT'); ld.energy = 180; ld.color = srgb('#ffb060'); ld.shadow_soft_size = 0.4
+        lo = bpy.data.objects.new(pre + '_roomlight', ld); c.objects.link(lo); lo.location = (loc[0] - 0.3, loc[1] + 2.2, loc[2] + 2.8)
     cube(pre + '_floorin', c, (0, 0.8, 0.02), (1.5, 1.4, 0.04), toon('H_floor', '#6a4228', '#3a2214'), root, outl=0)
     # door swung open toward the camera on the left hinge
     dh = piv(pre + '_hinge', c, (-0.74, -0.1, 0), root, rot=(0, 0, 1.55))   # opened inward: the stamp goes on the wall where the camera sees it
