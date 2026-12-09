@@ -23,13 +23,13 @@ rule; everything else goes to the archive.
 | Constant | Value |
 |---|---|
 | Visual style | **blocky 3D** (Emu War): big simple blocky characters, toon ramp + inverted-hull ink outlines, Blender 5.3 Eevee on the PC. Builders: `stories/11_emuwar/blender/blk_builders.py` = the shared asset library (every video ADDS pieces, never starts over) |
-| Voice | one fixed ElevenLabs voice for every video (creator picks once; note the voice ID here) |
+| Voice | **Katie** (ElevenLabs v4, "Advertisements / Commercials", stability 50, similarity 75), female, fixed for every video (creator pick 2026-12-09; female voice also differentiates us from the mostly-male competition). Katie reads at ~2.9 w/s raw |
 | Pivot phrase | "Here's the thing." (light turns night blue) |
 | Sign-off | last line "…and that's a true story." → ≤1 s loop into the campfire → frame 0 |
 | Signature HUD + mascot | **ABSURD-O-METER (gauge)** = the channel's character, no separate mascot (creator 2026-12-09: drawn mascots too goofy). Code `brand/absurd_meter.js`, demo `brand/absurd_meter_demo.html`, sounds `brand/gen_meter_sfx.py` → `brand/sfx/`. Words MILD → WEIRD → WAIT WHAT → UNHINGED → ABSURD!; wakes up on beat 1 (twitch), springs up on each beat (4–6), sweats/rattles from UNHINGED, only rises. **Finale per story** (`finale:`): `fire` (default), `explode` (wars/disasters), `spin` (chaos/no one knows why), `melt` (heat/sticky/slow collapse), `freeze` (stuck in time) + matching `payoff_<finale>.wav`. Rotate finales so it stays spicy; never the same finale 3 videos in a row. Default top-left, y=440 (headroom for fire); never on faces or in the caption band; beat SFX 6–10 dB under the voice |
 | Captions | 1–4 words, synced word by word, Inter Display Black, one keyword coloured (PAIN red 242,52,62 = loss, accent = win) |
 | Brand colour | campfire orange (255,150,50): loop bridge, meter, follow pill |
-| Format | 9:16, 30 fps, **40–50 s at 4 w/s (≈160–190 words)**, under 60 s (in-app songs work), −14 LUFS |
+| Format | 9:16, 30 fps, **~55–70 s at 3.5 w/s (≈200–240 words)** (2026-12-09: creator found 3.75 w/s "too speedy"; Ricks Clips, our benchmark, runs 55–67 s at ~3.7 w/s with long flowing sentences), −14 LUFS. Over 60 s: no in-app copyrighted songs on YouTube, use own/Audio Library music |
 
 ### What varies every video (the anti-template rule, replaces old §4 axes)
 Story, structure, setting/era, palette, side characters, signature metaphor, ending image, meter finale.
@@ -37,6 +37,8 @@ Story, structure, setting/era, palette, side characters, signature metaphor, end
 `structure · setting · metaphor · ending`. Never "vary" by changing the style or mascot.
 
 ## 2. Script template (fixed)
+
+**Style (from the Ricks Clips teardown, 2026-12-09):** follow ONE main character through the whole story; ~12–15 words per sentence chained with so / but / then / while (one sentence = one drawable mini-scene); physical verbs over institutions; every beat a reversal (the fix makes it worse); no years. Pipeline for the VO: `stories/12_witchtax/align.py` (pocketsphinx forced alignment) + `assemble.py <wps>` (cut by line, cap gaps, atempo to the target speed).
 
 1. **Line 1 = contradiction with both poles**, clash that makes the viewer ask "how?" ("Australia declared war on birds… and lost.") Trending name in line 1 if the subject is trending.
 2. **Line 2 escalates**, no scene-setting. A twist/new fact every 1–2 lines (seconds 2–8 decide % viewed).
@@ -114,5 +116,4 @@ Snapshot 2026-12-09: 11.8K views, 6.4K engaged, 66% avg viewed, 59.3% stayed, 15
 - (add: story, the contradiction line 1, the oddest detail, sources)
 
 ## 8. Open decisions for the creator
-- Fixed voice: pick one ElevenLabs voice and log its ID in §1 (creator is choosing).
 - Series name on screen/title ("Absurd But True #N") + one specific spoken end CTA to test.
