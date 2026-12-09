@@ -1,0 +1,40 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'MSD';src:url('fonts/InterDisplay-Black.otf');font-weight:900}
+@font-face{font-family:'Bowlby';src:url('fonts/BowlbyOneSC.woff2')}
+html,body{margin:0;background:transparent;overflow:hidden}</style></head><body><canvas id="c"></canvas>
+<script type="module">
+// "Less is more" brand set, learned from big animated channels (Ricks Clips, OverSimplified, Alan Becker, Zack D. Films):
+// icon = ONE bold symbol on ONE flat colour, no text; banner = just the name in chunky lettering, the gauge replaces the O.
+//   ?v=red|dark|yellow  &  icon|banner
+await Promise.all(['400 80px Bowlby','900 40px MSD'].map(f=>document.fonts.load(f)));
+const q=new URLSearchParams(location.search), V=q.get('v')||'red', ICON=q.has('icon'), cv=document.getElementById('c'), g=cv.getContext('2d');
+cv.width=ICON?800:2560; cv.height=ICON?800:1440; const W=cv.width,H=cv.height;
+const INK='#1c130d',CREAM='#f6ead0',ORANGE='#ff9632',RED='#e8332c',YEL='#ffd23a',ZN=['#3ad06a','#c8d93a','#ffd23a','#ff9632','#f2343e'];
+const TH={red:{bg:RED,face:CREAM,depth:'#8e1c17',plate:INK},dark:{bg:'#1d1626',face:CREAM,depth:'#000000',plate:INK},yellow:{bg:YEL,face:'#ffffff',depth:'#b8860b',plate:INK}}[V];
+// the gauge as a round badge (used as the O and as the icon)
+function gaugeO(cx,cy,r,depth){
+  for(let k=depth;k>0;k-=2){g.beginPath();g.arc(cx+k*.7,cy+k,r,0,7);g.fillStyle=TH.depth;g.fill()}
+  g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=TH.plate;g.fill();g.lineWidth=r*.1;g.strokeStyle=INK;g.stroke();
+  g.beginPath();g.arc(cx,cy,r*.9,0,7);g.lineWidth=r*.07;g.strokeStyle=TH.face;g.stroke();
+  for(let i=0;i<5;i++){g.beginPath();g.arc(cx,cy+r*.12,r*.6,Math.PI+i*Math.PI/5+.03,Math.PI+(i+1)*Math.PI/5-.03);g.lineWidth=r*.22;g.strokeStyle=ZN[i];g.stroke()}
+  g.save();g.translate(cx,cy+r*.12);g.rotate(Math.PI*2.04);g.beginPath();g.moveTo(-r*.1,-r*.07);g.lineTo(r*.66,-r*.02);g.lineTo(r*.66,r*.02);g.lineTo(-r*.1,r*.07);g.closePath();g.fillStyle=TH.face;g.fill();g.restore();
+  g.beginPath();g.arc(cx,cy+r*.12,r*.13,0,7);g.fillStyle=ORANGE;g.fill();
+}
+// chunky extruded letters (3D depth like a toy sign)
+function extruded(s,x,y,size,depth,face=TH.face){
+  g.font=`${size}px Bowlby`;g.textBaseline='alphabetic';g.textAlign='left';g.lineJoin='round';
+  for(let k=depth;k>0;k-=2){g.fillStyle=TH.depth;g.fillText(s,x+k*.7,y+k);g.lineWidth=size*.08;g.strokeStyle=TH.depth;g.strokeText(s,x+k*.7,y+k)}
+  g.lineWidth=size*.08;g.strokeStyle=INK;g.strokeText(s,x,y);g.fillStyle=face;g.fillText(s,x,y);
+  return g.measureText(s).width;
+}
+g.fillStyle=TH.bg;g.fillRect(0,0,W,H);
+if(ICON){ gaugeO(400,410,300,26); }
+else{
+  // line 1: C [gauge] MPLETELY   line 2: ABSURD   (centred in the 1546x423 safe area)
+  const s1=150,s2=250; g.font=`${s1}px Bowlby`; const wC=g.measureText('C').width,wRest=g.measureText('MPLETELY').width,r=s1*.36,gap=s1*.08;
+  const w1=wC+gap+r*2+gap+wRest; let x=W/2-w1/2;
+  x+=extruded('C',x,700,s1,14); gaugeO(x+gap+r,700-s1*.36,r,14); extruded('MPLETELY',x+gap*2+r*2,700,s1,14);
+  g.font=`${s2}px Bowlby`; const w2=g.measureText('ABSURD').width; extruded('ABSURD',W/2-w2/2,930,s2,20,V==='dark'?'#f2343e':TH.face);
+}
+window.__ready=true;
+</script></body></html>
