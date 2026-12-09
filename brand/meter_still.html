@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>@font-face{font-family:'MSD';src:url('fonts/InterDisplay-Black.otf');font-weight:900}html,body{margin:0;background:transparent}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// One transparent frame of the meter for layout mocks: ?t=2.0&x=..&y=..&s=..
+import {absurdMeter} from './absurd_meter.js';await document.fonts.load('900 80px MSD');
+const q=new URLSearchParams(location.search),G=document.getElementById('c').getContext('2d');
+absurdMeter(G,+q.get('t'),[[0.2,.15],[1.2,.35],[2.2,.55],[3.2,.75],[4.2,1]],{x:+q.get('x'),y:+q.get('y'),s:+q.get('s'),appear:0});window.__ready=true;
+</script></body></html>
