@@ -3,20 +3,22 @@
     python3 engine/variety.py stories/<name> --log      # after publishing: append it to the bible
 
 Each video must differ from EACH of the last 3 on at least MIN_DIFF of the AXES.
-The bible keeps a machine-readable log in a ```json video-log``` block (series_bible.md).
+The bible keeps a machine-readable log in a ```json video-log``` block (bible_archive.md).
 """
 import os, sys, json, re, importlib, argparse
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-AXES = ["structure", "world", "character", "camera", "metaphor", "transitions", "text_style", "ending"]
-MIN_DIFF = 4
+# Since 2026-12-09 the style (blocky 3D, mascot, captions, HUD) is FIXED on purpose = channel identity.
+# Only the story axes must vary (see series_bible.md §1).
+AXES = ["structure", "setting", "metaphor", "ending"]
+MIN_DIFF = 3
 
 ap = argparse.ArgumentParser(); ap.add_argument("story"); ap.add_argument("--log", action="store_true")
 ap.add_argument("--bible", default=os.environ.get("MS_BIBLE"))
 a = ap.parse_args()
 story = os.path.abspath(a.story)
-bible = a.bible or os.path.join(os.path.dirname(os.path.dirname(story)), "series_bible.md")
+bible = a.bible or os.path.join(os.path.dirname(os.path.dirname(story)), "bible_archive.md")
 os.environ["MS_STORY"] = story; sys.path.insert(0, story)
 ST = importlib.import_module("story")
 import themes
@@ -25,6 +27,7 @@ TH = themes.resolve(getattr(ST, "THEME", None))
 meta = dict(getattr(ST, "META", {}))
 meta.setdefault("camera", TH["camera"]); meta.setdefault("transitions", TH["transition"]); meta.setdefault("text_style", TH["cap_style"])
 meta.setdefault("world", f"{TH['bg_style']} / {TH['name']}")
+meta.setdefault("setting", meta.get("world"))
 meta["id"] = meta.get("id", os.path.basename(story))
 missing = [x for x in AXES if not meta.get(x)]
 
@@ -35,15 +38,17 @@ log = json.loads(m.group(1)) if m else []
 def norm(v): return re.sub(r"[^a-z0-9]+", " ", str(v).lower()).strip()
 def same(x, y):
     a_, b_ = norm(x), norm(y)
+    if not a_ or not b_: return False
     return a_ == b_ or (len(a_) > 3 and (a_ in b_ or b_ in a_))
 
 if a.log:
-    log = [e for e in log if e.get("id") != meta["id"]] + [{k: meta.get(k) for k in ["id", "person"] + AXES + ["length", "published"] if k in meta}]
+    log = [e for e in log if e.get("id") != meta["id"]] + [{k: meta.get(k) for k in ["id", "person", "world", "character"] + AXES + ["length", "published"] if k in meta}]
     block = "```json video-log\n" + json.dumps(log, indent=1, ensure_ascii=False) + "\n```"
     txt = txt.replace(m.group(0), block) if m else txt + "\n\n## Machine log\n\n" + block + "\n"
     open(bible, "w").write(txt); print(f"logged {meta['id']} -> {bible}"); sys.exit(0)
 
 prev = [e for e in log if e.get("id") != meta["id"]][-3:]
+for e in prev: e.setdefault("setting", e.get("world", ""))  # old entries logged "world" only
 print(f"Variety check for {meta['id']} vs last {len(prev)} video(s) in {os.path.basename(bible)}")
 if missing: print("  META is missing:", ", ".join(missing), "(fill them in story.py)")
 w = 13

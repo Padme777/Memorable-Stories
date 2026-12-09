@@ -20,19 +20,15 @@ repetitive "AI slop" or a reused template, and stays eligible for monetization.
   engine/ = shared code (themes, drawing lib, voice sync, renderer, audio, QC, variety check)
   stories/<name>/ = one folder per video (story.py + scenes.py). stories/sanders is the
   best finished example, stories/_template is the starting point.
-- series_bible.md: channel memory (brand constants, retention rules, video log, lessons).
-  Read it fully before suggesting anything. Update it at the end.
+- series_bible.md: core channel memory (identity, rules, template, workflow, compact log).
+  Read it fully before suggesting anything. bible_archive.md = history; open only what you need.
 - Optional: vo.mp3 (my voiceover), analytics screenshots, the next person/story.
 
-== RULE 1: KEEP THE BRAND, CHANGE EVERYTHING ELSE ==
-Brand constants are listed in the bible (section 2). Never change them.
-Each video must differ from EACH of the last 3 on at least 4 of the 8 axes:
-structure, world, character, camera, metaphor, transitions, text_style, ending.
-- A theme (engine/themes.py) only changes palette/background/captions/camera. That is ~20%
-  of uniqueness. The rest MUST come from new scenes, a new character design that fits this
-  person's world, a new story structure, and ONE signature visual metaphor only this story has.
-- Write NEW scene functions for every story. Reuse lib helpers, never whole old scenes.
-- If none of the 6 themes fits, make a new one (add a preset to themes.py, or a dict override).
+== RULE 1: FIXED IDENTITY, NEW STORY EVERY TIME ==
+The identity in the bible (section 1: blocky 3D style, ember mascot, fixed voice, pivot phrase,
+sign-off, ABSURD-O-METER, captions) never changes. Absurd TRUE stories, script on the section 2 template.
+Each video must differ from EACH of the last 3 on at least 3 of 4 story axes:
+structure, setting, metaphor, ending. Reuse the blocky asset library; build only what's new.
 - engine/variety.py must say OK before rendering. Show me its table.
 
 == RULE 2: RETENTION BASICS (enforced by engine/qc.py) ==
@@ -72,7 +68,7 @@ structure, world, character, camera, metaphor, transitions, text_style, ending.
 7. DELIVER: the final mp4, both covers, a title + caption + hashtags per platform, a pinned
    comment that teases the long version.
 8. LONG-FORM: a 1-paragraph outline of the 6-10 min video this Short feeds.
-9. BIBLE: update series_bible.md (log row, lessons, machine log via
+9. BIBLE: add a row to series_bible.md §6, lessons to bible_archive.md, machine log via
    `variety.py --log`) and give it back to me with the updated toolkit zip if engine/ changed.
 
 3D: if a scene really benefits from 3D, propose it (Blender headless, low-poly, rendered
