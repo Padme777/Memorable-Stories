@@ -214,7 +214,7 @@ elif n == 22:  # the giant scroll rolls down the senate steps toward us
     push_in(cam, 0.6)
 elif n in (23, 24):  # pouring rain outside; 24: the cuff SNAPS shut round the ball
     for o in [o for o in O if o.name.startswith('RW_rain')]:
-        e = o.location.copy(); key(o, 'location', 0, tuple(e), 'LINEAR'); key(o, 'location', (t1 - t0), (e.x - 0.4, e.y, e.z - 3.2 * (t1 - t0)), 'LINEAR')
+        e = o.location.copy(); key(o, 'location', 0, (e.x, e.y, e.z + 0.8), 'LINEAR'); key(o, 'location', (t1 - t0), (e.x - 0.15, e.y, e.z - 0.8), 'LINEAR')   # short fall: the window never empties
     si = O['SUN_ICON']; s0 = tuple(si.scale)
     for j in range(6): key(si, 'scale', j * 0.35, tuple(v * (1.15 if j % 2 else 1.0) for v in s0))
     if n == 24:
@@ -233,8 +233,7 @@ elif n == 25:  # the printer spits out an endless receipt over the table edge
     push_in(cam, 0.2)
 elif n == 26:  # she calmly sips her tea (meter burning above)
     cp = O['CUP']; e = cp.location.copy(); key(cp, 'location', 0, tuple(e)); key(cp, 'location', 0.5, (e.x + 0.03, e.y - 0.02, e.z + 0.08)); key(cp, 'location', 1.1, tuple(e))
-    for k in range(3):
-        st = O[f'CUP_steam{k}']; e2 = st.location.copy(); key(st, 'location', 0, tuple(e2)); key(st, 'location', 1.3, (e2.x, e2.y, e2.z + 0.2))
+    for k in range(3): O[f'CUP_steam{k}'].hide_render = True          # steam drifted over her face: off
     hd = O['Q_head']; key(hd, 'rotation_euler', 0.3, (0.08, 0, -0.06)); key(hd, 'rotation_euler', 0.6, (-0.06, 0, -0.06)); key(hd, 'rotation_euler', 1.1, (0.08, 0, -0.06))
     push_in(cam, 0.15)
 elif n == 27:  # she flicks a tarot card; it spins straight at the camera
