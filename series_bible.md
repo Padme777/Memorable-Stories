@@ -24,7 +24,7 @@ rule; everything else goes to the archive.
 | Voice | one fixed ElevenLabs voice for every video (creator picks once; note the voice ID here) |
 | Pivot phrase | "Here's the thing." (light turns night blue) |
 | Sign-off | last line "…and that's a true story." → ≤1 s loop into the campfire → frame 0 |
-| Signature HUD | **ABSURD-O-METER** (grew out of the Emu War stakes HUD): climbs with each beat, maxes out at the payoff. Story-specific counters (BULLETS 10,000 → 140) sit next to it |
+| Signature HUD | **ABSURD-O-METER = gauge (variant B, creator pick 2026-12-09)**, code in `brand/absurd_meter.js` (demo: `brand/absurd_meter_demo.html`). Words MILD → WEIRD → WAIT WHAT → UNHINGED → ABSURD!; needle springs up on each beat (4–6 beats), only rises, pins past max at the payoff with shake + ABSURD! stamp. Default top-left; story counters (BULLETS 10,000 → 140) sit beside it, never on faces or in the caption band |
 | Captions | 1–4 words, synced word by word, Inter Display Black, one keyword coloured (PAIN red 242,52,62 = loss, accent = win) |
 | Brand colour | campfire orange (255,150,50): loop bridge, meter, follow pill |
 | Format | 9:16, 30 fps, **40–50 s at 4 w/s (≈160–190 words)**, under 60 s (in-app songs work), −14 LUFS |
@@ -108,4 +108,3 @@ Snapshot 2026-12-09: 11.8K views, 6.4K engaged, 66% avg viewed, 59.3% stayed, 15
 ## 8. Open decisions for the creator
 - Mascot name and design (blocky ember): sketch 3 options, creator picks.
 - Fixed voice: pick one ElevenLabs voice and log its ID in §1.
-- ABSURD-O-METER design (thermometer? gauge? flame that grows?): mock up once, then it's a constant.
