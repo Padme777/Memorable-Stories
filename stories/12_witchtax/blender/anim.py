@@ -70,12 +70,28 @@ elif n == 2:  # the curse bolt shoots across the sky and slams into the colossal
 else:
     push_in(cam, 0.25)
 
+QUALITY = os.environ.get('QUALITY', 'cycles')           # cycles | fast (cycles low spp + GPU denoise) | eevee
+ONLY = os.environ.get('ONLY_FRAME')                       # speed tests: render a single frame
 if MODE == 'preview':
     sc.cycles.samples = 12; sc.frame_step = 2
 else:
-    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'HIP'; p.get_devices()
-    for d in p.devices: d.use = (d.type == 'HIP')
-    sc.cycles.device = 'GPU'; sc.cycles.samples = 64; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+    sc.render.resolution_x, sc.render.resolution_y = 1080, 1920; sc.render.resolution_percentage = 100
+    if QUALITY == 'eevee':
+        sc.render.engine = 'BLENDER_EEVEE'
+        try: sc.eevee.taa_render_samples = 32; sc.eevee.use_shadows = True; sc.eevee.use_raytracing = True
+        except Exception as e: print('eevee setting', e)
+    else:
+        p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'HIP'; p.refresh_devices() if hasattr(p, 'refresh_devices') else p.get_devices()
+        for d in p.devices: d.use = (d.type == 'HIP')
+        print('cycles devices:', [(d.name, d.type, d.use) for d in p.devices])
+        sc.cycles.device = 'GPU'
+        sc.cycles.samples = 64 if QUALITY == 'cycles' else 16
+        sc.cycles.use_denoising = True
+        try: sc.cycles.denoiser = 'OPENIMAGEDENOISE'; sc.cycles.denoising_use_gpu = True
+        except Exception as e: print('denoise setting', e)
+        sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.05
+        sc.render.use_persistent_data = True            # keep BVH/textures between frames
+    if ONLY: sc.frame_start = sc.frame_end = int(ONLY)
 os.makedirs(OUTDIR, exist_ok=True)
 sc.render.filepath = os.path.join(OUTDIR, '####'); sc.render.image_settings.file_format = 'PNG'
 bpy.ops.render.render(animation=True)
