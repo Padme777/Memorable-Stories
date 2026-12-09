@@ -18,8 +18,12 @@ def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug', cloak_he
     cube(pre + '_skull', c, (0, 0, hs / 2), (hs, hs * 0.9, hs), skin, head)
     fy = -hs * 0.45 - 0.006
     # eyes: narrowed, suspicious
-    eh = 0.05 if mood in ('smug', 'furious') else 0.12
+    eh = 0.05 if mood in ('smug', 'furious') else (0.09 if mood == 'wink' else 0.12)
     for sx in (1, -1):
+        if mood == 'wink' and sx == 1:
+            cube(pre + f'_eyeW{sx}', c, (sx * 0.16, fy, hs * 0.57), (0.18, 0.014, 0.025), pupil, head, rot=(0, -0.15, 0), outl=0)   # closed eye
+            cube(pre + f'_brow{sx}', c, (sx * 0.16, fy - 0.012, hs * 0.66), (0.22, 0.02, 0.05), toon('W_brow', '#d8d0e4', '#8a7aa4'), head, rot=(0, 0.25, 0), outl=0.004)
+            continue
         cube(pre + f'_eyeW{sx}', c, (sx * 0.16, fy, hs * 0.58), (0.17, 0.012, eh), white, head, outl=0.004)
         cube(pre + f'_eyeP{sx}', c, (sx * 0.15, fy - 0.008, hs * 0.58), (0.07, 0.012, min(eh, 0.07)), pupil, head, outl=0)
         tilt = sx * (0.32 if mood == 'furious' else 0.18)
@@ -166,6 +170,9 @@ def hut_interior(pre, c):
     root = piv(pre, c)
     for k in range(14): cube(pre + f'_back{k}', c, (-3.25 + k * 0.5, 1.6, 2.0), (0.48, 0.12, 4.0), wall if k % 2 else wall2, root, outl=0.01)
     cube(pre + '_floor', c, (0, -1, -0.03), (8, 6, 0.06), floor, root, outl=0)
+    cube(pre + '_ceiling', c, (0, -1, 4.6), (9, 7, 0.12), toon('H_ceil', '#5e3a20', '#2e1a0e'), root, outl=0)   # closed room: no sky above the walls
+    for sx in (1, -1): cube(pre + f'_sidewall{sx}', c, (sx * 3.6, -1, 2.3), (0.12, 7, 4.6), wall2, root, outl=0)
+    for k in range(4): cube(pre + f'_beam{k}', c, (-2.4 + k * 1.6, -1, 4.45), (0.22, 7, 0.22), toon('I_beam', '#4a2c18', '#24140a'), root, outl=0.01)
     shelf = toon('I_shelf', '#9a6232', '#5a3418')
     jars = [('#6fbf73', '#2e6a32'), ('#bf6fbf', '#6a2e6a'), ('#e8c44a', '#8a6a1a'), ('#6fa8d8', '#2e5a8a'), ('#e8743a', '#8a3a1a')]
     for row in range(2):
@@ -260,3 +267,70 @@ def mandrake(pre, c, loc, rot=(0, 0, 0), s=1.0):
     cube(pre + '_mouth', c, (0, -0.145, -0.04), (0.08, 0.01, 0.1), blackm, r, outl=0)
     for k in range(4): cube(pre + f'_leaf{k}', c, (0, 0, 0.32 + k * 0.02), (0.06, 0.06, 0.36), leaf, r, rot=(0.45 * math.cos(k * 1.6), 0.45 * math.sin(k * 1.6), 0), outl=0.006)
     return r
+
+
+# ---------------- shots 10-15
+def cauldron(pre, c, loc, bubble=True):
+    iron = toon('X_iron', '#3a3a44', '#16161e'); goo = flat('X_goo', '#9a4aff', 1.6)
+    r = piv(pre, c, loc)
+    cube(pre + '_pot', c, (0, 0, 0.42), (1.0, 1.0, 0.7), iron, r, outl=0.014)
+    cube(pre + '_rim', c, (0, 0, 0.8), (1.12, 1.12, 0.1), iron, r, outl=0.012)
+    cube(pre + '_goo', c, (0, 0, 0.83), (0.9, 0.9, 0.04), goo, r, outl=0)
+    for sx in (1, -1):
+        for sy in (1, -1): cube(pre + f'_leg{sx}{sy}', c, (sx * 0.35, sy * 0.35, 0.05), (0.14, 0.14, 0.12), iron, r, outl=0.008)
+    if bubble:
+        for k, (x, y, z, s) in enumerate(((0.1, -0.1, 1.05, 0.22), (-0.2, 0.15, 1.0, 0.14), (0.25, 0.2, 0.95, 0.1))): cube(pre + f'_bub{k}', c, (x, y, z), (s, s, s), goo, r, outl=0.006)
+    if STYLE == 'lit':
+        ld = bpy.data.lights.new(pre + '_glow', 'POINT'); ld.energy = 120; ld.color = srgb('#b06aff'); lo = bpy.data.objects.new(pre + '_glow', ld); c.objects.link(lo); lo.location = (loc[0], loc[1], loc[2] + 1.3)
+    return r
+
+def jar(pre, c, loc, kind):
+    """Ingredient jar, no text: 'poop' = brown swirl inside, 'dog' = a cartoon bone with x-x eyes sticker."""
+    glass = toon('X_glass', '#cfe8ef', '#7aa0b0'); lid = toon('X_lid', '#8a5a2a', '#4a2a10')
+    r = piv(pre, c, loc)
+    cube(pre + '_glass', c, (0, 0, 0.22), (0.34, 0.34, 0.44), glass, r, outl=0.008)
+    cube(pre + '_lid', c, (0, 0, 0.47), (0.38, 0.38, 0.07), lid, r, outl=0.006)
+    if kind == 'poop':   # lid off, the swirl piles up out of the jar so it reads from any angle
+        br = toon('X_poop', '#7a4a22', '#3e220e')
+        for k, w in enumerate((0.3, 0.24, 0.17, 0.1)): cube(pre + f'_swirl{k}', c, (0, 0, 0.5 + k * 0.08), (w, w, 0.08), br, r, outl=0.005)
+        bpy.data.objects[pre + '_lid'].location = (0.32, -0.05, 0.04); bpy.data.objects[pre + '_lid'].rotation_euler = (0, 0.3, 0)
+    else:
+        bone = toon('X_bone', '#f4eedc', '#b8ae98')
+        cube(pre + '_bone', c, (0, 0, 0.62), (0.06, 0.06, 0.34), bone, r, rot=(0, 0.35, 0), outl=0.005)   # a bone sticks out of the open jar
+        for sz in (1, -1): cube(pre + f'_knob{sz}', c, (0.06 * sz, 0, 0.62 + 0.16 * sz), (0.11, 0.08, 0.08), bone, r, rot=(0, 0.35, 0), outl=0.005)
+        bpy.data.objects[pre + '_lid'].location = (-0.32, -0.05, 0.04); bpy.data.objects[pre + '_lid'].rotation_euler = (0, -0.3, 0)
+        for sx in (1, -1):   # x-x eyes sticker
+            for d in (1, -1): cube(pre + f'_x{sx}{d}', c, (sx * 0.07, -0.175, 0.36), (0.07, 0.004, 0.015), flat('W_pupil', '#1a0c14'), r, rot=(0, d * 0.785, 0), outl=0)
+    return r
+
+def official(pre, c, loc, face=0.0, sweat=False):
+    o = client(pre, c, loc, face, coat='#4a4e5a', coat_s='#22242e')
+    cube(pre + '_tie', c, (0, -0.165, 0.95), (0.07, 0.01, 0.3), toon('T_tie', '#c03a3a', '#6a1a2a'), o['root'], outl=0)
+    if sweat: cube(pre + '_sweat', c, (0.17, -0.2, 0.36), (0.04, 0.01, 0.07), flat('X_sweat', '#8fd0ff'), o['head'], outl=0)
+    return o
+
+def referee(pre, c, loc, face=0.0, puff=False):
+    o = client(pre, c, loc, face, coat='#1e1e24', coat_s='#0a0a10')
+    whistle = toon('X_whistle', '#c8ccd4', '#6a707a')
+    cube(pre + '_whistle', c, (0, -0.24, 0.08), (0.08, 0.1, 0.05), whistle, o['head'], outl=0.004)
+    cube(pre + '_collar', c, (0, -0.16, 1.12), (0.3, 0.02, 0.06), flat('X_white', '#f4f4f0'), o['root'], outl=0)
+    if puff:
+        for sx in (1, -1): cube(pre + f'_cheek{sx}', c, (sx * 0.14, -0.2, 0.1), (0.12, 0.06, 0.12), toon('X_cheek', '#ff9a8a', '#c06050'), o['head'], outl=0.004)
+    return o
+
+def stadium(pre, c):
+    """Generic football stadium corner: striped pitch, goal, stands with crowd, floodlight. No real club/league marks."""
+    root = piv(pre, c)
+    for k in range(14): cube(pre + f'_stripe{k}', c, (0, -10 + k * 2.0, -0.05), (60, 2.0, 0.1), toon('Z_pitch' + str(k % 2), ('#4a9a3a', '#5aae44')[k % 2], ('#2a5a1e', '#34682a')[k % 2]), root, outl=0)
+    white = flat('Z_line', '#f4f4f0')
+    cube(pre + '_box', c, (0, 9.0, 0.005), (8, 0.1, 0.02), white, root, outl=0)
+    cube(pre + '_spot', c, (0, 6.0, 0.006), (0.3, 0.3, 0.02), white, root, outl=0)
+    goalm = toon('Z_goal', '#f4f4f0', '#a8a8b0')
+    for sx in (1, -1): cube(pre + f'_post{sx}', c, (sx * 3.6, 12.0, 1.2), (0.15, 0.15, 2.4), goalm, root, outl=0.01)
+    cube(pre + '_bar', c, (0, 12.0, 2.4), (7.4, 0.15, 0.15), goalm, root, outl=0.01)
+    import random; random.seed(11); crowd = ['#d63a3a', '#f4c430', '#3a6ad6', '#f4f4f0', '#2a2a30', '#e87a2a']
+    for row in range(5):
+        cube(pre + f'_tier{row}', c, (0, 17 + row * 1.2, 0.6 + row * 0.9), (60, 1.2, 1.2), toon('Z_tier', '#6a6e78', '#3a3e48'), root, outl=0)
+        for i in range(44): cube(pre + f'_fan{row}_{i}', c, (-22 + i + random.uniform(-0.2, 0.2), 16.8 + row * 1.2, 1.5 + row * 0.9), (0.45, 0.4, 0.55), toon('Z_fan' + str(i % 6), crowd[(i + row) % 6], '#2a2a34'), root, outl=0)
+    cube(pre + '_roof', c, (0, 21, 7.0), (60, 6, 0.3), toon('Z_roof', '#8a8e98', '#4a4e58'), root, outl=0)
+    return root
