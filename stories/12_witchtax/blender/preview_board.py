@@ -20,6 +20,8 @@ B=[('03','CASH.',None,None),('04',None,None,'NOT A JOB'),('05','16%','/tmp/m_mil
 if BATCH=='b': B=[('10','HER NEXT SPELL','/tmp/m_weird.png',None),('11','CAT POOP','/tmp/m_wait.png',None),('12','ALWAYS WORK.','/tmp/m_wait.png',None),('13','NOBODY LAUGHED','/tmp/m_wait.png',None),('14','A SWISS REFEREE','/tmp/m_wait.png',None),('15','NEVER WHISTLE AGAIN','/tmp/m_unh.png',None)]
 if BATCH=='c': B=[('16',"HERE'S THE THING",'/tmp/m_unh.png',None),('17','PURPLE','/tmp/m_unh.png',None),('18','BLOCK EVIL ENERGY','/tmp/m_unh.png',None),
                   ('19','SURVIVED WORSE','/tmp/m_unh.png',None),('20','JAIL','/tmp/m_unh.png',None),('21','A WITCH OF HIS OWN','/tmp/m_unh.png',None)]
+if BATCH=='d': B=[('22','A NEW BILL','/tmp/m_unh.png',None),('23',None,'/tmp/m_unh.png','FINED'),('24','OR EVEN JAILED','/tmp/m_fire0.png',None),('25','RECEIPTS','/tmp/m_fire.png',None),
+                  ('26',"DIDN'T FLINCH",'/tmp/m_fire.png',None),('27','BLAME THE CARDS','/tmp/m_fire.png',None),('28','THEIR BIRTHDAY','/tmp/m_fire.png',None),('29','OFFICIAL','/tmp/m_fire.png',None),('30','A TRUE STORY.','/tmp/m_fire.png',None)]
 FLASHBACK={'19','20','21'}
 def flashback(im):
     # grainy sepia + black bars (flashback grammar, shots 19-21); bars stay outside the caption band and the meter
@@ -34,8 +36,8 @@ for s,cap,met,st in B:
     if BATCH=='c' and s in FLASHBACK: im=flashback(im)
     if met: im.alpha_composite(Image.open(met).convert('RGBA'))
     if st: stamp(im,st,620,1300,110)
-    if cap: caption(im,cap,(255,210,58) if cap in ('16%','BRATARA','MANDRAKE','CAT POOP','NEVER WHISTLE AGAIN','PURPLE','JAIL','A WITCH OF HIS OWN') else (255,255,255))
+    if cap: caption(im,cap,(255,210,58) if cap in ('16%','BRATARA','MANDRAKE','CAT POOP','NEVER WHISTLE AGAIN','PURPLE','JAIL','A WITCH OF HIS OWN','OR EVEN JAILED','OFFICIAL') else (255,255,255))
     tiles.append(im.convert('RGB'))
 W=360;H=640;S=Image.new('RGB',(W*len(B)+10*(len(B)-1),H+50),'white'); d=ImageDraw.Draw(S); F=ImageFont.truetype(FP,28)
 for i,(t,(s,*_)) in enumerate(zip(tiles,B)): S.paste(t.resize((W,H)),(i*(W+10),50)); d.text((i*(W+10)+6,10),'shot '+s,font=F,fill=(28,19,13))
-S.save({'a':'/home/claude/witchtax_board_03_09.png','b':'/home/claude/witchtax_board_10_15.png','c':'/home/claude/witchtax_board_16_21.png'}[BATCH])
+S.save({'a':'/home/claude/witchtax_board_03_09.png','b':'/home/claude/witchtax_board_10_15.png','c':'/home/claude/witchtax_board_16_21.png','d':'/home/claude/witchtax_board_22_30.png'}[BATCH])

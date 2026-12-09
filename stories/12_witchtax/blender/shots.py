@@ -217,6 +217,82 @@ elif shot == '21':  # "while he kept a personal witch of his own": peek behind a
     cam = camera('CAM', C, (0.1, -3.3, 1.55), (-0.2, 0.6, 1.45), lens=30, roll=math.radians(3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); dof(cam, bpy.data.objects['PW_head'], 3.0)
 
+# ---- 22-30: back to warm light; payoff, finale (meter fire at 24), campfire sign-off
+WARM = dict(sun_dir=(-0.4, -1.0, 0.6), sun_col='#ffd2a0', sun_power=2.2, sky_top='#7a9ad8', sky_hor='#ffd2a0', fill=1.1)
+if shot == '22':  # "So the Senate fought back with a new bill": the scroll rolls down the steps
+    senate_chamber('SEN', C)
+    import random; random.seed(3)
+    for row in range(1, 4):
+        for side in (1, -1):
+            for k in (0, 2, 4):
+                r = 4.0 + row * 1.3; a = math.radians(side * (14 + k * 11)); x, y = r * math.sin(a), r * math.cos(a) - 2.0
+                official(f'SN{row}{side}{k}', C, (x, y + 0.25, row * 0.45 - 0.3), face=-a, coat=random.choice(['#4a4e5a', '#3a3e4a', '#5a4e44']))
+    official('SPK', C, (0, -2.25, 0.24), face=0.0); bpy.data.objects['SPK_shL'].rotation_euler = (-1.3, 0, 0.2)
+    scroll_unroll('SCR', C, (0, -3.05, 1.21), [(-0.3, -0.25), (-0.5, -0.7), (-0.9, -0.2), (-1.4, -0.02), (-1.2, -0.01)])
+    cam = camera('CAM', C, (0.5, -6.6, 1.5), (0.0, 0.5, 2.1), lens=24, roll=math.radians(-3))
+    plight('L_hall', C, (0, -3, 7.5), '#ffe0b0', 2500, 3.0); plight('L_hall2', C, (0, 3, 6.5), '#ffe0b0', 2000, 3.0)
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**WARM)
+elif shot in ('23', '24'):  # 23: ball says sunny, it pours outside (FINED = 2D stamp) / 24: handcuffs click on (meter -> ABSURD! fire)
+    rainy_window_room('RW', C)
+    ball = crystal_ball('BALL', C, (0, 0.55, 1.17), r=0.26)
+    sun_icon('SUN_ICON', C, (0, 0.55 - 0.265, 1.19))
+    for i, (x, r) in enumerate(((-0.5, 0.2), (0.48, -0.15))): tarot(f'CARD{i}', C, (x, 0.35, 0.905), (0, 0, r))
+    if shot == '24': handcuffs('CUFF', C, (0, 0.55), 0.27, 1.12, (0.5, 0.15))
+    plight('L_ball', C, (0.4, -0.6, 1.9), '#ffe6c0', 80, 0.5); plight('L_storm', C, (0, 2.6, 2.5), '#a8b8e0', 60, 1.5)
+    cam = camera('CAM', C, (0.25, -1.25, 1.45), (0.0, 0.6, 1.4) if shot == '23' else (0.0, 0.6, 1.08), lens=40, roll=math.radians(3 if shot == '23' else -4))   # 24: ball + cuffs above the caption band
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.3, -0.8, 0.5), sun_col='#c8d4f0', sun_power=1.0, sky_top='#5a6478', sky_hor='#8a94a8', fill=0.8)
+    dof(cam, ball, 2.8)
+elif shot == '25':  # "And she has to hand out receipts": printer by the cauldron spews a long receipt
+    hut_interior('IN', C)
+    cauldron('CAUL', C, (-0.9, -0.6, 0.0))
+    receipt_printer('PRN', C, (0.25, -0.2, 1.01))
+    Q = queen_witch('Q', C, (0.1, 0.85, -0.55), mood='smug')
+    cam = camera('CAM', C, (0.75, -2.2, 1.55), (0.15, -0.1, 0.95), lens=34, roll=math.radians(4))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, bpy.data.objects['PRN_body'], 3.2)
+elif shot == '26':  # "Bratara didn't flinch": calm sip of tea while the meter burns
+    hut_interior('IN', C)
+    Q = queen_witch('Q', C, (0.0, 0.3, 0.0), mood='smug'); Q['head'].rotation_euler = (0.08, 0, -0.06)
+    Q['hands']['R'].rotation_euler = (-1.5, 0, 0.6)
+    bpy.context.view_layer.update(); hp = bpy.data.objects['Q_handR'].matrix_world.translation
+    teacup('CUP', C, (hp.x + 0.03, hp.y - 0.05, hp.z + 0.16))          # cup sits in her hand, under the chin
+    cam = camera('CAM', C, (0.2, -2.3, 1.85), (0.0, 0.2, 1.75), lens=40, roll=math.radians(2))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, Q['head'], 2.8)
+elif shot == '27':  # "Don't blame the witch. Blame the cards": she flicks a card that spins at the camera
+    hut_interior('IN', C)
+    Q = queen_witch('Q', C, (0.15, 0.6, 0.0), face=math.radians(10), mood='smug')
+    Q['hands']['R'].rotation_euler = (-1.5, 0, 0.35)
+    card = tarot('FLYCARD', C, (-0.35, -1.0, 1.25), (1.2, 0.5, 0.7)); card.scale = (2.2, 2.2, 2.2)
+    for k in range(3): cube(f'SWOOSH{k}', C, (-0.15 + k * 0.12, -0.6 + k * 0.15, 1.3 + k * 0.02), (0.18 - k * 0.04, 0.01, 0.015), flat('X_swoosh', '#ffffff', 1.2), rot=(0, 0, 0.5), outl=0)
+    cam = camera('CAM', C, (0.05, -2.4, 1.55), (0.0, 0.3, 1.65), lens=34, roll=math.radians(-6))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, Q['head'], 4.0)
+elif shot == '28':  # "and the clients who lie about their birthday": he hides a cake with far too many candles
+    hut_interior('IN', C)
+    K = client('K', C, (0.2, -1.1, 0), face=math.radians(28))
+    cube('K_sweat1', C, (0, 0, 0), (0.04, 0.01, 0.08), flat('X_sweat', '#8fd0ff'), bpy.data.objects['K_head']).location = (-0.16, -0.21, 0.35)
+    cube('K_sweat2', C, (0, 0, 0), (0.035, 0.01, 0.06), flat('X_sweat', '#8fd0ff'), bpy.data.objects['K_head']).location = (0.2, -0.17, 0.3)
+    for sd in 'LR': K['arms'][sd].rotation_euler = (0.75, 0, 0)          # both hands behind his back
+    birthday_cake('CAKE', C, (0, 0, 0), K['root'], candles=16); bpy.data.objects['CAKE'].location = (0.3, 0.4, 0.62)   # peeks out on the camera side
+    cam = camera('CAM', C, (1.75, -1.85, 1.45), (0.2, -0.95, 1.05), lens=30, roll=math.radians(3))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, K['head'], 4.0)
+elif shot == '29':  # "another witch loved the new tax: finally, her magic was official": she hugs her framed certificate
+    hut_interior('IN', C)
+    W = queen_witch('CW', C, (0.0, 0.5, 0.0), face=math.radians(-8), mood='happy', cloak_hex='#2a7a8a', hat_hex='#1e4a5a', hair_hex='#f0c860', mole=False)
+    W['hands']['L'].rotation_euler = (-1.0, 0, 0.55); W['hands']['R'].rotation_euler = (-1.0, 0, -0.55)
+    certificate('CERT', C, (0.0, 0.0, 1.25), rot=(0.15, 0, 0.05)); bpy.data.objects['CERT'].scale = (1.3, 1.3, 1.3)
+    for k, (x, z) in enumerate(((-0.75, 2.55), (0.8, 2.75), (0.55, 2.35))):
+        h = flat('X_heart', '#ff5a7a', 1.4); cube(f'HEART{k}', C, (x, 0.2, z), (0.12, 0.02, 0.12), h, rot=(0, 0.785, 0), outl=0.004)
+    cam = camera('CAM', C, (0.25, -2.5, 1.7), (0.0, 0.3, 1.85), lens=34, roll=math.radians(-3))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, W['head'], 3.5)
+elif shot == '30':  # "...and that's a true story": pull back to the campfire with the witches around it
+    danube_world('DW', C)
+    campfire('FIRE', C, (0, 0, 0))
+    ring = [(0, 1.7, 180, None), (-1.6, 0.7, 115, '#2a5a3a'), (1.6, 0.7, -115, '#2a7a8a'), (-2.0, -0.9, 60, '#6a2a3a'), (2.0, -0.85, -60, '#3a4a7a')]
+    for i, (x, y, f, cl) in enumerate(ring):
+        if i == 0: queen_witch('Q', C, (x, y, -0.25), face=math.radians(0), mood='smug')
+        else: queen_witch(f'WX{i}', C, (x, y, -0.25), face=math.atan2(-x, y) if False else math.radians(f), mood='smug', cloak_hex=cl, mole=False, hair_hex=['#5a3424', '#f0c860', '#c04a2a', '#2a2a30'][i - 1])
+    cam = camera('CAM', C, (0.5, -8.0, 5.6), (0.0, 0.5, 0.9), lens=30, roll=math.radians(2))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.4, -0.6, 0.4), sun_col='#7a8acc', sun_power=0.6, sky_top='#0a1030', sky_hor='#3a3a6a', fill=0.5)
+
 if STYLE == 'lit' and shot in ('03', '04', '05'):
     lit_setup(sun_dir=(-0.35, -1.0, 0.38), sun_power=3.2, fill=1.3)
     if shot in ('03', '04'): bpy.data.objects['SUN'].data.energy = 2.0   # indoors: softer key, the room lamps carry it
