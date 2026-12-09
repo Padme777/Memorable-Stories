@@ -143,6 +143,80 @@ elif shot == '15':  # "so he could never whistle again": he blows, cheeks puffed
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.5, -0.8, 0.7), sun_col='#fff2dc', sun_power=3.0, sky_top='#4a7ad8', sky_hor='#cfe2ff', fill=1.4)
     dof(cam, R['head'], 2.8)
 
+# ---- 16-21: "Here's the thing" -> night blue; flashback 19-21 gets sepia + bars in comp
+NIGHT = dict(sun_dir=(0.4, -0.7, 0.5), sun_col='#7a96ff', sun_power=0.7, sky_top='#060a20', sky_hor='#1e2c66', fill=0.45)
+def office(C):
+    closed_room('OFF', C, -4, 4, -4, 2.5, 4.2, toon('N_wall', '#3a4470', '#1a2040'), toon('N_carpet', '#2a2e52', '#12142a'), toon('N_ceil', '#2a3058', '#10142a'), window=(0.4, 2.3, 3.0, 2.2))
+    night_city('CITY', C, 3.2)
+    cube('OFF_desk', C, (-2.4, 1.2, 0.45), (1.6, 0.8, 0.9), toon('O_desk2', '#6a3e22', '#341c0e'), outl=0.012)
+    cube('OFF_flagpole', C, (2.9, 2.0, 1.5), (0.05, 0.05, 3.0), toon('O_pole', '#c8a050', '#7a5a20'))
+    plight('L_cool', C, (1.5, -2.5, 3.6), '#7a9aff', 120, 1.5)
+if shot == '16':  # "Here's the thing. The people in charge were scared of her too": huddle around a crystal-ball app
+    office(C)
+    M = official('OF0', C, (0, 0.2, 0), face=0.0)
+    M['arms']['L'].rotation_euler = (-1.1, 0, 0.25); M['arms']['R'].rotation_euler = (-1.1, 0, -0.25); M['head'].rotation_euler = (0.35, 0, 0)
+    phone('PH', C, (0, -0.48, 0.98), rot=(0.25, 0, 0)); bpy.data.objects['PH'].scale = (1.8, 1.8, 1.8)   # he shows the others: screen toward us, orb glowing
+    for i, (x, f) in enumerate(((-0.48, -35), (0.48, 35))):
+        o = official(f'OF{i+1}', C, (x, 0.05, 0), face=math.radians(f), sweat=True); o['head'].rotation_euler = (0.3, 0, 0)
+    plight('L_screen', C, (0, -0.3, 1.25), '#b88aff', 45, 0.1)          # screen glow lights the faces from below
+    cam = camera('CAM', C, (0.2, -2.6, 1.75), (0.0, -0.1, 1.15), lens=30, roll=math.radians(-4))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); dof(cam, bpy.data.objects['OF0_head'], 3.5)
+elif shot == '17':  # "known to wear purple": a rail of purple suits, he knots a purple tie
+    office(C)
+    cube('RAIL', C, (0, 0.9, 2.15), (2.8, 0.05, 0.05), toon('V_metal', '#b8b8c0', '#5a5a64'), outl=0.004)
+    for sx in (1, -1): cube(f'RAILpost{sx}', C, (sx * 1.4, 0.9, 1.08), (0.05, 0.05, 2.16), toon('V_metal', '#b8b8c0', '#5a5a64'), outl=0.004)
+    for k in range(5): suit_on_hanger(f'SU{k}', C, (-1.1 + k * 0.55, 0.9, 2.05), ('#6a2a9a', '#7a34aa')[k % 2], '#2e0e48')
+    O = official('OF0', C, (0, -0.3, 0), coat='#eeeaf4', coat_s='#9a96a8', tie='#8a3ac8', tie_s='#3e1260')
+    O['arms']['L'].rotation_euler = (-0.75, 0, -0.6); O['arms']['R'].rotation_euler = (-0.75, 0, 0.6)   # both hands at the knot
+    cam = camera('CAM', C, (0.3, -3.3, 1.4), (0.0, 0.3, 1.5), lens=30, roll=math.radians(3))
+    plight('L_rail', C, (0, -0.6, 3.0), '#ffe2c0', 160, 0.6)
+    render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); dof(cam, bpy.data.objects['OF0_head'], 4.0)
+elif shot == '18':  # "just to block evil energy": a curse bolt bounces off the purple suit
+    office(C)
+    O = official('OF0', C, (0.2, 0.2, 0), face=math.radians(-20), coat='#5a2a8a', coat_s='#24083e', tie='#9a4ad8', tie_s='#3e1260')
+    O['arms']['L'].rotation_euler = (0, -0.35, 0); O['arms']['R'].rotation_euler = (0, 0.35, 0)        # chest out, arms back: bring it on
+    hit = (0.13, -0.05, 0.95)
+    curse_bolt('BOLT', C, [(-3.2, -0.6, 1.9), (-2.4, -0.3, 1.5), (-1.7, -0.5, 1.35), (-0.9, -0.15, 1.05), hit])
+    curse_bolt('BOUNCE', C, [hit, (-0.5, -0.6, 0.75), (-0.8, -0.9, 0.95), (-1.6, -1.2, 0.55)], w=0.04)
+    sp = flat('E_spark', '#fff0ff', 6.0)
+    for k in range(10):
+        a = k * 0.628; cube(f'SPARK{k}', C, (hit[0] - 0.05 + 0.3 * math.cos(a) * 0.3, hit[1] - 0.12, hit[2] + 0.3 * math.sin(a)), (0.05, 0.02, 0.16), sp, rot=(0, -a + 1.57, 0), outl=0)
+    plight('L_hit', C, (hit[0] - 0.2, hit[1] - 0.35, hit[2]), '#e0a0ff', 40, 0.1)
+    cam = camera('CAM', C, (0.05, -2.5, 1.3), (-0.3, 0.0, 1.2), lens=28, roll=math.radians(-5))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT)
+elif shot == '19':  # flashback: "And Bratara had survived worse" (young Bratara; sepia + bars in comp)
+    hut_interior('IN', C)
+    Q = queen_witch('Q', C, (0.0, 0.2, 0.0), face=math.radians(-12), mood='smug', hair_hex='#5a3424', mole=False)
+    Q['hands']['L'].rotation_euler = (0, 0, 0.55); Q['hands']['R'].rotation_euler = (0, 0, -0.55)
+    crystal_ball('BALL', C, (-0.62, -0.25, 1.27))
+    cam = camera('CAM', C, (0.3, -3.4, 1.7), (0.0, 0.2, 2.15), lens=30, roll=math.radians(-3))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, Q['head'], 3.5)
+elif shot == '20':  # "a dictator once threw her in jail": she grips the bars, his shadow walks away toward the light
+    jail('JAIL', C)
+    Q = queen_witch('Q', C, (-1.75, 1.0, 0.0), face=math.radians(90), mood='furious', hair_hex='#5a3424', mole=False)
+    Q['hands']['L'].rotation_euler = (-1.45, 0, 0.0); Q['hands']['R'].rotation_euler = (-1.45, 0, 0.0)   # hands gripping the bars
+    silhouette_man('DIC', C, (0.15, 1.5, 0), face=math.radians(180))         # foreground shadow walking out of frame (toward the guard room)
+    plight('L_guard', C, (0.2, 10.5, 2.4), '#ffcf8a', 400, 0.6)
+    plight('L_face', C, (-0.2, 0.3, 2.3), '#9ab4ff', 70, 0.6); plight('L_cellb', C, (-3.0, 1.4, 2.6), '#9ab4ff', 50, 0.5)
+    plight('L_rim', C, (0.6, 3.5, 1.8), '#ffcf8a', 120, 0.4)                 # warm spill from the far door rims his shoulder
+    cam = camera('CAM', C, (1.25, 0.75, 1.7), (-1.75, 1.05, 2.05), lens=26, roll=math.radians(-3))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); bpy.data.objects['SUN'].data.energy = 0.3
+    dof(cam, Q['head'], 2.8)
+elif shot == '21':  # "while he kept a personal witch of his own": peek behind a curtain, the same shadow at a tarot table
+    closed_room('ROOM', C, -3, 3, -3.5, 2.5, 3.6, toon('R_wall', '#9a5e3a', '#4a2818'), toon('R_floor', '#4a2e1e', '#20120a'), toon('R_ceil', '#3a2418', '#1a0e08'))
+    velvet_curtain('CURT_L', C, (-1.0, -1.6, 0), 0.9, 3.6, face=math.radians(10)); velvet_curtain('CURT_R', C, (1.0, -1.6, 0), 0.9, 3.6, face=math.radians(-12))
+    cube('LAMPSHADE', C, (-1.0, 2.3, 1.75), (0.7, 0.3, 0.9), flat('R_shade', '#ffc878', 1.6), outl=0.006); plight('L_lamp', C, (-1.0, 2.0, 1.75), '#ffc070', 150, 0.4)   # glowing lamp behind his head: the shadow pops
+    cube('CURT_rod', C, (0, -1.6, 3.45), (3.5, 0.06, 0.06), toon('V_wood', '#9a6232', '#5a3418'), outl=0.004)
+    cube('TBL', C, (0, 0.35, 0.42), (1.1, 1.1, 0.84), toon('I_cloth', '#6a2a7a', '#341040'), outl=0.012)
+    for i, (x, r) in enumerate(((-0.25, 0.15), (0.0, -0.1), (0.25, 0.2))): tarot(f'CARD{i}', C, (x, 0.2, 0.855), (0, 0, r))
+    cube('CANDLE', C, (0.4, 0.6, 0.98), (0.08, 0.08, 0.26), toon('I_wax', '#f4eadc', '#b8a890'), outl=0.005); cube('FLAME', C, (0.4, 0.6, 1.17), (0.06, 0.06, 0.1), flat('I_flame', '#ffd04a', 1.0), outl=0)
+    W = queen_witch('PW', C, (0.0, 1.25, -0.5), mood='smug', cloak_hex='#2a5a3a', hat_hex='#1e3a28', hair_hex='#c04a2a', mole=False)
+    W['hands']['L'].rotation_euler = (-1.1, 0, 0.3); W['hands']['R'].rotation_euler = (-1.1, 0, -0.3)
+    silhouette_man('DIC', C, (-0.75, 0.3, -0.3), face=math.radians(-90), sit=True)
+    plight('L_candle', C, (0.4, 0.5, 1.4), '#ffb860', 90, 0.15); plight('L_warm', C, (0.5, -1.0, 2.8), '#ffcf9a', 120, 1.0)
+    cam = camera('CAM', C, (0.1, -3.3, 1.55), (-0.2, 0.6, 1.45), lens=30, roll=math.radians(3))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); dof(cam, bpy.data.objects['PW_head'], 3.0)
+
 if STYLE == 'lit' and shot in ('03', '04', '05'):
     lit_setup(sun_dir=(-0.35, -1.0, 0.38), sun_power=3.2, fill=1.3)
     if shot in ('03', '04'): bpy.data.objects['SUN'].data.energy = 2.0   # indoors: softer key, the room lamps carry it

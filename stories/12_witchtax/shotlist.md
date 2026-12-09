@@ -35,7 +35,7 @@ Story counter next to it from 12.1 s: `TAX 0% → 16%` flipping on "sixteen", th
 | 17 | 39.8–41.9 | the president and his team were known to wear purple | Wardrobe gag: a row of suits, all purple; a generic official (no real likeness) puts on a purple tie | Name "the president" in VO only, never draw his face |
 | 18 | 41.9–43.9 | on certain days, just to block evil energy | A curse bolt bounces off his purple suit like a shield | |
 | 19 | 44.1–45.9 | And Bratara had survived worse | Flashback filter (grainy sepia, black bars): young queen witch | |
-| 20 | 46.0–48.4 | a dictator once threw her in jail for witchcraft | Jail cell door clangs shut; a shadowy dictator silhouette (generic cap, no likeness) walks away | |
+| 20 | 46.0–48.4 | a dictator once threw her in jail for witchcraft | Bars face-on: young Bratara grips them, furious; the dictator silhouette (generic peaked cap, no likeness) walks out past the right edge of frame | Restaged so her face reads between the bars |
 | 21 | 48.4–50.1 | while he kept a personal witch of his own | Reveal: the same silhouette secretly getting a tarot reading behind a curtain | Reversal beat |
 | 22 | 50.3–52.3 | So the Senate fought back with a new bill | Back to warm light. Senate chamber: a giant scroll "WITCH LAW" unrolls down the steps | |
 | 23 | 52.3–54.4 | if a witch's prediction doesn't come true, she gets fined | A crystal ball shows "SUNNY ☀", outside it's pouring rain; a FINE ticket slaps onto the ball | |
