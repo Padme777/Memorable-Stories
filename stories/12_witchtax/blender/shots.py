@@ -25,7 +25,7 @@ if shot == '03':   # inside the hut: $7 reading, cash
 
 elif shot == '04':  # "witch wasn't a real job": she slaps a form on the counter, the clerk rejects it (NOT A JOB = 2D overlay)
     wallm = toon('O_wall', '#9aa8b0', '#55626e'); deskm = toon('O_desk', '#8a6a4a', '#4a3424'); formm = toon('O_form', '#f6ead0', '#c8b48a')
-    cube('O_wall', C, (0, 1.6, 2.0), (8, 0.2, 4.0), wallm, outl=0)
+    cube('O_wall', C, (0, 1.6, 4.0), (10, 0.2, 8.0), wallm, outl=0)   # tall enough that no sky shows above it
     cube('O_floor', C, (0, -1, -0.03), (8, 6, 0.06), toon('O_floorm', '#6a6e78', '#3a3e48'), outl=0)
     cube('O_window', C, (-1.6, 1.48, 2.4), (1.2, 0.05, 1.0), flat('O_sky', '#bfe3ee'), outl=0.012)
     cube('O_cabinet', C, (1.9, 1.2, 0.8), (0.7, 0.6, 1.6), toon('O_cab', '#7a8a96', '#3e4a56'))
@@ -54,7 +54,45 @@ elif shot == '05':  # the tax man, close: a receipt that keeps growing (16% / + 
     camera('CAM', C, (0.35, -3.6, 1.35), (-0.1, -0.9, 1.25), lens=32, roll=math.radians(-3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#e8a060')
 
-if STYLE == 'lit':
+SUNSET = dict(sun_dir=(0.85, -0.35, 0.3), sun_col='#ffb070', sun_power=3.6, sky_top='#5a6ab8', sky_hor='#ffb27a', fill=1.4)
+if shot == '06':   # hero: Bratara on the riverbank rise at sunset
+    danube_world('DW', C)
+    cube('RISE', C, (0, -1.0, 0.25), (5, 4, 0.5), toon('E_bank', '#7aa040', '#3e5a20'), outl=0.012)
+    Q = queen_witch('Q', C, (0, -0.8, 0.5), face=math.radians(15), mood='furious')
+    Q['hands']['R'].rotation_euler = (0, 0, -0.35); Q['hands']['L'].rotation_euler = (-0.4, 0, 0.3)
+    grass_field('G6_', C, -3, 3, -3.5, 3.5, 160)
+    cam = camera('CAM', C, (0.9, -4.3, 0.75), (0.0, -0.7, 2.55), lens=28, roll=math.radians(-5))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET); dof(cam, Q['head'], 2.8)
+elif shot == '07':  # the march: a dozen witches in a line down to the river
+    danube_world('DW', C)
+    cols = ['#4a2a6a', '#2a4a3a', '#5a2a2a', '#2a3a5a', '#3a2a2a', '#4a3a1a']
+    for i in range(12):
+        x = 1.2 - i * 0.55 + 0.25 * (i % 2); y = 4.6 - i * 0.95
+        W = queen_witch(f'W{i}', C, (x, y, 0), face=math.radians(160), mood='smug', cloak_hex=None if i == 0 else cols[i % 6], hat_hex=None if i == 0 else '#2a1a30')
+        if i != 0: W['root'].scale = (0.8, 0.8, 0.8)
+        W['hands']['L'].rotation_euler = (0.35 * (1 if i % 2 else -1), 0, 0); W['hands']['R'].rotation_euler = (-0.35 * (1 if i % 2 else -1), 0, 0)
+    grass_field('G7_', C, -9, 9, -4, 5, 260)
+    cam = camera('CAM', C, (-3.6, -10.5, 4.2), (0.6, 4.5, 0.6), lens=40, roll=math.radians(2))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET); dof(cam, bpy.data.objects['W4_head'], 5.6)
+elif shot == '08':  # slow-mo: the mandrake spins over the river
+    danube_world('DW', C)
+    M = mandrake('MAND', C, (0, 8.0, 1.75), rot=(0.4, -0.6, 0.3), s=1.4)
+    sp = toon('E_splash', '#e8f6ff', '#9ac8ea')
+    for k in range(16):
+        a = k / 16 * 2 * math.pi; r = 0.8 + 0.15 * (k % 2); h = 0.25 + 0.2 * ((k * 5) % 3)
+        cube(f'SPL{k}', C, (math.cos(a) * r, 8.0 + math.sin(a) * r * 0.6, h * 0.5 - 0.15), (0.09, 0.09, h), sp, rot=(math.sin(a) * 0.5, -math.cos(a) * 0.5, 0), outl=0.005)
+        cube(f'DROP{k}', C, (math.cos(a) * (r + 0.25), 8.0 + math.sin(a) * (r + 0.25) * 0.6, h + 0.15 + 0.1 * (k % 3)), (0.08, 0.08, 0.08), sp, outl=0.004)
+    cube('RING', C, (0, 8.0, -0.19), (2.2, 1.4, 0.02), toon('E_ring', '#cfe8ff', '#7aa8d8'), outl=0.006)
+    cam = camera('CAM', C, (0.8, 5.4, 1.2), (0, 8.0, 1.6), lens=35, roll=math.radians(-6))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET); dof(cam, bpy.data.objects['MAND_body'], 2.0)
+elif shot == '09':  # the curse flows downriver toward the parliament
+    danube_world('DW', C)
+    glow = flat('E_curse', '#b05aff', 2.5)
+    for k in range(22): cube(f'CURSE{k}', C, (-6 + k * 0.85, 10.0 + 0.8 * math.sin(k * 0.7), -0.12), (0.9, 0.9 + 0.5 * (k % 2), 0.05), glow, outl=0)
+    cam = camera('CAM', C, (-8.0, 4.5, 5.5), (8.0, 15.0, 0.5), lens=32, roll=math.radians(3))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET)
+
+if STYLE == 'lit' and shot in ('03', '04', '05'):
     lit_setup(sun_dir=(-0.35, -1.0, 0.38), sun_power=3.2, fill=1.3)
     if shot in ('03', '04'): bpy.data.objects['SUN'].data.energy = 2.0   # indoors: softer key, the room lamps carry it
 bpy.context.scene.render.filepath = out
