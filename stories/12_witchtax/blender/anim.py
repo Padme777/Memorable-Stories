@@ -76,16 +76,51 @@ elif n == 3:  # tarot cards flip one by one, then the $7 bill slides over on "ca
     for sd, z in (('L', 0.2), ('R', -0.2)):
         h = O[f'Q_sh{sd}']; key(h, 'rotation_euler', 2.7, (-1.1, 0, z)); key(h, 'rotation_euler', 3.0, (-1.3, 0, z * 0.4))   # she reaches for the cash
     push_in(cam, 0.2)
-elif n == 4:  # she SLAPS the form down -> he raises the stamp -> rejects it, shaking his head
-    hl = O['Q_shL']; key(hl, 'rotation_euler', 0, (-1.6, 0, -1.2)); key(hl, 'rotation_euler', 0.3, (-1.75, 0, -1.25))   # wind-up out to the side, never across her face; key(hl, 'rotation_euler', 0.42, (-1.25, 0, -0.5))
+elif n == 4:  # two cuts. A: low angle, she winds up and SLAMS the form (squash, burst, shake). B: the clerk winds up and SLAMS the stamp.
+    def look(loc, tgt, roll=0.0):
+        q = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); q.rotate_axis('Z', roll); return tuple(q)
+    def burst(name, at, t, n_=10, size=1.0, col='#fff6d0'):
+        m = flat('E_burst' + col, col, 2.5)
+        for k in range(n_):
+            ang = k * 2 * math.pi / n_; o = cube(f'{name}{k}', C, at, (0.035 * size, 0.01, 0.22 * size), m, rot=(0, -ang, 0), outl=0)
+            off = Vector((math.cos(ang + math.pi / 2), 0, math.sin(ang + math.pi / 2)))
+            key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', t, (0.001, 0.001, 0.001)); key(o, 'scale', t + 0.05, (1, 1, 1)); key(o, 'scale', t + 0.3, (0.001, 0.001, 0.001))
+            key(o, 'location', t, tuple(Vector(at) + off * 0.15 * size)); key(o, 'location', t + 0.3, tuple(Vector(at) + off * 0.5 * size))
+    def shake(t, amp=0.04):
+        c0 = cam.location.copy()
+        for k, d in enumerate((0, amp, -amp * 0.8, amp * 0.5, -amp * 0.3, 0)): key(cam, 'location', t + k * 0.035, (c0.x + d, c0.y, c0.z - d * 0.6))
+    A_loc, A_tgt = (-0.45, -2.35, 1.0), (-1.55, 0.1, 1.6); B_loc, B_tgt = (0.35, -1.75, 1.45), (-0.6, 0.5, 1.5)   # B from his left: the stamp swings beside his face, never in front
+    cam.location = A_loc; cam.rotation_euler = look(A_loc, A_tgt, math.radians(-6))
+    key(cam, 'location', 0, A_loc); key(cam, 'rotation_euler', 0, look(A_loc, A_tgt, math.radians(-6)))
+    key(cam, 'location', 1.1, (A_loc[0] + 0.1, A_loc[1] + 0.12, A_loc[2] + 0.02))                                    # slow push during A
+    shake(0.38); cam.location = (A_loc[0] + 0.1, A_loc[1] + 0.12, A_loc[2] + 0.02)
+    key(cam, 'location', 1.12, B_loc, 'CONSTANT'); key(cam, 'rotation_euler', 1.12, look(B_loc, B_tgt, math.radians(4)), 'CONSTANT')   # CUT
+    key(cam, 'rotation_euler', 1.1, look(A_loc, A_tgt, math.radians(-6)), 'CONSTANT')
+    cam.location = B_loc; key(cam, 'location', 1.5, (B_loc[0] + 0.05, B_loc[1] + 0.08, B_loc[2])); shake(1.58, 0.05)
+    cam.location = (B_loc[0] + 0.05, B_loc[1] + 0.08, B_loc[2]); key(cam, 'location', (t1 - t0), (B_loc[0] + 0.12, B_loc[1] + 0.25, B_loc[2] - 0.02))
+    # A: wind-up (arm up, body leans back) -> slam (body squashes, form smacks down)
+    hl = O['Q_shL']; key(hl, 'rotation_euler', 0, (-1.5, 0, -0.9)); key(hl, 'rotation_euler', 0.25, (-2.9, 0, -0.6)); key(hl, 'rotation_euler', 0.36, (-1.2, 0, -0.5)); key(hl, 'rotation_euler', 0.5, (-1.3, 0, -0.5))
+    bd = O['Q_body']; key(bd, 'rotation_euler', 0, (0, 0, 0)); key(bd, 'rotation_euler', 0.25, (0.12, 0, 0)); key(bd, 'rotation_euler', 0.36, (-0.15, 0, 0)); key(bd, 'rotation_euler', 0.6, (-0.05, 0, 0))
+    qr = O['Q']; key(qr, 'scale', 0.34, (1, 1, 1)); key(qr, 'scale', 0.38, (1.06, 1.06, 0.9)); key(qr, 'scale', 0.52, (0.98, 0.98, 1.03)); key(qr, 'scale', 0.62, (1, 1, 1))
+    for sx in (1, -1):                                            # brows snap down: "take THAT"
+        br = O.get(f'Q_brow{sx}')
+        if br: r0 = br.rotation_euler.copy(); key(br, 'rotation_euler', 0.3, tuple(r0)); key(br, 'rotation_euler', 0.38, (r0.x, sx * 0.4, r0.z))
     for nm in ('O_form', 'O_formline'):
-        o = O[nm]; e = o.location.copy(); key(o, 'location', 0, (e.x - 0.25, e.y - 0.3, e.z + 0.5)); key(o, 'location', 0.3, (e.x - 0.25, e.y - 0.3, e.z + 0.5)); key(o, 'location', 0.42, tuple(e))
-    ar = O['T_shR']; key(ar, 'rotation_euler', 0, (-1.55, 0, 0.1)); key(ar, 'rotation_euler', 0.9, (-1.55, 0, 0.1)); key(ar, 'rotation_euler', 1.3, (-2.7, 0, 0.1)); key(ar, 'rotation_euler', 1.45, (-1.5, 0, 0.1)); key(ar, 'rotation_euler', 1.6, (-1.58, 0, 0.1))   # stamp always above the counter top, lands ON it
-    st_ = O['T_stamp']
-    for t_, th in ((0, -1.55), (0.9, -1.55), (1.3, -2.7), (1.45, -1.5), (1.6, -1.58)): key(st_, 'rotation_euler', t_, (-th, 0, 0))   # stamp stays upright: handle up, red face down
+        o = O[nm]; e = o.location.copy(); key(o, 'location', 0, (e.x - 0.35, e.y - 0.25, e.z + 0.75)); key(o, 'location', 0.25, (e.x - 0.3, e.y - 0.2, e.z + 0.8)); key(o, 'location', 0.36, tuple(e))
+    burst('BA', (-0.85, -0.05, 1.15), 0.36, size=1.2)
+    # B: the clerk's anticipation (stamp way up, body rises) -> SLAM (squash) -> head shake, mouth drops open
+    ar = O['T_shR']; st_ = O['T_stamp']
+    for t_, th in ((0, -1.55), (1.15, -1.55), (1.42, -2.95), (1.55, -1.5), (1.68, -1.6)):
+        key(ar, 'rotation_euler', t_, (th, 0, 0.1)); key(st_, 'rotation_euler', t_, (-th, 0, 0))
+    tr = O['T']; key(tr, 'scale', 1.4, (1.2, 1.2, 1.25)); key(tr, 'scale', 1.56, (1.27, 1.27, 1.08)); key(tr, 'scale', 1.75, (1.2, 1.2, 1.2))
+    burst('BB', (-0.85, -0.05, 1.2), 1.55, n_=12, size=1.4, col='#ffe08a')
     hd = O['T_head']
-    for k, z in enumerate((0, 0.3, -0.3, 0.3, -0.25, 0)): key(hd, 'rotation_euler', 1.8 + k * 0.15, (-0.25, 0, z))
-    push_in(cam, 0.3)
+    for k, z in enumerate((0, 0.32, -0.32, 0.3, -0.26, 0.1, 0)): key(hd, 'rotation_euler', 1.8 + k * 0.13, (-0.25, 0, z))
+    mo = O.get('T_mouth')
+    if mo: key(mo, 'scale', 1.7, (1, 1, 1)); key(mo, 'scale', 1.85, (1.3, 1, 2.2))
+    for i in range(2):                                            # the queue shifts its weight, bored
+        r = O[f'QU{i}']; e = r.location.copy()
+        for j in range(5): key(r, 'rotation_euler', j * 0.7, (0, 0.04 * (-1) ** (j + i), math.radians(75)))
 elif n == 5:  # the receipt keeps unrolling across the ground; she fumes
     f_ = O['RCPT_floor']; e = f_.location.copy()
     for t, sc_ in ((0, 0.12), (1.6, 0.45), (2.9, 0.75), (4.1, 1.0)):
