@@ -92,6 +92,14 @@ elif shot == '09':  # the curse flows downriver toward the parliament
     cam = camera('CAM', C, (-8.0, 4.5, 5.5), (8.0, 15.0, 0.5), lens=32, roll=math.radians(3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET)
 
+if shot == '02':  # "so she cursed the entire government": a purple bolt arcs over the parliament
+    danube_world('DW', C)
+    pts = [(-2.0, 4.0, 3.5), (1.5, 9.0, 6.5), (4.5, 13.5, 7.5), (7.0, 17.5, 6.2), (8.6, 20.6, 3.6)]
+    curse_bolt('BOLT', C, pts, w=0.18, mat=flat('E_curse2', '#c070ff', 2.6))
+    for k in range(6): cube(f'PWIN{k}', C, (7.4 + k * 0.48, 20.24, 1.6), (0.22, 0.02, 0.35), flat('E_winoff', '#2a2440'), outl=0)   # windows already dark
+    cam = camera('CAM', C, (2.0, 2.5, 1.6), (8.0, 19.0, 4.0), lens=32, roll=math.radians(-4))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET)
+
 INDOOR = dict(sun_dir=(-0.35, -1.0, 0.38), sun_power=1.6, fill=1.0)
 if shot == '10':   # "Then she announced her next spell": she holds up the spell book over the cauldron
     hut_interior('IN', C)
