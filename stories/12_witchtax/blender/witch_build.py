@@ -143,10 +143,14 @@ def witch_hut_door(pre, c, loc=(0, 0, 0)):
     return root
 
 # ---------------- shots 3-5 additions
-def client(pre, c, loc=(0, 0, 0), face=0.0, coat='#3a6a8a', coat_s='#1e3a54'):
+def client(pre, c, loc=(0, 0, 0), face=0.0, coat='#3a6a8a', coat_s='#1e3a54', legs_hex=None):
     """Generic blocky client (sits or stands). Faces -Y."""
     suit = toon(pre + '_coat', coat, coat_s); skin = toon('C_skin', '#f0c09a', '#a8706a')
     root = piv(pre, c, loc, rot=(0, 0, face))
+    legc = toon(pre + '_legs', coat, coat_s) if legs_hex is None else toon(pre + '_legsx', legs_hex, '#14141a')
+    for sx in (1, -1):   # every character stands on two legs (bible QC #3: no floating bodies)
+        cube(pre + f'_leg{sx}', c, (sx * 0.12, 0, 0.32), (0.2, 0.26, 0.64), legc, root)
+        cube(pre + f'_shoe{sx}', c, (sx * 0.12, -0.04, 0.04), (0.22, 0.34, 0.08), toon('T_shoe', '#2a2222', '#100a0a'), root)
     cube(pre + '_torso', c, (0, 0, 0.9), (0.56, 0.32, 0.6), suit, root)
     head = piv(pre + '_head', c, (0, 0, 1.2), root)
     cube(pre + '_skull', c, (0, 0, 0.2), (0.42, 0.4, 0.42), skin, head)
@@ -310,7 +314,10 @@ def official(pre, c, loc, face=0.0, sweat=False):
     return o
 
 def referee(pre, c, loc, face=0.0, puff=False):
-    o = client(pre, c, loc, face, coat='#1e1e24', coat_s='#0a0a10')
+    o = client(pre, c, loc, face, coat='#1e1e24', coat_s='#0a0a10', legs_hex='#efc6a0')
+    for sx in (1, -1):
+        cube(pre + f'_shorts{sx}', c, (sx * 0.12, 0, 0.55), (0.22, 0.28, 0.2), toon('X_shorts', '#16161c', '#08080c'), o['root'])
+        cube(pre + f'_sock{sx}', c, (sx * 0.12, 0, 0.18), (0.21, 0.27, 0.22), toon('X_sock', '#16161c', '#08080c'), o['root'])
     whistle = toon('X_whistle', '#c8ccd4', '#6a707a')
     cube(pre + '_whistle', c, (0, -0.24, 0.08), (0.08, 0.1, 0.05), whistle, o['head'], outl=0.004)
     cube(pre + '_collar', c, (0, -0.16, 1.12), (0.3, 0.02, 0.06), flat('X_white', '#f4f4f0'), o['root'], outl=0)
