@@ -7,7 +7,8 @@
 //   absurdMeter(G, t, BEATS);                       // default: top-left, scale 1
 //   absurdMeter(G, t, BEATS, {x:880, y:170, s:.9, appear:0.4});
 //
-// Rules (bible §1): the meter only rises; level 1 = the payoff (needle pins past max, shake, ABSURD! stamp).
+// Rules (bible §1): the meter only rises; level 1 = the payoff (needle pins past max, the gauge punches,
+// sparks burst from the needle, the glass cracks, ABSURD! swells; no second ABSURD text, no flash).
 // One beat per escalation; keep 4-6 beats per video. Never cover faces; keep it out of the caption band.
 
 const INK = '#1c130d', CREAM = '#f6ead0', ORANGE = '#ff9632', RED = '#f2343e';
@@ -42,7 +43,8 @@ export function absurdMeter(g, t, beats, o = {}) {
   const shake = maxed ? 6 * Math.exp(-sinceP * 2.5) + 1.5 : lv * 1.2;          // pinned needle keeps trembling
   const jx = Math.sin(t * 61) * shake * 0.6, jy = Math.cos(t * 53) * shake * 0.4;
 
-  g.save(); g.translate(x + jx, y + jy); g.scale(s * popS, s * popS); g.globalAlpha = pop;
+  const punch = maxed && sinceP >= 0 ? 1 + 0.22 * Math.exp(-sinceP * 6) * Math.cos(sinceP * 18) : 1;
+  g.save(); g.translate(x + jx, y + jy); g.scale(s * popS * punch, s * popS * punch); g.globalAlpha = pop;
   const R = 150;
   // plate
   g.beginPath(); g.roundRect(-190, -205, 380, 300, 34); g.fillStyle = 'rgba(28,19,13,.93)'; g.fill();
@@ -64,20 +66,32 @@ export function absurdMeter(g, t, beats, o = {}) {
   g.beginPath(); g.moveTo(-14, -9); g.lineTo(R - 30, -3); g.lineTo(R - 30, 3); g.lineTo(-14, 9); g.closePath();
   g.fillStyle = CREAM; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.restore();
   g.beginPath(); g.arc(0, 20, 20, 0, Math.PI * 2); g.fillStyle = ORANGE; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
-  // current word under the gauge, flips on each change
-  const w = word(lv), col = ZONES[Math.min(4, Math.floor(clamp(lv) * 4.999))];
-  label(g, w, 0, 68, w.length > 7 ? 44 : 52, col, 10);
-  // steam puffs after the peak
-  if (maxed && sinceP < 1.6) for (let i = 0; i < 3; i++) {
-    const k = (sinceP * 1.4 + i * 0.33) % 1, px = (i - 1) * 120 + Math.sin(k * 6 + i) * 12, py = -200 - k * 110;
-    g.globalAlpha = pop * (1 - k) * 0.85; g.beginPath(); g.arc(px, py, 18 + k * 30, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill();
+  // the gauge "breaks" at the payoff: red zone swells, glass cracks (stays cracked)
+  if (maxed && sinceP >= 0) {
+    const sw = clamp(sinceP / 0.12);
+    g.beginPath(); g.arc(0, 20, R - 22, Math.PI * 1.8 + 0.015, Math.PI * 2 - 0.015); g.lineWidth = 34 + 14 * sw; g.strokeStyle = RED; g.stroke();
+    g.save(); g.globalAlpha = pop * sw * 0.85; g.lineWidth = 3; g.strokeStyle = CREAM; g.lineCap = 'round';
+    for (const c of [[[30, -5], [52, -38], [68, -40]], [[30, -5], [14, -30], [8, -50]], [[30, -5], [62, 4]], [[52, -38], [44, -58]]]) {
+      g.beginPath(); g.moveTo(...c[0]); for (const q of c.slice(1)) g.lineTo(...q); g.stroke(); }
+    g.restore();
   }
+  // current word under the gauge; at the payoff it punches up big and wobbles
+  const w = word(lv), col = ZONES[Math.min(4, Math.floor(clamp(lv) * 4.999))];
+  if (maxed && sinceP >= 0) {
+    const k = 1 + 0.9 * Math.exp(-sinceP * 7) * Math.cos(sinceP * 22);
+    g.save(); g.translate(0, 72); g.rotate(Math.sin(t * 9) * 0.06); g.scale(k, k); label(g, w, 0, 0, 56, RED, 12); g.restore();
+  } else label(g, w, 0, 68, w.length > 7 ? 44 : 52, col, 10);
   g.restore();
-  // ABSURD! stamp pops beside the meter at the payoff
-  if (maxed && sinceP >= 0 && sinceP < (o.stampHold ?? 1.6)) {
-    const k = 1 + 1.3 * Math.exp(-sinceP * 14), a = clamp(sinceP / 0.06) * clamp(((o.stampHold ?? 1.6) - sinceP) / 0.25);
-    g.save(); g.translate(x + (o.stampDx ?? 0) * s, y + (o.stampDy ?? 190) * s); g.rotate(-0.1); g.scale(k * s, k * s); g.globalAlpha = a;
-    g.beginPath(); g.roundRect(-185, -58, 370, 116, 16); g.fillStyle = CREAM; g.fill(); g.lineWidth = 10; g.strokeStyle = RED; g.stroke();
-    label(g, 'ABSURD!', 0, 4, 76, RED); g.restore();
+  // spark burst from the needle tip at the payoff (no flash/strobe: bible rule 3.7)
+  if (maxed && sinceP >= 0 && sinceP < 0.7) {
+    const k = sinceP / 0.7, tipA = Math.PI * 2.08, tx = x + Math.cos(tipA) * (R - 30) * s, ty = y + (20 + Math.sin(tipA) * (R - 30)) * s;
+    g.save(); g.lineCap = 'round';
+    for (let i = 0; i < 14; i++) {
+      const a = -Math.PI * 0.95 + i * Math.PI * 1.25 / 13 + Math.sin(i * 7.3) * 0.12, sp = (220 + 120 * Math.abs(Math.sin(i * 3.1))) * s;
+      const r0 = sp * k, r1 = sp * k + 75 * s * (1 - k);
+      g.globalAlpha = 1 - k; g.lineWidth = (14 - 8 * k) * s; g.strokeStyle = [ORANGE, '#ffd23a', RED][i % 3];
+      g.beginPath(); g.moveTo(tx + Math.cos(a) * r0, ty + Math.sin(a) * r0); g.lineTo(tx + Math.cos(a) * r1, ty + Math.sin(a) * r1); g.stroke();
+    }
+    g.restore();
   }
 }
