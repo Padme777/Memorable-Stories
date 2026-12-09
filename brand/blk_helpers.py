@@ -12,10 +12,16 @@ OUTL_SCALE = 1.0                                         # global outline thickn
 def srgb(h):
     h = h.lstrip('#'); return tuple((int(h[i:i+2], 16) / 255) ** 2.2 for i in (0, 2, 4))
 
+STYLE = 'toon'   # 'toon' = flat 2-band emission (robust, no cast shadows) | 'lit' = real light, cast shadows, AO (diorama look)
+
 def toon(name, base, shadow, bands=(0.42,), light=None):
-    """2-band toon. base/shadow = hex. Shadow colour is coloured (never grey)."""
+    """2-band toon. base/shadow = hex. Shadow colour is coloured (never grey). STYLE='lit' -> soft lit material instead."""
     m = bpy.data.materials.get(name)
     if m: return m
+    if STYLE == 'lit':
+        m = bpy.data.materials.new(name); m.use_nodes = True; bs = m.node_tree.nodes.get('Principled BSDF')
+        bs.inputs['Base Color'].default_value = (*srgb(base), 1); bs.inputs['Roughness'].default_value = 0.75
+        return m
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
     out = nt.nodes.new('ShaderNodeOutputMaterial'); em = nt.nodes.new('ShaderNodeEmission')
     geo = nt.nodes.new('ShaderNodeNewGeometry'); dot = nt.nodes.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'
@@ -45,7 +51,9 @@ def ink_mat():
     em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (*srgb(INK), 1)
     tr = nt.nodes.new('ShaderNodeBsdfTransparent'); mix = nt.nodes.new('ShaderNodeMixShader')
     nt.links.new(geo.outputs['Backfacing'], mix.inputs['Fac']); nt.links.new(em.outputs[0], mix.inputs[1]); nt.links.new(tr.outputs[0], mix.inputs[2])
-    nt.links.new(mix.outputs[0], out.inputs[0])
+    lp = nt.nodes.new('ShaderNodeLightPath'); mix2 = nt.nodes.new('ShaderNodeMixShader')     # outlines never cast shadows (camera rays only)
+    nt.links.new(lp.outputs['Is Camera Ray'], mix2.inputs['Fac']); nt.links.new(tr.outputs[0], mix2.inputs[1]); nt.links.new(mix.outputs[0], mix2.inputs[2])
+    nt.links.new(mix2.outputs[0], out.inputs[0])
     try: m.surface_render_method = 'DITHERED'
     except Exception: pass
     m.use_backface_culling = False
@@ -95,3 +103,23 @@ def render_setup(w=1080, h=1920, engine='CYCLES', samples=24, bg='#1d1626'):
     sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
     w_ = sc.world or bpy.data.worlds.new('W'); sc.world = w_; w_.use_nodes = True
     w_.node_tree.nodes['Background'].inputs['Color'].default_value = (*srgb(bg), 1)
+
+def lit_setup(sun_dir=(-0.5, -0.8, 0.9), sun_col='#ffd9a8', sun_power=4.5, sky_top='#7fb4e6', sky_hor='#ffd2a0', fill=0.9):
+    """Real lighting for STYLE='lit': warm sun with soft shadows, sky gradient world as fill, AO."""
+    sc = bpy.context.scene
+    ld = bpy.data.lights.new('SUN', 'SUN'); ld.energy = sun_power; ld.color = srgb(sun_col); ld.angle = math.radians(6)
+    lo = bpy.data.objects.new('SUN', ld); sc.collection.objects.link(lo)
+    lo.rotation_euler = Vector(sun_dir).to_track_quat('Z', 'Y').to_euler()
+    w = sc.world; nt = w.node_tree; nt.nodes.clear()
+    out = nt.nodes.new('ShaderNodeOutputWorld'); bg = nt.nodes.new('ShaderNodeBackground'); bg.inputs['Strength'].default_value = fill
+    tc = nt.nodes.new('ShaderNodeTexCoord'); sep = nt.nodes.new('ShaderNodeSeparateXYZ'); ramp = nt.nodes.new('ShaderNodeValToRGB')
+    ramp.color_ramp.elements[0].position = 0.45; ramp.color_ramp.elements[0].color = (*srgb(sky_hor), 1)
+    ramp.color_ramp.elements[1].position = 0.75; ramp.color_ramp.elements[1].color = (*srgb(sky_top), 1)
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -1; mr.inputs['From Max'].default_value = 1
+    nt.links.new(tc.outputs['Generated'], sep.inputs[0]); nt.links.new(sep.outputs['Z'], mr.inputs['Value']); nt.links.new(mr.outputs['Result'], ramp.inputs['Fac'])
+    nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); nt.links.new(bg.outputs[0], out.inputs[0])
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'   # keep the brand colours saturated
+    sc.cycles.max_bounces = 4; sc.cycles.samples = max(sc.cycles.samples, 48)
+
+def dof(cam, target_obj, fstop=2.8):
+    cam.data.dof.use_dof = True; cam.data.dof.focus_object = target_obj; cam.data.dof.aperture_fstop = fstop
