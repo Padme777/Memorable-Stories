@@ -32,7 +32,12 @@ def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug', cloak_he
     cube(pre + '_nose', c, (0, fy - 0.07, hs * 0.44), (0.1, 0.16, 0.2), skin, head, rot=(-0.25, 0, 0), outl=0.006)
     cube(pre + '_nosetip', c, (0, fy - 0.15, hs * 0.34), (0.09, 0.07, 0.07), skin, head, outl=0.005)
     # smug smirk + one gold tooth + chin mole
-    cube(pre + '_mouth', c, (0.03, fy - 0.004, hs * 0.2), (0.24, 0.012, 0.035), lip, head, rot=(0, -0.18, 0), outl=0)
+    if mood == 'happy':
+        cube(pre + '_mouth', c, (0, fy - 0.004, hs * 0.2), (0.3, 0.012, 0.11), flat('W_mouthin', '#5a1a24'), head, outl=0.004)
+        cube(pre + '_teeth', c, (0, fy - 0.008, hs * 0.24), (0.24, 0.012, 0.035), white, head, outl=0)
+        for sx in (1, -1): cube(pre + f'_cheek{sx}', c, (sx * 0.24, fy - 0.003, hs * 0.33), (0.1, 0.01, 0.06), flat('W_blush', '#f08a8a'), head, outl=0)
+    else:
+        cube(pre + '_mouth', c, (0.03, fy - 0.004, hs * 0.2), (0.24, 0.012, 0.035), lip, head, rot=(0, -0.18, 0), outl=0)
     cube(pre + '_tooth', c, (0.07, fy - 0.01, hs * 0.18), (0.04, 0.012, 0.035), gold, head, outl=0)
     if mole: cube(pre + '_mole', c, (-0.13, fy - 0.006, hs * 0.1), (0.035, 0.012, 0.035), toon('W_mole', '#5a2a2a', '#2a1010'), head, outl=0)
     # silver hair sticking out under the hat
@@ -489,3 +494,129 @@ def velvet_curtain(pre, c, loc, w, h, face=0.0, hexc='#9a1e2e', shade='#3a0814')
     for k in range(n):
         cube(pre + f'_f{k}', c, (-w / 2 + (k + 0.5) * w / n, 0.06 * (k % 2), h / 2), (w / n + 0.02, 0.16, h), toon('V_velvet' + str(k % 2), (hexc, '#b02838')[k % 2], shade), root, outl=0.006)
     return root
+
+
+# ---------------- Payoff batch (shots 22-30): senate, fines, receipts, campfire
+def senate_chamber(pre, c):
+    """Generic senate hall (no real flags/emblems): tiers of benches in an arc facing a podium, central steps down toward camera."""
+    root = piv(pre, c)
+    closed_room(pre + '_hall', c, -12, 12, -10, 12, 9, toon('S_wall', '#c8a878', '#7a5a3a'), toon('S_floorc', '#8a2a2a', '#4a1018'), toon('S_ceilc', '#d8c098', '#8a7050'))
+    wood = toon('S_wood', '#7a4a2a', '#3e2214'); seat = toon('S_seat', '#a83a3a', '#5a1a1e')
+    for row in range(5):                                   # tiers rise away from the camera, split by a central aisle
+        r = 4.0 + row * 1.3; z = row * 0.45
+        for side in (1, -1):
+            for k in range(6):
+                a = math.radians(side * (14 + k * 11)); x, y = r * math.sin(a), 2.0 + r * math.cos(a) - 4.0
+                cube(pre + f'_tier{row}{side}{k}', c, (x, y + 0.3, z / 2), (1.5, 1.3, z + 0.02), toon('S_step', '#b89870', '#6a5034'), root, rot=(0, 0, -a), outl=0)
+                cube(pre + f'_desk{row}{side}{k}', c, (x - 0.25 * math.sin(a), y - 0.25 * math.cos(a), z + 0.45), (1.4, 0.18, 0.9), wood, root, rot=(0, 0, -a), outl=0.008)
+                cube(pre + f'_chair{row}{side}{k}', c, (x + 0.3 * math.sin(a), y + 0.3 * math.cos(a), z + 0.55), (0.5, 0.15, 1.1), seat, root, rot=(0, 0, -a), outl=0.006)
+    cube(pre + '_podium', c, (0, -2.6, 0.6), (1.6, 0.9, 1.2), wood, root, outl=0.012)
+    cube(pre + '_dais', c, (0, -2.4, 0.12), (4.0, 2.2, 0.24), toon('S_step', '#b89870', '#6a5034'), root, outl=0.008)
+    for k in range(6): cube(pre + f'_col{k}', c, (-10 + k * 4, 11.5, 4.5), (0.9, 0.9, 9), toon('S_col', '#efe2c8', '#a8987a'), root, outl=0.01)
+    return root
+
+def scroll_unroll(pre, c, start, steps, w=0.9):
+    """Cream paper strip running from the podium down the steps toward the camera, roll at the end. Lines only, no readable text."""
+    paper = toon('S_paper', '#f6ead0', '#c8b48a'); ink = flat('S_lines', '#8a7a64'); root = piv(pre, c)
+    x, y, z = start
+    for i, (dy, dz) in enumerate(steps):
+        y2, z2 = y + dy, z + dz; L = math.hypot(dy, dz)
+        o = cube(pre + f'_seg{i}', c, (x, (y + y2) / 2, (z + z2) / 2 + 0.01), (w, L, 0.012), paper, root, rot=(math.atan2(dz, dy), 0, 0), outl=0.004)
+        for j in range(int(L / 0.18)): cube(pre + f'_ln{i}_{j}', c, (0, -L / 2 + 0.1 + j * 0.18, 0.008), (w * 0.7 * (0.6 + 0.4 * ((i + j) % 3) / 2), 0.03, 0.002), ink, o, outl=0)
+        y, z = y2, z2
+    cube(pre + '_roll', c, (x, y - 0.12, z + 0.12), (w + 0.1, 0.26, 0.26), paper, root, outl=0.008)
+    return root
+
+def rainy_window_room(pre, c):
+    """Witch's side room: wooden walls, a window onto pouring rain (real outdoors: ground, trees, rain streaks)."""
+    root = piv(pre, c)
+    closed_room(pre + '_room', c, -3, 3, -3, 1.8, 3.6, toon('I_wall', '#7a4a2a', '#3e2214'), toon('I_floor', '#5a3a22', '#2e1a0e'), toon('H_ceil', '#5e3a20', '#2e1a0e'), window=(0, 2.0, 2.2, 1.6))
+    cube(pre + '_gnd', c, (0, 30, -0.4), (200, 56, 0.2), toon('R_gnd', '#4a6a44', '#24342a'), root, outl=0)
+    cube(pre + '_puddle', c, (0.5, 4.5, -0.28), (3, 1.4, 0.02), toon('R_pud', '#6a7a90', '#3a4458'), root, outl=0)
+    for i, (x, y, sc) in enumerate(((-3, 7, 1.2), (2.5, 9, 1.5), (-6, 14, 1.8), (6, 16, 1.7))): blk_tree(pre + f'_tree{i}', c, (x, y, -0.3), sc, i % 3)
+    import random; random.seed(9); rain = flat('R_rain', '#c8d8f0', 1.2)
+    for k in range(260):
+        cube(pre + f'_rain{k}', c, (random.uniform(-4, 4), random.uniform(2.2, 9), random.uniform(-0.3, 4.5)), (0.012, 0.012, random.uniform(0.25, 0.5)), rain, root, rot=(0, 0.18, 0), outl=0)
+    cube(pre + '_table', c, (0, 0.6, 0.45), (1.6, 1.0, 0.9), toon('I_cloth', '#6a2a7a', '#341040'), root, outl=0.012)
+    return root
+
+def sun_icon(pre, c, loc, parent=None, s=0.09):
+    sun = flat('X_sun', '#ffd23a', 2.2); r = piv(pre, c, loc, parent)
+    cube(pre + '_disc', c, (0, 0, 0), (s, 0.01, s), sun, r, rot=(0, 0.785, 0), outl=0)
+    for k in range(8):
+        a = k * math.pi / 4; cube(pre + f'_ray{k}', c, (math.cos(a) * s * 1.0, 0, math.sin(a) * s * 1.0), (s * 0.45, 0.01, s * 0.16), sun, r, rot=(0, -a, 0), outl=0)
+    return r
+
+def handcuffs(pre, c, center, ring_r, z, chain_to):
+    """One cuff clamped round the crystal ball (horizontal ring of blocks), a short chain, the other cuff open on the table."""
+    steel = toon('X_steel', '#c8ccd8', '#5a5e6c'); root = piv(pre, c)
+    def ring(nm, cen, r, zz, rot_x=0.0):
+        rr = piv(nm, c, (cen[0], cen[1], zz), root, rot=(rot_x, 0, 0))
+        for k in range(14):
+            a = k * 2 * math.pi / 14; cube(nm + f'_{k}', c, (r * math.cos(a), r * math.sin(a), 0), (0.06, r * 0.5, 0.05), steel, rr, rot=(0, 0, a), outl=0.003)
+        return rr
+    ring(pre + '_cuffA', center, ring_r, z)
+    ring(pre + '_cuffB', chain_to, 0.12, 0.93, rot_x=0.0)
+    from mathutils import Vector
+    a = Vector((center[0] + ring_r * 0.7, center[1] - ring_r * 0.7, z)); b = Vector((chain_to[0] - 0.12, chain_to[1], 0.93))
+    for k in range(5):
+        p = a.lerp(b, (k + 0.5) / 5); p.z -= 0.08 * math.sin(math.pi * (k + 0.5) / 5)
+        cube(pre + f'_link{k}', c, p, (0.07, 0.035, 0.035), steel, root, rot=(0, 0, k * 1.57), outl=0.003)
+    return root
+
+def receipt_printer(pre, c, loc, length=1.6):
+    root = piv(pre, c, loc)
+    cube(pre + '_body', c, (0, 0, 0.12), (0.42, 0.36, 0.24), toon('X_printer', '#3a3a44', '#16161e'), root, outl=0.008)
+    cube(pre + '_slot', c, (0, -0.1, 0.245), (0.32, 0.06, 0.012), flat('X_slot', '#0a0a0e'), root, outl=0)
+    cube(pre + '_led', c, (0.15, -0.181, 0.17), (0.04, 0.01, 0.04), flat('X_led', '#4aff6a', 3.0), root, outl=0)
+    paper = toon('X_rpaper', '#fbf6ea', '#c8bea8'); ink = flat('X_rink', '#9a9488')
+    # strip: curls out of the slot, lies flat on the table, then hangs over the front edge to the floor (explicit pieces, no guessing rotations)
+    lie = cube(pre + '_lie', c, (0, -0.26, 0.004), (0.26, 0.34, 0.006), paper, root, outl=0.002)
+    cube(pre + '_curl', c, (0, -0.12, 0.2), (0.26, 0.006, 0.12), paper, root, rot=(0.5, 0, 0), outl=0.002)
+    hang = cube(pre + '_hang', c, (0, -0.43, -0.48), (0.26, 0.006, 0.96), paper, root, outl=0.002)
+    for j in range(4): cube(pre + f'_rl{j}', c, (-0.02 + 0.02 * (j % 3), -0.1 + j * 0.07 - 0.15, 0.004), (0.15 - 0.04 * (j % 2), 0.012, 0.002), ink, lie, outl=0)
+    for j in range(12): cube(pre + f'_rh{j}', c, (-0.02 + 0.02 * (j % 3), -0.004, 0.42 - j * 0.075), (0.15 - 0.04 * (j % 2), 0.002, 0.012), ink, hang, outl=0)
+    return root
+
+def teacup(pre, c, loc, parent=None):
+    r = piv(pre, c, loc, parent); m = toon('X_cup', '#f4f0e8', '#b8b0a4')
+    cube(pre + '_cup', c, (0, 0, 0), (0.16, 0.16, 0.14), m, r, outl=0.004)
+    cube(pre + '_handle', c, (0.11, 0, 0.01), (0.05, 0.03, 0.09), m, r, outl=0.003)
+    cube(pre + '_tea', c, (0, 0, 0.066), (0.13, 0.13, 0.01), flat('X_tea', '#b0602a'), r, outl=0)
+    cube(pre + '_saucer', c, (0, 0, -0.08), (0.26, 0.26, 0.02), m, r, outl=0.003)
+    for k in range(3): cube(pre + f'_steam{k}', c, (0.03 * (-1) ** k, 0, 0.12 + k * 0.06), (0.035, 0.01, 0.035), flat('X_steam', '#ffffff', 0.7), r, rot=(0, 0.785, 0), outl=0)   # small puffs, not sticks
+    return r
+
+def birthday_cake(pre, c, loc, parent=None, candles=14):
+    r = piv(pre, c, loc, parent)
+    cube(pre + '_plate', c, (0, 0, 0), (0.62, 0.62, 0.03), toon('X_plate', '#f4f0e8', '#b8b0a4'), r, outl=0.004)
+    cube(pre + '_layer1', c, (0, 0, 0.12), (0.5, 0.5, 0.2), toon('X_sponge', '#f4c8d8', '#b07890'), r, outl=0.006)
+    cube(pre + '_layer2', c, (0, 0, 0.3), (0.38, 0.38, 0.16), toon('X_sponge2', '#fff0f4', '#c8a8b4'), r, outl=0.006)
+    for k in range(candles):
+        a = k * 2 * math.pi / candles; rr = 0.14 if k % 2 else 0.1
+        x, y = rr * math.cos(a), rr * math.sin(a)
+        cube(pre + f'_cd{k}', c, (x, y, 0.44), (0.025, 0.025, 0.12), toon('X_candle' + str(k % 3), ('#6ab0ff', '#ffd23a', '#ff6a8a')[k % 3], '#3a3a5a'), r, outl=0)
+        cube(pre + f'_fl{k}', c, (x, y, 0.52), (0.02, 0.02, 0.04), flat('I_flame', '#ffd04a', 1.0), r, outl=0)
+    return r
+
+def certificate(pre, c, loc, rot=(0, 0, 0), parent=None):
+    """Framed certificate: gold frame, cream paper, red wax seal, ruled lines. No readable text (the word goes in the 2D caption)."""
+    r = piv(pre, c, loc, parent, rot=rot)
+    cube(pre + '_frame', c, (0, 0, 0), (0.62, 0.05, 0.46), toon('X_gold', '#e8b83a', '#8a6414'), r, outl=0.006)
+    cube(pre + '_paper', c, (0, -0.028, 0), (0.52, 0.01, 0.36), toon('X_cert', '#fbf2dc', '#c8b48a'), r, outl=0)
+    ink = flat('X_certink', '#7a6a54')
+    cube(pre + '_title', c, (0, -0.035, 0.11), (0.32, 0.004, 0.05), ink, r, outl=0)
+    for k in range(3): cube(pre + f'_ln{k}', c, (-0.04, -0.035, 0.02 - k * 0.055), (0.34, 0.004, 0.014), ink, r, outl=0)
+    cube(pre + '_seal', c, (0.17, -0.04, -0.11), (0.09, 0.01, 0.09), toon('X_wax', '#c8282e', '#6a0a14'), r, rot=(0, 0.785, 0), outl=0.003)
+    return r
+
+def campfire(pre, c, loc):
+    r = piv(pre, c, loc); log = toon('X_log', '#6a4024', '#2e1a0c')
+    for k in range(4): cube(pre + f'_log{k}', c, (0, 0, 0.1), (0.9, 0.16, 0.16), log, r, rot=(0, 0, k * 0.785), outl=0.006)
+    for k in range(8):
+        a = k * math.pi / 4; cube(pre + f'_stone{k}', c, (0.6 * math.cos(a), 0.6 * math.sin(a), 0.07), (0.2, 0.2, 0.14), toon('E_rock', '#9a9aa4', '#5a5a68'), r, outl=0.006)
+    for k, (h, s_, col, st) in enumerate(((0.35, 0.5, '#ff6a1a', 2.2), (0.65, 0.34, '#ff9632', 2.6), (0.9, 0.2, '#ffd23a', 3.0))):
+        cube(pre + f'_flame{k}', c, (0, 0, h), (s_, s_, s_ * 1.3), flat(f'X_fire{k}', col, st), r, rot=(0, 0, k * 0.5), outl=0)
+    for k in range(5): cube(pre + f'_ember{k}', c, (0.15 * math.cos(k * 2.4), 0.15 * math.sin(k * 2.4), 1.2 + k * 0.18), (0.04, 0.04, 0.04), flat('X_ember', '#ffb040', 3.0), r, outl=0)
+    plight(pre + '_light', c, (loc[0], loc[1], loc[2] + 1.0), '#ff9a40', 900, 0.4)
+    return r
