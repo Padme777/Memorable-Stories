@@ -274,21 +274,32 @@ elif shot == '27':  # "Don't blame the witch. Blame the cards": she flicks a car
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, Q['head'], 4.0)
 elif shot == '28':  # "and the clients who lie about their birthday": he hides a cake with far too many candles
     hut_interior('IN', C)
-    K = client('K', C, (0.2, -1.1, 0), face=math.radians(28))
-    cube('K_sweat1', C, (0, 0, 0), (0.04, 0.01, 0.08), flat('X_sweat', '#8fd0ff'), bpy.data.objects['K_head']).location = (-0.16, -0.21, 0.35)
-    cube('K_sweat2', C, (0, 0, 0), (0.035, 0.01, 0.06), flat('X_sweat', '#8fd0ff'), bpy.data.objects['K_head']).location = (0.2, -0.17, 0.3)
-    for sd in 'LR': K['arms'][sd].rotation_euler = (0.75, 0, 0)          # both hands behind his back
-    birthday_cake('CAKE', C, (0, 0, 0), K['root'], candles=16); bpy.data.objects['CAKE'].location = (0.3, 0.4, 0.62)   # peeks out on the camera side
-    cam = camera('CAM', C, (1.75, -1.85, 1.45), (0.2, -0.95, 1.05), lens=30, roll=math.radians(3))
+    for nm in ('IN_tabletop', 'IN_tablecloth', 'IN_candle1', 'IN_candle-1', 'IN_flame1', 'IN_flame-1'):   # clear floor: nothing may poke through the cake
+        o = bpy.data.objects.get(nm)
+        if o: bpy.data.objects.remove(o, do_unlink=True)
+    K = client('K', C, (0.0, -0.3, 0), face=math.radians(-37)); K['head'].rotation_euler = (0, 0, 1.3)   # back half-turned to us, guilty look over the shoulder
+    for k, (x, z, sz) in enumerate(((-0.16, 0.36, 0.08), (0.2, 0.31, 0.065))):
+        cube(f'K_sweat{k}', C, (0, 0, 0), (sz * 0.5, 0.01, sz), flat('X_sweat', '#8fd0ff'), bpy.data.objects['K_head']).location = (x, -0.21, z)
+    for sd in 'LR': K['arms'][sd].rotation_euler = (0.75, 0, 0)          # both hands behind his back, gripping the plate edges
+    birthday_cake('CAKE', C, (0, 0, 0), K['root'], candles=18); ck = bpy.data.objects['CAKE']
+    ck.location = (0, 0.5, 0.68); ck.scale = (1.15, 1.15, 1.15)            # plate rests between his hands, clear of the arms
+    plight('L_candles', C, (0, 0, 0), '#ffb860', 45, 0.2).parent = K['root']; bpy.data.objects['L_candles'].location = (0, 0.5, 1.4)   # candle glow spills round him: the giveaway
+    cam = camera('CAM', C, (1.85, -1.0, 1.5), (0.1, -0.05, 1.05), lens=30, roll=math.radians(3))
+    plight('L_key', C, (1.2, -2.0, 2.6), '#ffe2c0', 120, 0.8)
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, K['head'], 4.0)
-elif shot == '29':  # "another witch loved the new tax: finally, her magic was official": she hugs her framed certificate
+elif shot == '29':  # "another witch loved the new tax: finally, her magic was official": standing in her hut, she shows off the framed certificate
     hut_interior('IN', C)
-    W = queen_witch('CW', C, (0.0, 0.5, 0.0), face=math.radians(-8), mood='happy', cloak_hex='#2a7a8a', hat_hex='#1e4a5a', hair_hex='#f0c860', mole=False)
-    W['hands']['L'].rotation_euler = (-1.0, 0, 0.55); W['hands']['R'].rotation_euler = (-1.0, 0, -0.55)
-    certificate('CERT', C, (0.0, 0.0, 1.25), rot=(0.15, 0, 0.05)); bpy.data.objects['CERT'].scale = (1.3, 1.3, 1.3)
-    for k, (x, z) in enumerate(((-0.75, 2.55), (0.8, 2.75), (0.55, 2.35))):
-        h = flat('X_heart', '#ff5a7a', 1.4); cube(f'HEART{k}', C, (x, 0.2, z), (0.12, 0.02, 0.12), h, rot=(0, 0.785, 0), outl=0.004)
-    cam = camera('CAM', C, (0.25, -2.5, 1.7), (0.0, 0.3, 1.85), lens=34, roll=math.radians(-3))
+    for nm in ('IN_tabletop', 'IN_tablecloth', 'IN_candle1', 'IN_candle-1', 'IN_flame1', 'IN_flame-1'):   # no table: she stands free, nothing clips
+        o = bpy.data.objects.get(nm)
+        if o: bpy.data.objects.remove(o, do_unlink=True)
+    W = queen_witch('CW', C, (-0.25, 0.4, 0.0), face=math.radians(-12), mood='happy', cloak_hex='#2a7a8a', hat_hex='#1e4a5a', hair_hex='#f0c860', mole=False)
+    W['hands']['L'].rotation_euler = (-1.2, 0, 0.15); W['hands']['R'].rotation_euler = (-0.3, 0, -0.2)
+    bpy.context.view_layer.update(); hp = bpy.data.objects['CW_handL'].matrix_world.translation
+    certificate('CERT', C, (hp.x + 0.15, hp.y - 0.1, hp.z + 0.35), rot=(0.1, 0, -0.12)); bpy.data.objects['CERT'].scale = (1.4, 1.4, 1.4)   # held up in her hand, beside (not over) her face
+    cube('NAIL', C, (0.95, 1.52, 2.6), (0.05, 0.08, 0.05), toon('V_metal', '#b8b8c0', '#5a5a64'), outl=0.003)     # the empty nail waiting on the wall
+    for k, (x, z) in enumerate(((-1.05, 2.75), (1.05, 2.95), (1.25, 2.45))):
+        cube(f'HEART{k}', C, (x, 0.2, z), (0.13, 0.02, 0.13), flat('X_heart', '#ff5a7a', 1.4), rot=(0, 0.785, 0), outl=0.004)
+    cam = camera('CAM', C, (0.3, -3.2, 1.55), (0.05, 0.3, 1.6), lens=30, roll=math.radians(-3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, W['head'], 3.5)
 elif shot == '30':  # "...and that's a true story": pull back to the campfire with the witches around it
     danube_world('DW', C)
