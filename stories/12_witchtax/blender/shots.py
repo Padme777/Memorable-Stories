@@ -89,15 +89,14 @@ elif shot == '09':  # the curse flows downriver toward the parliament
     danube_world('DW', C)
     glow = flat('E_curse', '#b05aff', 2.5)
     for k in range(22): cube(f'CURSE{k}', C, (-6 + k * 0.85, 10.0 + 0.8 * math.sin(k * 0.7), -0.12), (0.9, 0.9 + 0.5 * (k % 2), 0.05), glow, outl=0)
-    cam = camera('CAM', C, (-8.0, 4.5, 5.5), (8.0, 15.0, 0.5), lens=32, roll=math.radians(3))
+    cam = camera('CAM', C, (-14.0, -9.0, 6.5), (4.0, 34.0, 10.0), lens=24, roll=math.radians(3))   # glow leads the eye down the river to the colossal parliament
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET)
 
-if shot == '02':  # "so she cursed the entire government": a purple bolt arcs over the parliament
+if shot == '02':  # "so she cursed the entire government": a purple bolt slams into the colossal parliament
     danube_world('DW', C)
-    pts = [(-2.0, 4.0, 3.5), (1.5, 9.0, 6.5), (4.5, 13.5, 7.5), (7.0, 17.5, 6.2), (8.6, 20.6, 3.6)]
-    curse_bolt('BOLT', C, pts, w=0.18, mat=flat('E_curse2', '#c070ff', 2.6))
-    for k in range(6): cube(f'PWIN{k}', C, (7.4 + k * 0.48, 20.24, 1.6), (0.22, 0.02, 0.35), flat('E_winoff', '#2a2440'), outl=0)   # windows already dark
-    cam = camera('CAM', C, (2.0, 2.5, 1.6), (8.0, 19.0, 4.0), lens=32, roll=math.radians(-4))
+    pts = [(-14.0, 6.0, 9.0), (-8.0, 14.0, 22.0), (-1.0, 24.0, 30.0), (3.0, 32.0, 38.0), (6.0, 40.0, 44.5)]
+    curse_bolt('BOLT', C, pts, w=0.5, mat=flat('E_curse2', '#c070ff', 2.6))
+    cam = camera('CAM', C, (-1.5, -2.0, 1.4), (5.0, 40.0, 17.0), lens=24, roll=math.radians(-4))     # low angle: the building towers
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET)
 
 INDOOR = dict(sun_dir=(-0.35, -1.0, 0.38), sun_power=1.6, fill=1.0)

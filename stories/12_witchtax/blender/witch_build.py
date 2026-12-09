@@ -252,12 +252,7 @@ def danube_world(pre, c, river_y=6.0):
     for i in range(9):
         w = random.uniform(8, 14); h = random.uniform(2, 5)
         cube(pre + f'_hill{i}', c, (-40 + i * 10, river_y + 22 + random.uniform(-2, 2), h / 2 + 0.3), (w, 6, h), toon('E_hill', '#8aa860', '#5a7a44'), root, outl=0.02)
-    # tiny generic parliament on the far bank (NOT the real palace): one block, columns, a dome
-    pr = piv(pre + '_parl', c, (9, river_y + 15, 0.5), root)
-    pm = toon('E_parl', '#e6dccb', '#a89a88')
-    cube(pre + '_pbody', c, (0, 0, 0.9), (4.0, 1.4, 1.8), pm, pr, outl=0.02)
-    cube(pre + '_pdome', c, (0, 0, 2.2), (1.2, 1.0, 0.9), pm, pr, outl=0.02)
-    for k in range(6): cube(pre + f'_pcol{k}', c, (-1.6 + k * 0.64, -0.75, 0.8), (0.18, 0.18, 1.6), toon('E_pcol', '#fff6e8', '#b8ac9a'), pr, outl=0.01)
+    big_palace(pre + '_parl', c, (6, river_y + 34, 0.2), root)          # the colossal parliament dominates the far bank (creator: heaviest building in the world)
     for i, (x, y, s, h) in enumerate(((-6, river_y - 3, 1.3, 0), (6.5, river_y - 4, 1.1, 1), (-9, river_y + 14, 1.6, 2), (14, river_y + 14, 1.4, 1), (-14, river_y - 6, 1.5, 2))):
         blk_tree(pre + f'_tree{i}', c, (x, y, 0), s, h)
     rock = toon('E_rock', '#9a9aa4', '#5a5a68')
@@ -620,3 +615,30 @@ def campfire(pre, c, loc):
     for k in range(5): cube(pre + f'_ember{k}', c, (0.15 * math.cos(k * 2.4), 0.15 * math.sin(k * 2.4), 1.2 + k * 0.18), (0.04, 0.04, 0.04), flat('X_ember', '#ffb040', 3.0), r, outl=0)
     plight(pre + '_light', c, (loc[0], loc[1], loc[2] + 1.0), '#ff9a40', 900, 0.4)
     return r
+
+
+def big_palace(pre, c, loc, parent=None, s=1.0):
+    """Colossal stepped 'wedding-cake' parliament: wide terraced tiers, endless window rows, columned porticos, central tower.
+    Blocky house style, no flags/emblems. ~66 m wide x 38 m tall: it should dwarf everything."""
+    root = piv(pre, c, loc, parent); root.scale = (s, s, s)
+    st = toon('E_palace', '#ece2cf', '#a8987e'); st2 = toon('E_palace2', '#f6eedd', '#b8aa90'); win = toon('E_pwin', '#3a3448', '#1a1624')
+    tiers = [(66, 34, 9), (52, 27, 7), (40, 21, 7), (28, 15, 6), (17, 10, 5)]
+    z = 0
+    for k, (w, d, h) in enumerate(tiers):
+        cube(pre + f'_t{k}', c, (0, 0, z + h / 2), (w, d, h), st if k % 2 == 0 else st2, root, outl=0.03)
+        cube(pre + f'_cor{k}', c, (0, 0, z + h + 0.25), (w + 0.8, d + 0.8, 0.5), st2, root, outl=0.02)        # cornice
+        rows = max(1, int(h / 2.2)); cols = int(w / 1.6)
+        for r in range(rows):
+            for q in range(cols):
+                x = -w / 2 + 0.8 + q * (w - 1.6) / max(1, cols - 1); zz = z + 1.2 + r * (h - 1.6) / max(1, rows)
+                if abs(x) < 4.5 and k < 2: continue                                                         # portico gap
+                cube(pre + f'_w{k}_{r}_{q}', c, (x, -d / 2 - 0.05, zz), (0.55, 0.12, 1.1), win, root, outl=0)
+        z += h + 0.5
+    for k, (w, h) in enumerate(((9, 9), (7, 7))):                                                           # front porticos
+        y = -tiers[k][1] / 2 - 1.2; z0 = sum(t[2] + 0.5 for t in tiers[:k])
+        for q in range(6): cube(pre + f'_col{k}_{q}', c, (-w / 2 + 0.6 + q * (w - 1.2) / 5, y, z0 + h / 2), (0.7, 0.7, h), st2, root, outl=0.01)
+        cube(pre + f'_ped{k}', c, (0, y, z0 + h + 0.4), (w + 0.8, 2.6, 0.8), st, root, outl=0.02)
+    cube(pre + '_tower', c, (0, 0, z + 2.5), (8, 6, 5), st2, root, outl=0.02)
+    cube(pre + '_towtop', c, (0, 0, z + 5.6), (6, 4.5, 1.2), st, root, outl=0.02)
+    cube(pre + '_steps', c, (0, -tiers[0][1] / 2 - 3.5, 0.6), (16, 4, 1.2), st2, root, outl=0.02)
+    return root

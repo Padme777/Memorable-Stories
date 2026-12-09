@@ -23,7 +23,16 @@ export const FINALES = ['fire', 'explode', 'spin', 'melt', 'freeze'];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const R = 150;
 
-function target(t, beats) { let v = 0; for (const [bt, lv] of beats) if (t >= bt) v = lv; return v; }
+function stepLevel(t, beats) { let v = 0; for (const [bt, lv] of beats) if (t >= bt) v = lv; return v; }
+// Continuous creep (creator 2026-12-09): between beats the needle keeps inching up (CREEP of the way to the next level,
+// eased), then each beat jumps the rest with the spring punch. Only ever rises; the word still changes only on beats.
+export const CREEP = 0.6;
+function target(t, beats) {
+  let i = -1; for (let k = 0; k < beats.length; k++) if (t >= beats[k][0]) i = k;
+  if (i < 0 || i >= beats.length - 1) return stepLevel(t, beats);
+  const [t0, l0] = beats[i], [t1, l1] = beats[i + 1], u = clamp((t - t0) / (t1 - t0));
+  return l0 + CREEP * (l1 - l0) * (u * u * (3 - 2 * u)) * 0.35 + CREEP * (l1 - l0) * u * 0.65;   // steady crawl with a gentle ease
+}
 export function meterLevel(t, beats, k = 260, d = 14) {           // damped spring, 240 Hz, punchy overshoot
   let x = 0, v = 0; const dt = 1 / 240, n = Math.max(0, Math.round(t / dt));
   for (let i = 0; i < n; i++) { const a = k * (target(i * dt, beats) - x) - d * v; v += a * dt; x += v * dt; }
@@ -65,12 +74,12 @@ function body(g, t, lv, st) {
   g.beginPath(); g.moveTo(-14, -9); g.lineTo(R - 30, -3); g.lineTo(R - 30, 3); g.lineTo(-14, 9); g.closePath();
   g.fillStyle = CREAM; g.fill(); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.restore();
   g.beginPath(); g.arc(0, 20, 20, 0, Math.PI * 2); g.fillStyle = ORANGE; g.fill(); g.lineWidth = 5; g.strokeStyle = INK; g.stroke();
-  const w = WORDS[zoneOf(lv)];
+  const w = WORDS[zoneOf(st.step)];
   if (maxed && sinceP >= 0 && finale === 'freeze') { /* FROZEN! is drawn over the ice */ }
   else if (maxed && sinceP >= 0) {
     const k = 1 + 0.9 * Math.exp(-sinceP * 7) * Math.cos(sinceP * 22);
     g.save(); g.translate(0, 72); g.rotate(Math.sin(t * 9) * 0.06); g.scale(k, k); label(g, w, 0, 0, 56, RED, 12); g.restore();
-  } else label(g, w, 0, 68, w.length > 7 ? 44 : 52, ZONES[zoneOf(lv)], 10);
+  } else label(g, w, 0, 68, w.length > 7 ? 44 : 52, ZONES[zoneOf(st.step)], 10);
 }
 
 let _off = null;                                                     // offscreen copy for the explode finale
@@ -97,7 +106,7 @@ export function absurdMeter(g, t, beats, o = {}) {
   if (maxed && finale === 'fire') needleA += Math.sin(t * 47) * .035;
   if (maxed && finale === 'spin') needleA += Math.max(0, sinceP) * (14 + 10 * Math.sin(sinceP * 2));
   if (maxed && finale === 'melt') needleA += clamp(sinceP / 1.5) * .9;                             // needle droops
-  const st = { maxed, sinceP, finale, needleA };
+  const st = { maxed, sinceP, finale, needleA, step: stepLevel(t, beats) };
   const punch = maxed && sinceP >= 0 && finale !== 'freeze' ? 1 + 0.22 * Math.exp(-sinceP * 6) * Math.cos(sinceP * 18) : 1;
   const rot = wake * .004 + (maxed && finale === 'spin' ? Math.sin(sinceP * 5) * .12 : 0);
 
