@@ -52,7 +52,7 @@ def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug'):
         hands[sd] = sh
     return dict(root=root, body=body, head=head, hands=hands)
 
-def tax_man(pre, c, loc=(0, 0, 0), face=0.0):
+def tax_man(pre, c, loc=(0, 0, 0), face=0.0, case=True):
     """Small grey tax officer with glasses and a giant red TAX stamp. Faces -Y."""
     suit = toon('T_suit', '#7a7f8a', '#3e4250'); skin = toon('T_skin', '#f2c8a4', '#b07a6a'); shirt = toon('T_shirt', '#f4f0e8', '#a8a0b8')
     tie = toon('T_tie', '#c03a3a', '#6a1a2a'); glass = flat('T_glass', '#1a1a24'); red = toon('T_red', '#e8332c', '#8e1c17'); wood = toon('T_wood', '#9a6232', '#5a3418')
@@ -69,6 +69,9 @@ def tax_man(pre, c, loc=(0, 0, 0), face=0.0):
         cube(pre + f'_lens{sx}', c, (sx * 0.09, -0.185, 0.22), (0.12, 0.01, 0.09), glass, head, outl=0)
         cube(pre + f'_eye{sx}', c, (sx * 0.09, -0.19, 0.22), (0.05, 0.01, 0.05), flat('T_eyew', '#ffffff'), head, outl=0)
     cube(pre + '_bridge', c, (0, -0.19, 0.23), (0.07, 0.01, 0.02), glass, head, outl=0)
+    cube(pre + '_mouth', c, (0, -0.186, 0.09), (0.14, 0.01, 0.03), flat('W_pupil', '#1a0c14'), head, outl=0)
+    cube(pre + '_smileL', c, (0.08, -0.186, 0.11), (0.03, 0.01, 0.04), flat('W_pupil', '#1a0c14'), head, outl=0)
+    cube(pre + '_smileR', c, (-0.08, -0.186, 0.11), (0.03, 0.01, 0.04), flat('W_pupil', '#1a0c14'), head, outl=0)
     arms = {}
     for sx, sd in ((1, 'L'), (-1, 'R')):
         sh = piv(pre + f'_sh{sd}', c, (sx * 0.34, 0, 1.12), root)
@@ -80,7 +83,7 @@ def tax_man(pre, c, loc=(0, 0, 0), face=0.0):
     cube(pre + '_st_handle', c, (0, 0, 0.0), (0.09, 0.09, 0.3), wood, st)
     cube(pre + '_st_knob', c, (0, 0, 0.17), (0.16, 0.16, 0.1), wood, st)
     cube(pre + '_st_block', c, (0, 0, -0.2), (0.5, 0.36, 0.14), red, st)
-    cube(pre + '_briefcase', c, (0, 0, -0.12), (0.34, 0.1, 0.26), toon('T_case', '#5a3a22', '#2a1a10'), arms['L'], rot=(0, 0, 0))
+    if case: cube(pre + '_briefcase', c, (0, 0, -0.12), (0.34, 0.1, 0.26), toon('T_case', '#5a3a22', '#2a1a10'), arms['L'], rot=(0, 0, 0))
     return dict(root=root, head=head, arms=arms, stamp=st)
 
 def witch_hut_door(pre, c, loc=(0, 0, 0)):
@@ -88,16 +91,16 @@ def witch_hut_door(pre, c, loc=(0, 0, 0)):
     log = toon('H_log', '#8a5a34', '#4a2a1a'); log2 = toon('H_log2', '#7a4c2a', '#3e2214'); door = toon('H_door', '#a86c3a', '#5e3418')
     frame = toon('H_frame', '#5e3a20', '#2e1a0e'); glow = flat('H_glow', '#ffb54a', 1.0); red = flat('H_stamp', '#e8332c')
     root = piv(pre, c, loc)
-    for i in range(9):   # horizontal logs left and right of the doorway
+    for i in range(12):   # horizontal logs left and right of the doorway
         for sx in (1, -1):
             cube(pre + f'_log{sx}{i}', c, (sx * 2.1, 0.15, 0.17 + i * 0.34), (2.6, 0.34, 0.32), log if i % 2 else log2, root, outl=0.014)
-    cube(pre + '_lintel', c, (0, 0.12, 3.15), (2.0, 0.44, 0.34), frame, root)
-    for sx in (1, -1): cube(pre + f'_post{sx}', c, (sx * 0.86, 0.1, 1.5), (0.22, 0.46, 3.0), frame, root)
-    cube(pre + '_inside', c, (0, 1.4, 1.5), (1.5, 0.1, 3.0), glow, root, outl=0)         # warm interior glow behind her
+    cube(pre + '_lintel', c, (0, 0.12, 4.15), (2.0, 0.44, 0.34), frame, root)   # tall witch door: the hat fits
+    for sx in (1, -1): cube(pre + f'_post{sx}', c, (sx * 0.86, 0.1, 2.0), (0.22, 0.46, 4.0), frame, root)
+    cube(pre + '_inside', c, (0, 1.4, 2.0), (1.5, 0.1, 4.0), glow, root, outl=0)         # warm interior glow behind her
     cube(pre + '_floorin', c, (0, 0.8, 0.02), (1.5, 1.4, 0.04), toon('H_floor', '#6a4228', '#3a2214'), root, outl=0)
     # door swung open toward the camera on the left hinge
     dh = piv(pre + '_hinge', c, (-0.74, -0.1, 0), root, rot=(0, 0, 1.55))   # opened inward: the stamp goes on the wall where the camera sees it
-    for k in range(5): cube(pre + f'_plank{k}', c, (0.15 + k * 0.3, 0, 1.45), (0.28, 0.1, 2.9), door, dh, outl=0.01)
+    for k in range(5): cube(pre + f'_plank{k}', c, (0.15 + k * 0.3, 0, 1.95), (0.28, 0.1, 3.9), door, dh, outl=0.01)
     cube(pre + '_brace', c, (0.75, -0.06, 1.45), (1.4, 0.04, 0.14), frame, dh, rot=(0, 0.9, 0), outl=0.008)
     # tax notice nailed to the wall left of the doorway: cream paper, red rubber-stamped TAX, one nail
     note = piv(pre + '_notice', c, (-1.33, -0.05, 2.0), root, rot=(0, 0.12, 0))
@@ -111,16 +114,16 @@ def witch_hut_door(pre, c, loc=(0, 0, 0)):
     straw = toon('H_thatch', '#d9a64a', '#8a5e24'); straw2 = toon('H_thatch2', '#c8913a', '#7a4e1c')
     for sx in (1, -1):
         for k in range(4):
-            cube(pre + f'_roof{sx}{k}', c, (sx * (0.9 + k * 0.05), -0.2 - k * 0.0, 4.1 - k * 0.12), (2.4, 2.2 - k * 0.1, 0.32), straw if k % 2 else straw2, root, rot=(0, sx * 0.55, 0), outl=0.016)
+            cube(pre + f'_roof{sx}{k}', c, (sx * (0.9 + k * 0.05), -0.2 - k * 0.0, 5.1 - k * 0.12), (2.4, 2.2 - k * 0.1, 0.32), straw if k % 2 else straw2, root, rot=(0, sx * 0.55, 0), outl=0.016)
     for k in range(9):
-        cube(pre + f'_fringe{k}', c, (-2.2 + k * 0.55, -1.25, 3.45 + 0.25 * (1 - abs(k - 4) / 4)), (0.42, 0.24, 0.38), straw2 if k % 2 else straw, root, rot=(0.25, 0, 0), outl=0.012)
+        cube(pre + f'_fringe{k}', c, (-2.2 + k * 0.55, -1.25, 4.45 + 0.25 * (1 - abs(k - 4) / 4)), (0.42, 0.24, 0.38), straw2 if k % 2 else straw, root, rot=(0.25, 0, 0), outl=0.012)
     # ground, path, broom, a lantern
     cube(pre + '_ground', c, (0, -3, -0.05), (30, 14, 0.1), toon('H_ground', '#7a8a3a', '#3e4a1e'), root, outl=0)
     cube(pre + '_path', c, (0, -2.0, 0.005), (1.5, 4.0, 0.02), toon('H_path', '#c8a070', '#8a6040'), root, outl=0)
     br = piv(pre + '_broom', c, (1.25, -0.25, 0), root, rot=(0.1, -0.15, 0))
     cube(pre + '_broomstick', c, (0, 0, 1.0), (0.06, 0.06, 1.9), toon('H_stick', '#9a6a3a', '#5a3a1a'), br, outl=0.006)
     cube(pre + '_broomhead', c, (0, 0, 0.18), (0.36, 0.2, 0.36), toon('H_straw', '#e9c46a', '#a9863a'), br, outl=0.008)
-    cube(pre + '_lantern', c, (1.3, -0.12, 2.4), (0.2, 0.2, 0.28), flat('H_lamp', '#ffd27a', 1.0), root, outl=0.008)
+    cube(pre + '_lantern', c, (1.3, -0.12, 2.6), (0.2, 0.2, 0.28), flat('H_lamp', '#ffd27a', 1.0), root, outl=0.008)
     return root
 
 # ---------------- shots 3-5 additions
