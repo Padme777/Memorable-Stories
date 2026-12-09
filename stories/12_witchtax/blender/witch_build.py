@@ -227,10 +227,15 @@ def danube_world(pre, c, river_y=6.0):
     if STYLE == 'lit':
         m = bpy.data.materials['E_water']; b = m.node_tree.nodes.get('Principled BSDF'); b.inputs['Roughness'].default_value = 0.08
     cube(pre + '_farbank', c, (0, river_y + 13.5, 0.2), (80, 3, 0.8), toon('E_far', '#6a8a3a', '#34481e'), root, outl=0)
+    cube(pre + '_farland', c, (0, river_y + 115, 0.3), (600, 200, 0.6), toon('E_farland', '#7a9a4a', '#4a6430'), root, outl=0)   # land all the way to the horizon
+    cube(pre + '_nearland', c, (0, river_y - 110, -0.1), (600, 200, 0.2), toon('E_bank', '#7aa040', '#3e5a20'), root, outl=0)
+    cube(pre + '_riverlong', c, (0, river_y + 6, -0.26), (600, 12, 0.1), toon('E_water', '#3a7ab8', '#1e4a7a'), root, outl=0)
+    for i in range(14):   # distant tree line (lighter = farther, fakes haze)
+        cube(pre + f'_far_tl{i}', c, (-70 + i * 11, river_y + 40, 2.0), (9, 3, 4.0), toon('E_treeline', '#9ab47a', '#6a8a5a'), root, outl=0)
     import random; random.seed(7)
     for i in range(9):
         w = random.uniform(8, 14); h = random.uniform(2, 5)
-        cube(pre + f'_hill{i}', c, (-40 + i * 10, river_y + 22 + random.uniform(-2, 2), h / 2), (w, 6, h), toon('E_hill', '#8aa860', '#5a7a44'), root, outl=0.02)
+        cube(pre + f'_hill{i}', c, (-40 + i * 10, river_y + 22 + random.uniform(-2, 2), h / 2 + 0.3), (w, 6, h), toon('E_hill', '#8aa860', '#5a7a44'), root, outl=0.02)
     # tiny generic parliament on the far bank (NOT the real palace): one block, columns, a dome
     pr = piv(pre + '_parl', c, (9, river_y + 15, 0.5), root)
     pm = toon('E_parl', '#e6dccb', '#a89a88')
