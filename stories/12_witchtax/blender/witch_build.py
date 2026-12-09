@@ -2,9 +2,10 @@
 import bpy, math, os
 from mathutils import Vector
 
-def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug'):
+def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug', cloak_hex=None, hat_hex=None):
     """Bratara, queen of the witches. Faces -Y. Fantasy-witch look (pointed hat, cloak), no ethnic coding."""
-    skin = toon('W_skin', '#efc4a0', '#b07272'); cloak = toon('W_cloak', '#4a2a6a', '#24123a'); hatm = toon('W_hat', '#3a2050', '#1a0c28')
+    skin = toon('W_skin', '#efc4a0', '#b07272')
+    cloak = toon('W_cloak' + (cloak_hex or ''), cloak_hex or '#4a2a6a', '#24123a'); hatm = toon('W_hat' + (hat_hex or ''), hat_hex or '#3a2050', '#1a0c28')
     band = toon('W_band', '#ff9632', '#b0501a'); hair = toon('W_hair', '#e8e2f0', '#9a8ab4'); white = flat('W_white', '#ffffff'); pupil = flat('W_pupil', '#1a0c14')
     gold = flat('W_gold', '#ffd23a'); lip = toon('W_lip', '#9a3a4a', '#5a1a2a')
     root = piv(pre, c, loc, rot=(0, 0, face))
@@ -200,3 +201,57 @@ def money(pre, c, loc, rot, parent=None):
     o = cube(pre, c, loc, (0.34, 0.16, 0.01), toon('I_bill', '#9fd08a', '#4e8a4a'), parent, rot=rot, outl=0.004)
     text(pre + '_7', c, '$7', (0, 0, 0.008), 0.09, flat('I_billink', '#1e4a24'), o, rot=(0, 0, 0), extrude=0.001, font=os.path.join(REPO, 'brand/fonts/InterDisplay-Black.otf'))
     return o
+
+
+# ---------------- Danube batch (shots 6-9): rich outdoor world
+def blk_tree(pre, c, loc, s=1.0, hue=0):
+    trunk = toon('E_trunk', '#7a4e2a', '#3e2414'); leaves = (toon('E_leaf0', '#5f9a3a', '#2e5418'), toon('E_leaf1', '#7aae42', '#3e6020'), toon('E_leaf2', '#4e8a34', '#22481a'))[hue % 3]
+    r = piv(pre, c, loc); r.scale = (s, s, s)
+    cube(pre + '_trunk', c, (0, 0, 0.9), (0.32, 0.32, 1.8), trunk, r, outl=0.012)
+    for k, (x, y, z, w) in enumerate(((0, 0, 2.2, 1.6), (0.45, 0.2, 2.6, 1.1), (-0.4, -0.15, 2.7, 1.0), (0, 0, 3.2, 0.9))):
+        cube(pre + f'_leaf{k}', c, (x, y, z), (w, w, w * 0.8), leaves, r, outl=0.014)
+    return r
+
+def grass_field(pre, c, x0, x1, y0, y1, n=220, seed=3):
+    import random; random.seed(seed); g1 = toon('E_grass1', '#7aae42', '#3e6020'); g2 = toon('E_grass2', '#9ac454', '#4e7a2a')
+    for i in range(n):
+        h = random.uniform(0.12, 0.32); cube(f'{pre}{i}', c, (random.uniform(x0, x1), random.uniform(y0, y1), h / 2), (0.06, 0.06, h), g1 if i % 2 else g2, rot=(random.uniform(-0.2, 0.2), random.uniform(-0.2, 0.2), random.uniform(0, 3)), outl=0)
+
+def danube_world(pre, c, river_y=6.0):
+    """Riverbank at sunset: grass bank, wide river, far bank with hills and a tiny parliament silhouette, trees, rocks."""
+    root = piv(pre, c)
+    cube(pre + '_bank', c, (0, river_y - 9, -0.1), (60, 18, 0.2), toon('E_bank', '#7aa040', '#3e5a20'), root, outl=0)
+    cube(pre + '_mud', c, (0, river_y - 0.4, -0.08), (60, 1.2, 0.18), toon('E_mud', '#9a7a4a', '#5a4428'), root, outl=0)
+    water = toon('E_water', '#3a7ab8', '#1e4a7a')
+    cube(pre + '_river', c, (0, river_y + 6, -0.25), (80, 12, 0.1), water, root, outl=0)
+    if STYLE == 'lit':
+        m = bpy.data.materials['E_water']; b = m.node_tree.nodes.get('Principled BSDF'); b.inputs['Roughness'].default_value = 0.08
+    cube(pre + '_farbank', c, (0, river_y + 13.5, 0.2), (80, 3, 0.8), toon('E_far', '#6a8a3a', '#34481e'), root, outl=0)
+    import random; random.seed(7)
+    for i in range(9):
+        w = random.uniform(8, 14); h = random.uniform(2, 5)
+        cube(pre + f'_hill{i}', c, (-40 + i * 10, river_y + 22 + random.uniform(-2, 2), h / 2), (w, 6, h), toon('E_hill', '#8aa860', '#5a7a44'), root, outl=0.02)
+    # tiny generic parliament on the far bank (NOT the real palace): one block, columns, a dome
+    pr = piv(pre + '_parl', c, (9, river_y + 15, 0.5), root)
+    pm = toon('E_parl', '#e6dccb', '#a89a88')
+    cube(pre + '_pbody', c, (0, 0, 0.9), (4.0, 1.4, 1.8), pm, pr, outl=0.02)
+    cube(pre + '_pdome', c, (0, 0, 2.2), (1.2, 1.0, 0.9), pm, pr, outl=0.02)
+    for k in range(6): cube(pre + f'_pcol{k}', c, (-1.6 + k * 0.64, -0.75, 0.8), (0.18, 0.18, 1.6), toon('E_pcol', '#fff6e8', '#b8ac9a'), pr, outl=0.01)
+    for i, (x, y, s, h) in enumerate(((-6, river_y - 3, 1.3, 0), (6.5, river_y - 4, 1.1, 1), (-9, river_y + 14, 1.6, 2), (14, river_y + 14, 1.4, 1), (-14, river_y - 6, 1.5, 2))):
+        blk_tree(pre + f'_tree{i}', c, (x, y, 0), s, h)
+    rock = toon('E_rock', '#9a9aa4', '#5a5a68')
+    for i, (x, y, w) in enumerate(((-2.5, river_y - 0.6, 0.5), (3.2, river_y - 0.5, 0.35), (1.0, river_y - 0.9, 0.25))): cube(pre + f'_rock{i}', c, (x, y, w / 3), (w, w * 0.8, w * 0.6), rock, root, outl=0.01)
+    return root
+
+def mandrake(pre, c, loc, rot=(0, 0, 0), s=1.0):
+    """Mandrake root with a tiny screaming face + leafy top."""
+    root_m = toon('E_mroot', '#c8a070', '#7a5a3a'); leaf = toon('E_mleaf', '#5f9a3a', '#2e5418'); blackm = flat('W_pupil', '#1a0c14')
+    r = piv(pre, c, loc, rot=rot); r.scale = (s, s, s)
+    cube(pre + '_body', c, (0, 0, 0), (0.32, 0.28, 0.5), root_m, r)
+    for sx in (1, -1):
+        cube(pre + f'_arm{sx}', c, (sx * 0.24, 0, 0.02), (0.18, 0.08, 0.08), root_m, r, rot=(0, sx * 0.6, 0), outl=0.006)
+        cube(pre + f'_leg{sx}', c, (sx * 0.08, 0, -0.34), (0.08, 0.08, 0.22), root_m, r, rot=(0, sx * 0.25, 0), outl=0.006)
+        cube(pre + f'_eye{sx}', c, (sx * 0.07, -0.145, 0.1), (0.05, 0.01, 0.05), blackm, r, outl=0)
+    cube(pre + '_mouth', c, (0, -0.145, -0.04), (0.08, 0.01, 0.1), blackm, r, outl=0)
+    for k in range(4): cube(pre + f'_leaf{k}', c, (0, 0, 0.32 + k * 0.02), (0.06, 0.06, 0.36), leaf, r, rot=(0.45 * math.cos(k * 1.6), 0.45 * math.sin(k * 1.6), 0), outl=0.006)
+    return r
