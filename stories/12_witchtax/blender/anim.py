@@ -193,7 +193,7 @@ elif n == 19:  # flashback: young Bratara, chin up
     push_in(cam, 0.35)
 elif n == 20:  # the dictator's shadow walks out; she rattles the bars
     d = O['DIC']; e = d.location.copy()
-    for j in range(8): key(d, 'location', j * 0.33, (e.x - 0.15 + 0.05 * j, e.y + 0.35 * j - 0.6, e.z + (0.04 if j % 2 else 0)))
+    for j in range(8): key(d, 'location', j * 0.33, (e.x + 0.03 * j, e.y + 0.3 * j - 0.1, e.z + (0.04 if j % 2 else 0)))   # starts at the frame edge, never over her face
     for sd in ('L', 'R'):
         h = O[f'Q_sh{sd}']; r0 = h.rotation_euler.copy()
         for j in range(8): key(h, 'rotation_euler', 0.4 + j * 0.1, (r0.x + 0.06 * (-1) ** j, r0.y, r0.z))
@@ -203,6 +203,68 @@ elif n == 21:  # the curtains part: the same shadow, secretly getting a tarot re
         c_ = O[nm]; e = c_.location.copy(); key(c_, 'location', 0, (x0, e.y, e.z)); key(c_, 'location', 0.15, (x0, e.y, e.z)); key(c_, 'location', 0.75, tuple(e))
     cd = O['CARD1']; r0 = tuple(cd.rotation_euler); key(cd, 'rotation_euler', 0.9, (r0[0], math.pi, r0[2])); key(cd, 'rotation_euler', 1.15, r0)
     push_in(cam, 0.25)
+elif n == 22:  # the giant scroll rolls down the senate steps toward us
+    segs = sorted([o for o in O if re.match(r'SCR_seg\d+$', o.name)], key=lambda o: int(o.name[7:]))
+    for i, o in enumerate(segs):
+        full = tuple(o.scale); t = 0.1 + i * 0.28
+        key(o, 'scale', 0, (full[0], 0.001, full[2]), 'CONSTANT'); key(o, 'scale', t, (full[0], 0.001, full[2])); key(o, 'scale', t + 0.28, full)
+    rl = O['SCR_roll']; e = rl.location.copy(); st = segs[0].location.copy()
+    key(rl, 'location', 0, (e.x, st.y + 0.3, st.z + 0.2)); key(rl, 'location', 0.1 + len(segs) * 0.28, tuple(e))
+    key(rl, 'rotation_euler', 0, (0, 0, 0)); key(rl, 'rotation_euler', 0.1 + len(segs) * 0.28, (-12.0, 0, 0))
+    push_in(cam, 0.6)
+elif n in (23, 24):  # pouring rain outside; 24: the cuff SNAPS shut round the ball
+    for o in [o for o in O if o.name.startswith('RW_rain')]:
+        e = o.location.copy(); key(o, 'location', 0, tuple(e), 'LINEAR'); key(o, 'location', (t1 - t0), (e.x - 0.4, e.y, e.z - 3.2 * (t1 - t0)), 'LINEAR')
+    si = O['SUN_ICON']; s0 = tuple(si.scale)
+    for j in range(6): key(si, 'scale', j * 0.35, tuple(v * (1.15 if j % 2 else 1.0) for v in s0))
+    if n == 24:
+        ca = O['CUFF_cuffA']; e = ca.location.copy(); key(ca, 'location', 0, (e.x, e.y, e.z + 0.7), 'CONSTANT'); key(ca, 'location', 0.05, (e.x, e.y, e.z + 0.7)); key(ca, 'location', 0.2, tuple(e))
+        key(ca, 'scale', 0.2, (1.15, 1.15, 1)); key(ca, 'scale', 0.32, (1, 1, 1))
+        c0 = cam.location.copy()
+        for k, d in enumerate((0, 0.02, -0.015, 0.01, 0)): key(cam, 'location', 0.2 + k * 0.04, (c0.x + d, c0.y, c0.z + d))
+    else:
+        push_in(cam, 0.12)
+elif n == 25:  # the printer spits out an endless receipt over the table edge
+    hg = O['PRN_hang']; e = hg.location.copy()
+    for t, sc_ in ((0, 0.05), (0.5, 0.3), (1.0, 0.65), (1.4, 1.0)):
+        key(hg, 'scale', t, (1, 1, sc_)); key(hg, 'location', t, (e.x, e.y, -0.48 * sc_))
+    led = O['PRN_led']
+    for j in range(8): key(led, 'scale', j * 0.18, (1, 1, 1) if j % 2 else (0.3, 0.3, 0.3))
+    push_in(cam, 0.2)
+elif n == 26:  # she calmly sips her tea (meter burning above)
+    cp = O['CUP']; e = cp.location.copy(); key(cp, 'location', 0, tuple(e)); key(cp, 'location', 0.5, (e.x + 0.03, e.y - 0.02, e.z + 0.08)); key(cp, 'location', 1.1, tuple(e))
+    for k in range(3):
+        st = O[f'CUP_steam{k}']; e2 = st.location.copy(); key(st, 'location', 0, tuple(e2)); key(st, 'location', 1.3, (e2.x, e2.y, e2.z + 0.2))
+    hd = O['Q_head']; key(hd, 'rotation_euler', 0.3, (0.08, 0, -0.06)); key(hd, 'rotation_euler', 0.6, (-0.06, 0, -0.06)); key(hd, 'rotation_euler', 1.1, (0.08, 0, -0.06))
+    push_in(cam, 0.15)
+elif n == 27:  # she flicks a tarot card; it spins straight at the camera
+    fc = O['FLYCARD']; e = fc.location.copy(); r0 = fc.rotation_euler.copy()
+    key(fc, 'location', 0, (0.0, 0.1, 1.35)); key(fc, 'location', 0.3, (0.0, 0.1, 1.35)); key(fc, 'location', 1.4, tuple(e), 'LINEAR')
+    key(fc, 'rotation_euler', 0.3, (r0.x, r0.y, r0.z - 6.0)); key(fc, 'rotation_euler', 1.4, tuple(r0), 'LINEAR')
+    key(fc, 'scale', 0, (1, 1, 1)); key(fc, 'scale', 1.4, tuple(fc.scale))
+    hr = O['Q_shR']; key(hr, 'rotation_euler', 0, (-1.0, 0, 0.1)); key(hr, 'rotation_euler', 0.3, (-1.5, 0, 0.35))
+    for k in range(3): O[f'SWOOSH{k}'].hide_render = True
+    push_in(cam, 0.2)
+elif n == 28:  # he sweats, glancing at us; too many candles flicker behind his back
+    for k in range(2):
+        sw = O[f'K_sweat{k}']; e = sw.location.copy(); key(sw, 'location', 0.2, tuple(e)); key(sw, 'location', 1.6, (e.x, e.y, e.z - 0.18))
+    hd = O['K_head']; key(hd, 'rotation_euler', 0, (0, 0, 1.1)); key(hd, 'rotation_euler', 0.6, (0, 0, 1.3)); key(hd, 'rotation_euler', 1.2, (0, 0, 1.15))
+    for o in [o for o in O if o.name.startswith('CAKE_fl')]:
+        for j in range(6): key(o, 'scale', j * 0.3, (1, 1, 1.3 if (j + hash(o.name)) % 2 else 0.8))
+    push_in(cam, 0.2)
+elif n == 29:  # the cheerful witch bounces with joy, hearts float up
+    r = O['CW']; e = r.location.copy()
+    for j in range(9): key(r, 'location', j * 0.5, (e.x, e.y, e.z + (0.08 if j % 2 else 0)))
+    for k in range(3):
+        h = O[f'HEART{k}']; e2 = h.location.copy(); key(h, 'location', 0, (e2.x, e2.y, e2.z - 0.4)); key(h, 'location', 4.4, (e2.x, e2.y, e2.z + 0.5))
+    push_in(cam, 0.35)
+elif n == 30:  # pull back from the campfire: flames dance, embers rise
+    for k in range(3):
+        f_ = O[f'FIRE_flame{k}']; s0 = tuple(f_.scale)
+        for j in range(8): key(f_, 'scale', j * 0.2, (s0[0] * (1.1 if (j + k) % 2 else 0.9), s0[1] * (0.9 if (j + k) % 2 else 1.1), s0[2] * (1.2 if (j + k) % 2 else 0.85)))
+    for k in range(5):
+        em = O[f'FIRE_ember{k}']; e = em.location.copy(); key(em, 'location', 0, tuple(e)); key(em, 'location', 1.4, (e.x + 0.1, e.y, e.z + 1.2))
+    push_in(cam, -1.5)
 else:
     push_in(cam, 0.25)
 
