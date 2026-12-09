@@ -326,18 +326,41 @@ def referee(pre, c, loc, face=0.0, puff=False):
     return o
 
 def stadium(pre, c):
-    """Generic football stadium corner: striped pitch, goal, stands with crowd, floodlight. No real club/league marks."""
+    """Closed generic football stadium: striped pitch, both goals, stands with crowd on ALL four sides,
+    corner floodlights, so every camera angle sees stadium (bible: no empty world). No real club/league marks."""
+    import random; random.seed(11)
     root = piv(pre, c)
-    for k in range(14): cube(pre + f'_stripe{k}', c, (0, -10 + k * 2.0, -0.05), (60, 2.0, 0.1), toon('Z_pitch' + str(k % 2), ('#4a9a3a', '#5aae44')[k % 2], ('#2a5a1e', '#34682a')[k % 2]), root, outl=0)
-    white = flat('Z_line', '#f4f4f0')
+    PX, PY0, PY1 = 34, -30, 18          # pitch half-width (x) and y extent; the action happens near y 0..12
+    for k in range(int((PY1 - PY0) / 2)):
+        cube(pre + f'_stripe{k}', c, (0, PY0 + 1 + k * 2.0, -0.05), (2 * PX + 4, 2.0, 0.1), toon('Z_pitch' + str(k % 2), ('#4a9a3a', '#5aae44')[k % 2], ('#2a5a1e', '#34682a')[k % 2]), root, outl=0)
+    white = flat('Z_line', '#f4f4f0'); goalm = toon('Z_goal', '#f4f4f0', '#a8a8b0')
     cube(pre + '_box', c, (0, 9.0, 0.005), (8, 0.1, 0.02), white, root, outl=0)
     cube(pre + '_spot', c, (0, 6.0, 0.006), (0.3, 0.3, 0.02), white, root, outl=0)
-    goalm = toon('Z_goal', '#f4f4f0', '#a8a8b0')
-    for sx in (1, -1): cube(pre + f'_post{sx}', c, (sx * 3.6, 12.0, 1.2), (0.15, 0.15, 2.4), goalm, root, outl=0.01)
-    cube(pre + '_bar', c, (0, 12.0, 2.4), (7.4, 0.15, 0.15), goalm, root, outl=0.01)
-    import random; random.seed(11); crowd = ['#d63a3a', '#f4c430', '#3a6ad6', '#f4f4f0', '#2a2a30', '#e87a2a']
-    for row in range(5):
-        cube(pre + f'_tier{row}', c, (0, 17 + row * 1.2, 0.6 + row * 0.9), (60, 1.2, 1.2), toon('Z_tier', '#6a6e78', '#3a3e48'), root, outl=0)
-        for i in range(44): cube(pre + f'_fan{row}_{i}', c, (-22 + i + random.uniform(-0.2, 0.2), 16.8 + row * 1.2, 1.5 + row * 0.9), (0.45, 0.4, 0.55), toon('Z_fan' + str(i % 6), crowd[(i + row) % 6], '#2a2a34'), root, outl=0)
-    cube(pre + '_roof', c, (0, 21, 7.0), (60, 6, 0.3), toon('Z_roof', '#8a8e98', '#4a4e58'), root, outl=0)
+    cube(pre + '_half', c, (0, -6.0, 0.005), (2 * PX, 0.12, 0.02), white, root, outl=0)
+    for gy in (12.0, -24.0):            # a goal at each end
+        for sx in (1, -1): cube(pre + f'_post{gy}{sx}', c, (sx * 3.6, gy, 1.2), (0.15, 0.15, 2.4), goalm, root, outl=0.01)
+        cube(pre + f'_bar{gy}', c, (0, gy, 2.4), (7.4, 0.15, 0.15), goalm, root, outl=0.01)
+    crowd = ['#d63a3a', '#f4c430', '#3a6ad6', '#f4f4f0', '#2a2a30', '#e87a2a']
+    tier = toon('Z_tier', '#6a6e78', '#3a3e48'); roof = toon('Z_roof', '#8a8e98', '#4a4e58')
+    fans = [toon('Z_fan' + str(i), crowd[i], '#2a2a34') for i in range(6)]
+    cy = (PY0 + PY1) / 2
+    # four stands; each one built in its own frame: runs along local x, rises toward local +y
+    sides = [((0, PY1 - 1, 0), 0.0, 2 * PX + 12), ((0, PY0 - 1, 0), math.pi, 2 * PX + 12),
+             ((PX + 2, cy, 0), -math.pi / 2, PY1 - PY0 + 4), ((-PX - 2, cy, 0), math.pi / 2, PY1 - PY0 + 4)]
+    for si, (loc, rz, L) in enumerate(sides):
+        st = piv(pre + f'_stand{si}', c, loc, root, (0, 0, rz))
+        for row in range(6):
+            cube(pre + f'_tier{si}_{row}', c, (0, row * 1.2, 0.6 + row * 0.9), (L, 1.2, 1.2), tier, st, outl=0)
+            cube(pre + f'_riser{si}_{row}', c, (0, row * 1.2 + 0.3, (0.6 + row * 0.9) / 2), (L, 0.6, 0.6 + row * 0.9), tier, st, outl=0)
+            n = int(L / 1.15)
+            for i in range(n):
+                if random.random() < 0.12: continue            # a few empty seats read as real
+                cube(pre + f'_fan{si}_{row}_{i}', c, (-L / 2 + 0.6 + i * 1.15 + random.uniform(-0.2, 0.2), row * 1.2 - 0.2, 1.5 + row * 0.9),
+                     (0.45, 0.4, 0.55), fans[(i + row + si) % 6], st, outl=0)
+        cube(pre + f'_back{si}', c, (0, 7.6, 4.0), (L, 0.6, 8.0), roof, st, outl=0)          # back wall: closes the bowl
+        cube(pre + f'_roof{si}', c, (0, 4.5, 8.2), (L, 7.0, 0.3), roof, st, outl=0)
+    for sx in (1, -1):                  # corner floodlight towers
+        for yy in (PY0 - 4, PY1 + 3):
+            cube(pre + f'_mast{sx}{yy}', c, (sx * (PX + 6), yy, 8), (0.5, 0.5, 16), roof, root, outl=0.01)
+            cube(pre + f'_lamp{sx}{yy}', c, (sx * (PX + 6), yy, 16.4), (2.4, 0.5, 1.4), flat('Z_lamp', '#fffbe8'), root, outl=0.01)
     return root
