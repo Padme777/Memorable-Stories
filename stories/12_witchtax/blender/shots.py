@@ -72,7 +72,7 @@ elif shot == '07':  # the march: a dozen witches in a line down to the river
         if i != 0: W['root'].scale = (0.8, 0.8, 0.8)
         W['hands']['L'].rotation_euler = (0.35 * (1 if i % 2 else -1), 0, 0); W['hands']['R'].rotation_euler = (-0.35 * (1 if i % 2 else -1), 0, 0)
     grass_field('G7_', C, -9, 9, -4, 5, 260)
-    cam = camera('CAM', C, (-3.6, -10.5, 4.2), (0.6, 4.5, 0.6), lens=40, roll=math.radians(2))
+    cam = camera('CAM', C, (4.6, -5.6, 2.0), (-1.6, -0.3, 1.3), lens=30, roll=math.radians(2))   # side-on to the column: every witch readable, marching toward the river   # the whole line of witches in frame, river ahead of them
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET); dof(cam, bpy.data.objects['W4_head'], 5.6)
 elif shot == '08':  # slow-mo: the mandrake spins over the river
     danube_world('DW', C)

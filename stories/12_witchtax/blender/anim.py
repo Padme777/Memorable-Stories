@@ -67,6 +67,58 @@ elif n == 2:  # the curse bolt shoots across the sky and slams into the colossal
         key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', th, (0.001, 0.001, 0.001)); key(o, 'scale', th + 0.12, (1, 1, 1)); key(o, 'scale', th + 0.6, (0.3, 0.3, 0.3))
         key(o, 'location', th, tuple(hit)); key(o, 'location', th + 0.6, tuple(hit + Vector((math.cos(ang), -0.5, math.sin(ang))) * 3.5))
     push_in(cam, 0.6)
+elif n == 3:  # tarot cards flip one by one, then the $7 bill slides over on "cash"
+    for i in range(3):
+        c_ = O[f'CARD{i}']; r0 = tuple(c_.rotation_euler); t = 0.25 + i * 0.35
+        key(c_, 'rotation_euler', 0, (r0[0], math.pi, r0[2])); key(c_, 'rotation_euler', t, (r0[0], math.pi, r0[2])); key(c_, 'rotation_euler', t + 0.22, r0)
+        z0 = c_.location.z; key(c_, 'location', t, tuple(c_.location)); key(c_, 'location', t + 0.11, (c_.location.x, c_.location.y, z0 + 0.12)); key(c_, 'location', t + 0.22, (c_.location.x, c_.location.y, z0))
+    b = O['BILL']; e = b.location.copy(); key(b, 'location', 0, (e.x + 0.15, e.y - 0.55, e.z)); key(b, 'location', 2.3, (e.x + 0.15, e.y - 0.55, e.z)); key(b, 'location', 2.75, tuple(e))
+    for sd, z in (('L', 0.2), ('R', -0.2)):
+        h = O[f'Q_sh{sd}']; key(h, 'rotation_euler', 2.7, (-1.1, 0, z)); key(h, 'rotation_euler', 3.0, (-1.3, 0, z * 0.4))   # she reaches for the cash
+    push_in(cam, 0.2)
+elif n == 4:  # she SLAPS the form down -> he raises the stamp -> rejects it, shaking his head
+    hl = O['Q_shL']; key(hl, 'rotation_euler', 0, (-1.6, 0, -1.2)); key(hl, 'rotation_euler', 0.3, (-1.75, 0, -1.25))   # wind-up out to the side, never across her face; key(hl, 'rotation_euler', 0.42, (-1.25, 0, -0.5))
+    for nm in ('O_form', 'O_formline'):
+        o = O[nm]; e = o.location.copy(); key(o, 'location', 0, (e.x - 0.25, e.y - 0.3, e.z + 0.5)); key(o, 'location', 0.3, (e.x - 0.25, e.y - 0.3, e.z + 0.5)); key(o, 'location', 0.42, tuple(e))
+    ar = O['T_shR']; key(ar, 'rotation_euler', 0, (-0.6, 0, 0.1)); key(ar, 'rotation_euler', 0.9, (-0.6, 0, 0.1)); key(ar, 'rotation_euler', 1.3, (-2.7, 0, 0.1)); key(ar, 'rotation_euler', 1.55, (-1.3, 0, 0.1))
+    hd = O['T_head']
+    for k, z in enumerate((0, 0.3, -0.3, 0.3, -0.25, 0)): key(hd, 'rotation_euler', 1.8 + k * 0.15, (-0.25, 0, z))
+    push_in(cam, 0.3)
+elif n == 5:  # the receipt keeps unrolling across the ground; she fumes
+    f_ = O['RCPT_floor']; e = f_.location.copy()
+    for t, sc_ in ((0, 0.12), (1.6, 0.45), (2.9, 0.75), (4.1, 1.0)):
+        key(f_, 'scale', t, (1, sc_, 1)); key(f_, 'location', t, (e.x, -0.9 * sc_ - 0.05, e.z))
+    hd = O['Q_head']
+    for k, z in enumerate((0, 0.06, -0.06, 0.05, -0.05, 0.0)): key(hd, 'rotation_euler', 1.4 + k * 0.5, (0, 0, z))
+    push_in(cam, 0.35)
+elif n == 6:  # hero: the wind catches the hat tip, she turns her head to the river
+    for k in range(3, 6):
+        sg = O[f'Q_hseg{k}']; r0 = sg.rotation_euler.copy()
+        for j in range(6): key(sg, 'rotation_euler', j * 0.4, (r0.x + 0.12 * math.sin(j * 1.7 + k), r0.y - 0.08 * math.sin(j * 1.3 + k), r0.z))
+    hd = O['Q_head']; key(hd, 'rotation_euler', 0, (0, 0, 0.25)); key(hd, 'rotation_euler', 1.4, (0, 0, -0.05))
+    push_in(cam, 0.5)
+elif n == 7:  # a dozen witches march down to the river (step bob + arm swing)
+    for i in range(12):
+        r = O[f'W{i}']; e = r.location.copy(); d = Vector((math.sin(math.radians(160)), -math.cos(math.radians(160)), 0))
+        for j in range(8):
+            t = j * 0.27; p = e + d * (t * 0.55); key(r, 'location', t, (p.x, p.y, p.z + (0.06 if (j + i) % 2 else 0)))
+        for sd, sg in (('L', 1), ('R', -1)):
+            h = O[f'W{i}_sh{sd}']
+            for j in range(8): key(h, 'rotation_euler', j * 0.27, (0.4 * sg * (1 if (j + i) % 2 else -1), 0, 0))
+    push_in(cam, 0.8)
+elif n == 8:  # slow-mo: the mandrake tumbles over the water toward the camera, screaming
+    for k in range(6): O[f'TRAIL{k}'].hide_render = True
+    m = O['MAND']; r0 = m.rotation_euler.copy()
+    for j, t in enumerate((0, 0.7, 1.4, 2.1)):
+        u = t / 2.1; key(m, 'location', t, (-0.3 + 0.5 * u, 6.6 + 3.2 * u, 1.5 + 0.9 * math.sin(math.pi * (0.3 + 0.6 * u)) - 0.4 * u), 'LINEAR')
+        key(m, 'rotation_euler', t, (r0.x + 1.6 * u, r0.y + 0.8 * u, r0.z + 3.0 * u), 'LINEAR')
+    push_in(cam, 0.15)
+elif n == 9:  # the purple glow races downriver toward the parliament
+    cs = sorted([o for o in O if o.name.startswith('CURSE')], key=lambda o: int(o.name[5:]))
+    for k, o in enumerate(cs):
+        t = 0.1 + k * 0.08; full = tuple(o.scale)
+        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', t, (0.001, 0.001, 0.001)); key(o, 'scale', t + 0.2, (full[0] * 1.25, full[1] * 1.25, full[2])); key(o, 'scale', t + 0.5, full)
+    push_in(cam, 1.5)
 else:
     push_in(cam, 0.25)
 
