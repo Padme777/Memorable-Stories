@@ -293,7 +293,7 @@ elif n == 26:  # she calmly sips her tea (meter burning above)
     push_in(cam, 0.15)
 elif n == 27:  # she flicks a tarot card; it spins straight at the camera
     fc = O['FLYCARD']; e = fc.location.copy(); r0 = fc.rotation_euler.copy()
-    e = Vector((0.05, -1.75, 1.42))                                   # ends right in front of the lens, big
+    e = Vector((0.42, -1.7, 1.1))                                     # ends big near the lens, lower-right: beside her face, never over it
     key(fc, 'location', 0, (0.0, 0.1, 1.35)); key(fc, 'location', 0.3, (0.0, 0.1, 1.35)); key(fc, 'location', 1.4, tuple(e), 'LINEAR')
     key(fc, 'rotation_euler', 0.3, (r0.x, r0.y, r0.z - 6.0)); key(fc, 'rotation_euler', 1.4, tuple(r0), 'LINEAR')
     key(fc, 'scale', 0, (1, 1, 1)); key(fc, 'scale', 1.4, tuple(fc.scale))
