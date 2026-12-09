@@ -613,7 +613,7 @@ def campfire(pre, c, loc):
     for k, (h, s_, col, st) in enumerate(((0.35, 0.5, '#ff6a1a', 2.2), (0.65, 0.34, '#ff9632', 2.6), (0.9, 0.2, '#ffd23a', 3.0))):
         cube(pre + f'_flame{k}', c, (0, 0, h), (s_, s_, s_ * 1.3), flat(f'X_fire{k}', col, st), r, rot=(0, 0, k * 0.5), outl=0)
     for k in range(5): cube(pre + f'_ember{k}', c, (0.15 * math.cos(k * 2.4), 0.15 * math.sin(k * 2.4), 1.2 + k * 0.18), (0.04, 0.04, 0.04), flat('X_ember', '#ffb040', 3.0), r, outl=0)
-    plight(pre + '_light', c, (loc[0], loc[1], loc[2] + 1.0), '#ff9a40', 900, 0.4)
+    plight(pre + '_light', c, (loc[0], loc[1], loc[2] + 1.0), '#ff9a40', 1700, 0.4)
     return r
 
 

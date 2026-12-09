@@ -145,6 +145,17 @@ elif shot == '13':  # "nobody laughed": three officials hide behind a desk, peek
     cube('C_wall', C, (0, 1.4, 4.0), (12, 0.2, 8.0), wm, outl=0); cube('C_floor', C, (0, -1, -0.03), (12, 8, 0.06), toon('O_carpet', '#8a2a3a', '#4a1020'), outl=0)
     cube('C_window', C, (1.6, 1.28, 2.6), (1.4, 0.05, 1.6), flat('O_night', '#3a4a8a'), outl=0.012)
     cube('C_flag', C, (-1.9, 1.2, 1.6), (0.05, 0.05, 3.2), toon('O_pole', '#c8a050', '#7a5a20'))
+    shelf = toon('I_shelf', '#9a6232', '#5a3418'); books = [('#c84a3a', '#6a1a10'), ('#3a6ac8', '#1a2e6a'), ('#e8b83a', '#8a6414'), ('#4a9a5a', '#1e4a2a'), ('#8a4ac8', '#3e1a6a')]
+    for row in range(3):                                         # bookcase behind them
+        cube(f'C_shelf{row}', C, (-0.9, 1.15, 0.9 + row * 0.75), (1.8, 0.4, 0.06), shelf, outl=0.006)
+        for b in range(9): cube(f'C_book{row}{b}', C, (-1.65 + b * 0.19, 1.15, 1.13 + row * 0.75), (0.15, 0.3, 0.38 + 0.08 * ((b + row) % 3)), toon(f'C_bk{(b + row) % 5}', *books[(b + row) % 5]), outl=0.004)
+    for k, x in enumerate((0.6, 1.45)):                          # framed portraits (no faces, just shapes)
+        cube(f'C_frame{k}', C, (x, 1.28, 2.0), (0.6, 0.05, 0.75), toon('X_gold', '#e8b83a', '#8a6414'), outl=0.006)
+        cube(f'C_canvas{k}', C, (x, 1.25, 2.0), (0.48, 0.02, 0.63), toon(f'C_cv{k}', ('#3a5a7a', '#6a3a3a')[k], '#1a2a3a'), outl=0)
+        cube(f'C_bust{k}', C, (x, 1.235, 1.9), (0.2, 0.01, 0.3), toon('C_bustm', '#2a2a34', '#14141a'), outl=0)
+    cube('C_lamp', C, (0.95, 0.05, 1.2), (0.08, 0.08, 0.4), toon('V_metal', '#b8b8c0', '#5a5a64'), outl=0.004)
+    cube('C_shade', C, (0.95, 0.05, 1.45), (0.3, 0.3, 0.2), flat('C_shadef', '#ffe6a8', 1.4), outl=0.004)
+    for k in range(4): cube(f'C_paper{k}', C, (-0.9 + k * 0.25, -0.15, 1.005 + k * 0.004), (0.3, 0.38, 0.006), toon('O_form', '#f6ead0', '#c8b48a'), rot=(0, 0, 0.2 * (k - 1.5)), outl=0.003)
     cube('C_desk', C, (0, 0.0, 0.5), (2.6, 0.9, 1.0), toon('O_desk2', '#6a3e22', '#341c0e'), outl=0.016)
     for i, x in enumerate((-0.75, 0.0, 0.75)):
         o = official(f'OF{i}', C, (x, 0.75, -0.12 + 0.06 * (i % 2)), face=math.radians(0), sweat=True)
@@ -325,7 +336,7 @@ elif shot == '30':  # "...and that's a true story": pull back to the campfire wi
         if i == 0: queen_witch('Q', C, (x, y, -0.25), face=math.radians(0), mood='smug')
         else: queen_witch(f'WX{i}', C, (x, y, -0.25), face=math.atan2(-x, y) if False else math.radians(f), mood='smug', cloak_hex=cl, mole=False, hair_hex=['#5a3424', '#f0c860', '#c04a2a', '#2a2a30'][i - 1])
     cam = camera('CAM', C, (0.5, -8.0, 5.6), (0.0, 0.5, 0.9), lens=30, roll=math.radians(2))
-    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.4, -0.6, 0.4), sun_col='#7a8acc', sun_power=0.6, sky_top='#0a1030', sky_hor='#3a3a6a', fill=0.5)
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.4, -0.6, 0.4), sun_col='#8a9ae0', sun_power=1.2, sky_top='#101a44', sky_hor='#4a4a80', fill=0.9)
 
 if STYLE == 'lit' and shot in ('03', '05'):
     lit_setup(sun_dir=(-0.35, -1.0, 0.38), sun_power=3.2, fill=1.3)

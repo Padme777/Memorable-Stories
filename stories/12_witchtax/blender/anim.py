@@ -29,7 +29,9 @@ O = bpy.data.objects
 sc = bpy.context.scene; sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = NF
 
 def F(sec): return 1 + round(sec * FPS)                       # seconds within the shot -> frame
+KEYED = set()
 def key(obj, path, sec, val, interp='BEZIER'):
+    KEYED.add((obj.name, path))
     setattr(obj, path, val) if not isinstance(val, tuple) else setattr(obj, path, val)
     obj.keyframe_insert(path, frame=F(sec))
     if obj.animation_data and obj.animation_data.action:
@@ -92,11 +94,11 @@ elif n == 4:  # the job parade: chef, firefighter, doctor each get a GREEN stamp
     SX, SY = -0.85, -0.62; HIT = (-0.86, -0.12, 1.16)
     green = (0.12, 0.52, 0.92); red = 1.55
     # stamp arm + upright stamp: a quick green rhythm (bap... bap... bap...) then a big wind-up for the red one
-    keys = [(0, -1.55)]
-    for t in green: keys += [(t - 0.12, -2.4), (t, -1.5), (t + 0.08, -1.58)]
-    keys += [(1.3, -1.58), (1.45, -2.95), (red, -1.48), (red + 0.1, -1.6)]
+    keys = [(0, -1.55, 0.1)]
+    for t in green: keys += [(t - 0.12, -2.4, -0.25), (t, -1.5, 0.1), (t + 0.08, -1.58, 0.1)]
+    keys += [(1.3, -1.58, 0.1), (1.45, -2.95, -0.55), (red, -1.48, 0.1), (red + 0.1, -1.6, 0.1)]   # wind-ups swing out to his side
     ar = O['T_shR']; st_ = O['T_stamp']
-    for t, th in keys: key(ar, 'rotation_euler', t, (th, 0, 0.1)); key(st_, 'rotation_euler', t, (-th, 0, 0))
+    for t, th, z in keys: key(ar, 'rotation_euler', t, (th, 0, z)); key(st_, 'rotation_euler', t, (-th, 0, 0))
     for t in green: burst(f'BG{int(t * 100)}', HIT, t, n_=8, size=0.9, col='#7aff8a')
     burst('BR', HIT, red, n_=14, size=1.5, col='#ff5a4a')
     tr = O['T']; key(tr, 'scale', 1.45, (1.2, 1.2, 1.26)); key(tr, 'scale', red + 0.02, (1.28, 1.28, 1.08)); key(tr, 'scale', red + 0.2, (1.2, 1.2, 1.2))
@@ -319,6 +321,112 @@ elif n == 30:  # pull back from the campfire: flames dance, embers rise
     push_in(cam, -1.5)
 else:
     push_in(cam, 0.25)
+
+
+# ================= CRAFT PASS (bible: animation craft rules) =================
+def burst(name, at, t, n_=10, size=1.0, col='#fff6d0', face_cam=True):
+    """Impact burst: radial lines that pop out and fly apart, in a plane facing the camera."""
+    m = flat('E_burst' + col, col, 2.5); at = Vector(at)
+    cq = cam.matrix_world.to_quaternion() if face_cam else None
+    for k in range(n_):
+        ang = k * 2 * math.pi / n_
+        local = Vector((math.cos(ang), math.sin(ang), 0))
+        off = (cq @ local) if face_cam else Vector((math.cos(ang), 0, math.sin(ang)))
+        o = cube(f'{name}{k}', C, tuple(at), (0.035 * size, 0.01, 0.22 * size), m, outl=0)
+        o.rotation_euler = off.to_track_quat('Z', 'Y').to_euler()
+        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', t, (0.001, 0.001, 0.001)); key(o, 'scale', t + 0.05, (1, 1, 1)); key(o, 'scale', t + 0.3, (0.001, 0.001, 0.001))
+        key(o, 'location', t, tuple(at + off * 0.15 * size)); key(o, 'location', t + 0.3, tuple(at + off * 0.55 * size))
+def shake(t, amp=0.035):
+    sc.frame_set(F(t)); c0 = cam.location.copy()                     # where the camera really is at that moment
+    for k, d in enumerate((0, amp, -amp * 0.8, amp * 0.5, -amp * 0.3, 0)):
+        sc.frame_set(F(t + k * 0.035)); base = cam.location.copy() if k == 5 else c0
+        key(cam, 'location', t + k * 0.035, (base.x + d, base.y, base.z - d * 0.6))
+def particles(name, origin, t0_, t1_, n_, vel, col, size=0.05, spread=0.3, seed=1, strength=1.6):
+    import random as _r; _r.seed(seed); m = flat('E_pt' + col, col, strength)
+    for k in range(n_):
+        st = Vector(origin) + Vector((_r.uniform(-spread, spread), _r.uniform(-spread, spread), _r.uniform(-spread, spread) * 0.5))
+        tb = t0_ + (t1_ - t0_) * k / max(1, n_); o = cube(f'{name}{k}', C, tuple(st), (size, size, size), m, rot=(_r.random(), _r.random(), _r.random()), outl=0)
+        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', tb, (0.001, 0.001, 0.001)); key(o, 'scale', tb + 0.05, (1, 1, 1)); key(o, 'scale', tb + 0.8, (0.001, 0.001, 0.001))
+        v = Vector(vel) + Vector((_r.uniform(-0.2, 0.2), _r.uniform(-0.2, 0.2), _r.uniform(-0.1, 0.2)))
+        key(o, 'location', tb, tuple(st)); key(o, 'location', tb + 0.8, tuple(st + v))
+def wp(nm, t=None):  # world position of an object at shot time t
+    sc.frame_set(F(t) if t is not None else 1); bpy.context.view_layer.update(); return O[nm].matrix_world.translation.copy()
+D = t1 - t0
+if n == 1:
+    burst('CB', wp('T_stamp', 0.12) + Vector((0, -0.05, 0)), 0.12, n_=10, size=1.1, col='#ffe08a'); shake(0.12, 0.04)
+elif n == 2:
+    shake(0.2 + 5 * 0.18, 0.05)
+elif n == 3:
+    burst('CB', wp('BILL', 2.75), 2.75, n_=8, size=0.6, col='#9fff8a')
+    for sx in (1, -1):                                             # greedy brow raise when the cash lands
+        br = O.get(f'Q_brow{sx}')
+        if br: e = br.location.copy(); key(br, 'location', 2.6, tuple(e)); key(br, 'location', 2.8, (e.x, e.y, e.z + 0.05))
+    if O.get('K_shL'): h = O['K_shL']; key(h, 'rotation_euler', 2.2, (-1.3, 0, 0)); key(h, 'rotation_euler', 2.6, (-1.6, 0, 0)); key(h, 'rotation_euler', 2.85, (-1.2, 0, 0))
+elif n == 5:   # she fumes: cut to her face at 2.4 s, steam puffs from under the hat
+    hp = wp('Q_head', 2.4) + Vector((0, 0, 0.35)); sc.frame_set(F(2.38)); c0 = cam.location.copy(); r0 = cam.rotation_euler.copy()
+    B = hp + Vector((0.25, -1.9, -0.05)); qb = (hp - B).to_track_quat('-Z', 'Y').to_euler()
+    key(cam, 'rotation_euler', 2.38, tuple(r0), 'CONSTANT'); key(cam, 'rotation_euler', 2.4, tuple(qb), 'CONSTANT')
+    key(cam, 'location', 2.38, tuple(c0), 'CONSTANT'); key(cam, 'location', 2.4, tuple(B), 'CONSTANT'); key(cam, 'location', D, tuple(B + Vector((0, 0.3, 0))))
+    for sx in (1, -1): particles(f'STM{sx}', wp('Q_head', 2.5) + Vector((sx * 0.45, 0, 0.45)), 2.5, 4.0, 10, (sx * 0.25, 0, 0.9), '#e8e8f0', size=0.09, spread=0.05, seed=3 + sx, strength=1.0)
+elif n == 6:
+    particles('LEAF', (-3.0, -1.0, 1.8), 0.0, 2.0, 12, (6.0, 0.4, 0.3), '#8ac04a', size=0.08, spread=1.2, seed=6, strength=1.0)
+elif n == 10:
+    particles('SPK', wp('BK_rune'), 0.4, 1.6, 12, (0, -0.2, 0.7), '#ffd23a', size=0.04, spread=0.15, seed=10, strength=3.0)
+elif n == 11:
+    burst('CB1', wp('JP_glass', 0.12), 0.12, n_=8, size=0.8); burst('CB2', wp('JD_glass', 0.45), 0.45, n_=8, size=0.8)
+elif n == 12:
+    burst('WINK', wp('Q_eyeW1', 0.45) + Vector((0.15, -0.1, 0.12)), 0.45, n_=6, size=0.5, col='#ffe08a')
+elif n == 13:
+    for i in range(3):
+        sw = O.get(f'OF{i}_sweat')
+        hd_ = O[f'OF{i}_head']; key(hd_, 'scale', 1.9, (1, 1, 1)); key(hd_, 'scale', 2.0, (1.0, 1.0, 0.9)); key(hd_, 'scale', 2.15, (1, 1, 1))   # gulp
+elif n in (14, 15):   # the crowd keeps moving (every third fan bobs) + 15: a sad little puff instead of a whistle
+    fans = [o for o in O if o.name.startswith('ST_fan')][::3]
+    for k, o in enumerate(fans):
+        e = o.location.copy()
+        for j in range(int(D / 0.3) + 1): key(o, 'location', j * 0.3, (e.x, e.y, e.z + (0.12 if (j + k) % 2 else 0)))
+    if n == 14: burst('WHIP', wp('REF_handR', 0.68), 0.68, n_=6, size=0.6)
+    else: particles('PUFF', wp('REF_whistle', 1.85) + Vector((0, -0.1, 0)), 1.85, 2.05, 5, (0, -0.25, 0.15), '#d8d8e0', size=0.05, spread=0.03, seed=15, strength=0.9)
+elif n == 18:
+    shake(0.2 + 5 * 0.1, 0.045)
+elif n == 21:
+    f_ = O.get('FLAME')
+    if f_:
+        for j in range(8): key(f_, 'scale', j * 0.25, (1, 1, 1.3 if j % 2 else 0.8))
+elif n == 22:
+    heads = [o for o in O if re.match(r'SN.*_head$', o.name)]
+    for k, h in enumerate(heads): key(h, 'rotation_euler', 0, (0, 0, 0)); key(h, 'rotation_euler', 1.6, (0.25, 0, 0.1 * ((k % 3) - 1)))   # every senator watches the scroll roll down
+elif n == 24:
+    burst('CUFF', wp('BALL', 0.2), 0.2, n_=10, size=0.9, col='#ff5a4a')
+elif n == 25:
+    b = O['PRN']; e = b.location.copy()
+    for j in range(10): key(b, 'location', j * 0.15, (e.x + 0.006 * (-1) ** j, e.y, e.z))
+elif n == 27:
+    burst('FLICK', wp('Q_handR', 0.3), 0.3, n_=6, size=0.5)
+elif n == 29:
+    burst('CERTB', wp('CERT'), 0.3, n_=10, size=1.0, col='#ffe08a'); particles('SPK', wp('CERT'), 0.4, 3.5, 14, (0, -0.1, 0.6), '#ffd23a', size=0.035, spread=0.4, seed=29, strength=3.0)
+
+sc.frame_set(1)
+# generic life: blinks, breathing, handheld camera (only where the shot didn't animate it already)
+import random as _rr; _rr.seed(n)
+for o in list(O):
+    m = re.match(r'(.+)_eyeW(-?1)$', o.name)
+    if m and (o.name, 'scale') not in KEYED:
+        pre = m.group(1); pup = O.get(f'{pre}_eyeP{m.group(2)}'); ph = (hash(pre) % 100) / 100.0
+        t = 0.4 + ph * 1.2
+        while t < D - 0.2:
+            for ob in (o, pup):
+                if ob is None: continue
+                s0 = tuple(ob.scale); key(ob, 'scale', t, s0); key(ob, 'scale', t + 0.05, (s0[0], s0[1], s0[2] * 0.1)); key(ob, 'scale', t + 0.11, s0)
+            t += 2.0 + ph
+for o in list(O):
+    if o.type == 'EMPTY' and O.get(o.name + '_head') is not None and (o.name, 'scale') not in KEYED and not o.name.startswith(('SN', 'ST')):
+        s0 = o.scale.copy(); ph = (hash(o.name) % 100) / 100.0
+        for j in range(int(D / 0.8) + 2): key(o, 'scale', j * 0.8 + ph * 0.4, (s0.x, s0.y, s0.z * (1.012 if j % 2 else 1.0)))
+if ('CAM', 'rotation_euler') not in KEYED and cam.name == 'CAM':
+    r0 = cam.rotation_euler.copy()
+    for j in range(int(D / 0.35) + 2):
+        key(cam, 'rotation_euler', j * 0.35, (r0.x + _rr.uniform(-0.004, 0.004), r0.y + _rr.uniform(-0.003, 0.003), r0.z + _rr.uniform(-0.004, 0.004)))
 
 QUALITY = os.environ.get('QUALITY', 'cycles')           # cycles | fast (cycles low spp + GPU denoise) | eevee
 ONLY = os.environ.get('ONLY_FRAME')                       # speed tests: render a single frame
