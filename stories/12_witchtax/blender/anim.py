@@ -1,0 +1,82 @@
+# #12 animation: builds a shot (same scene code as the stills) and keyframes its motion over the shot's VO duration.
+#   cloud preview:  python3 anim.py <shot> preview      -> /tmp/anim_<shot>/####.png  (low res, every 2nd frame)
+#   PC final:       blender -b -P anim.py -- <shot> final <outdir>   -> GPU (HIP) Cycles frames at 1080x1920, 30 fps
+# Every motion has a cause (bible): stamp slam -> door shakes, bolt travels -> hits, etc.
+import bpy, sys, os, math, re
+argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+SHOT = argv[0]; MODE = argv[1] if len(argv) > 1 else 'preview'; OUTDIR = argv[2] if len(argv) > 2 else f'/tmp/anim_{SHOT}'
+HERE = os.path.dirname(os.path.abspath(__file__)); STORY = os.path.dirname(HERE)
+FPS = 30
+
+# shot timing from the shot list (start of this shot -> start of the next)
+starts = {}
+for ln in open(os.path.join(STORY, 'shotlist.md'), encoding='utf-8'):
+    m = re.match(r'\|\s*(\d+)\s*\|\s*([\d.]+)–([\d.]+)', ln)
+    if m: starts[int(m.group(1))] = (float(m.group(2)), float(m.group(3)))
+n = int(SHOT); t0 = 0.0 if n == 1 else starts[n][0]
+t1 = starts[n + 1][0] if n + 1 in starts else 69.6
+NF = max(1, round((t1 - t0) * FPS))
+
+# build the scene with the still's code, without rendering
+scale = 0.25 if MODE == 'preview' else 1.0
+script = os.path.join(HERE, 'frame0.py' if n == 1 else 'shots.py')
+src = open(script, encoding='utf-8').read()
+src = src.replace("bpy.ops.render.render(write_still=True); print('wrote', out)", "").replace("bpy.ops.render.render(write_still=True)\nprint('wrote', out)", "")
+sys.argv = [script, '/tmp/_unused.png', str(scale)] if n == 1 else [script, f'{n:02d}', '/tmp/_unused.png', str(scale)]
+__file__ = script; exec(src)
+from mathutils import Vector
+O = bpy.data.objects
+sc = bpy.context.scene; sc.render.fps = FPS; sc.frame_start = 1; sc.frame_end = NF
+
+def F(sec): return 1 + round(sec * FPS)                       # seconds within the shot -> frame
+def key(obj, path, sec, val, interp='BEZIER'):
+    setattr(obj, path, val) if not isinstance(val, tuple) else setattr(obj, path, val)
+    obj.keyframe_insert(path, frame=F(sec))
+    if obj.animation_data and obj.animation_data.action:
+        for fc in getattr(obj.animation_data.action, 'fcurves', []):
+            for kp in fc.keyframe_points:
+                if kp.co[0] == F(sec): kp.interpolation = interp
+def push_in(cam, metres=0.25):                               # every shot moves a little (no dead frames): dolly along the view axis
+    a = cam.location.copy(); fwd = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+    key(cam, 'location', 0, tuple(a)); key(cam, 'location', (t1 - t0), tuple(a + fwd * metres))
+
+cam = sc.camera
+
+# ---------------- per-shot motion
+if n == 1:   # stamp THUNK on frame 0 -> the door post shakes -> she leans out, eyes narrowing
+    arm = O['T_shR']; key(arm, 'rotation_euler', 0, (-2.9, 0, 0.2)); key(arm, 'rotation_euler', 0.12, (-1.2, 0, 0.2), 'CONSTANT'); key(arm, 'rotation_euler', 0.5, (-1.35, 0, 0.2))
+    body = O['Q_body']; key(body, 'rotation_euler', 0, (-0.38, 0, 0)); key(body, 'rotation_euler', 0.3, (-0.38, 0, 0)); key(body, 'rotation_euler', 1.0, (-0.02, 0, 0)); key(body, 'rotation_euler', 1.3, (-0.06, 0, 0))   # starts back in the doorway, leans out at us
+    head = O['Q_head']; key(head, 'rotation_euler', 0.3, (0.0, 0, 0.1)); key(head, 'rotation_euler', 1.2, (0.12, 0, -0.1))
+    for sx in (1, -1):                                          # eyes narrow as she sizes him up
+        ew = O.get(f'Q_eyeW{sx}')
+        if ew: key(ew, 'scale', 0.6, (1, 1, 1.6)); key(ew, 'scale', 1.5, (1, 1, 1.0))
+    push_in(cam, 0.35)
+elif n == 2:  # the curse bolt shoots across the sky and slams into the colossal parliament
+    segs = sorted([o for o in O if o.name.startswith('BOLT_')], key=lambda o: int(o.name.split('_')[1]))
+    dur = 0.18
+    for i, o in enumerate(segs):                                # each segment draws itself from its start point (bolt travels, then hits)
+        L = o.scale.z if False else o.dimensions.z; axis = o.matrix_world.to_quaternion() @ Vector((0, 0, 1)); mid = o.location.copy(); start = mid - axis * L / 2
+        s0 = 0.2 + i * dur; full = tuple(o.scale)
+        key(o, 'scale', 0, (full[0], full[1], 0.001), 'CONSTANT'); key(o, 'location', 0, tuple(start))
+        key(o, 'scale', s0, (full[0], full[1], 0.001), 'LINEAR'); key(o, 'location', s0, tuple(start), 'LINEAR')
+        key(o, 'scale', s0 + dur, full); key(o, 'location', s0 + dur, tuple(mid))
+    hit = segs[-1].location.copy() + (segs[-1].matrix_world.to_quaternion() @ Vector((0, 0, 1))) * segs[-1].dimensions.z / 2
+    sp = flat('E_hit', '#f0c8ff', 4.0); th = 0.2 + len(segs) * dur
+    for k in range(10):                                         # impact burst on the tower
+        ang = k * 0.628; o = cube(f'HIT{k}', C, tuple(hit), (1.4, 1.4, 6.0), sp, rot=(0, ang, 0), outl=0)
+        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', th, (0.001, 0.001, 0.001)); key(o, 'scale', th + 0.12, (1, 1, 1)); key(o, 'scale', th + 0.6, (0.3, 0.3, 0.3))
+        key(o, 'location', th, tuple(hit)); key(o, 'location', th + 0.6, tuple(hit + Vector((math.cos(ang), -0.5, math.sin(ang))) * 3.5))
+    push_in(cam, 0.6)
+else:
+    push_in(cam, 0.25)
+
+if MODE == 'preview':
+    sc.cycles.samples = 12; sc.frame_step = 2
+else:
+    p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'HIP'; p.get_devices()
+    for d in p.devices: d.use = (d.type == 'HIP')
+    sc.cycles.device = 'GPU'; sc.cycles.samples = 64; sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+os.makedirs(OUTDIR, exist_ok=True)
+sc.render.filepath = os.path.join(OUTDIR, '####'); sc.render.image_settings.file_format = 'PNG'
+bpy.ops.render.render(animation=True)
+print('rendered', NF, 'frames ->', OUTDIR)
