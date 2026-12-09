@@ -642,3 +642,29 @@ def big_palace(pre, c, loc, parent=None, s=1.0):
     cube(pre + '_towtop', c, (0, 0, z + 5.6), (6, 4.5, 1.2), st, root, outl=0.02)
     cube(pre + '_steps', c, (0, -tiers[0][1] / 2 - 3.5, 0.6), (16, 4, 1.2), st2, root, outl=0.02)
     return root
+
+
+def worker(pre, c, loc, face, kind):
+    """Job-parade extras (shot 4): chef / firefighter / doctor, each readable by silhouette alone (no text)."""
+    if kind == 'chef':
+        o = client(pre, c, loc, face, coat='#f4f2ec', coat_s='#b8b4aa', legs_hex='#2a2a30')
+        cube(pre + '_hat', c, (0, 0.02, 0.62), (0.4, 0.38, 0.34), toon('K_white', '#ffffff', '#c8c4bc'), o['head'], outl=0.005)
+        cube(pre + '_puff', c, (0, 0.02, 0.84), (0.5, 0.48, 0.16), toon('K_white', '#ffffff', '#c8c4bc'), o['head'], outl=0.005)
+        for k in range(2): cube(pre + f'_btn{k}', c, (0.08, -0.165, 0.85 + k * 0.14), (0.04, 0.01, 0.04), flat('W_pupil', '#1a0c14'), o['root'], outl=0)
+    elif kind == 'fire':
+        o = client(pre, c, loc, face, coat='#3a3428', coat_s='#1a160e', legs_hex='#3a3428')
+        cube(pre + '_helm', c, (0, 0.02, 0.5), (0.48, 0.46, 0.18), toon('K_red', '#d8322a', '#7a1410'), o['head'], outl=0.005)
+        cube(pre + '_brim', c, (0, 0.08, 0.42), (0.56, 0.62, 0.04), toon('K_red', '#d8322a', '#7a1410'), o['head'], outl=0.005)
+        for z in (0.75, 1.0): cube(pre + f'_stripe{z}', c, (0, -0.165, z), (0.57, 0.01, 0.05), flat('K_yel', '#ffd23a', 1.2), o['root'], outl=0)
+    else:  # doctor
+        o = client(pre, c, loc, face, coat='#f6f6f2', coat_s='#babab4', legs_hex='#3a5a8a')
+        cube(pre + '_steth', c, (0, -0.17, 1.0), (0.3, 0.01, 0.04), toon('K_grey', '#7a7e88', '#3a3e48'), o['root'], outl=0)
+        for sx in (1, -1): cube(pre + f'_stethl{sx}', c, (sx * 0.14, -0.17, 0.9), (0.04, 0.01, 0.2), toon('K_grey', '#7a7e88', '#3a3e48'), o['root'], outl=0)
+        cube(pre + '_mirror', c, (0, -0.18, 0.4), (0.12, 0.02, 0.12), toon('K_silver', '#e8eef4', '#8a9098'), o['head'], rot=(0, 0.785, 0), outl=0.004)
+    # approval badge on the chest (pops in when stamped): green disc + white check
+    b = piv(pre + '_badge', c, (0.12, -0.175, 1.0), o['root']); b.scale = (0.001, 0.001, 0.001)
+    cube(pre + '_bdisc', c, (0, 0, 0), (0.16, 0.012, 0.16), flat('K_green', '#3ad06a', 1.3), b, rot=(0, 0.785, 0), outl=0.004)
+    cube(pre + '_bck1', c, (-0.025, -0.008, -0.01), (0.03, 0.006, 0.07), flat('W_white', '#ffffff'), b, rot=(0, 0.7, 0), outl=0)
+    cube(pre + '_bck2', c, (0.02, -0.008, 0.015), (0.03, 0.006, 0.12), flat('W_white', '#ffffff'), b, rot=(0, -0.6, 0), outl=0)
+    o['badge'] = b
+    return o

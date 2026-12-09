@@ -45,14 +45,12 @@ elif shot == '04':  # "witch wasn't a real job": a busy tax office; she SLAMS he
         cube(f'O_tray{k}', C, (x, 0.3, 1.16), (0.36, 0.46, 0.1), toon('O_traym', '#3a3a44', '#16161e'), outl=0.006)
         for j in range(3 + 2 * k): cube(f'O_stack{k}{j}', C, (x + 0.02 * (j % 2), 0.3, 1.2 + j * 0.035), (0.3, 0.4, 0.03), formm, rot=(0, 0, 0.08 * (j % 3 - 1)), outl=0.003)
     T = tax_man('T', C, (-0.45, 0.65, 0.0), face=math.radians(10), case=False); T['root'].scale = (1.2, 1.2, 1.2)
-    T['arms']['R'].rotation_euler = (-2.6, 0, 0.1); T['head'].rotation_euler = (-0.25, 0, 0)
-    Q = queen_witch('Q', C, (-1.8, 0.05, 0), face=math.radians(70), mood='smug')
-    Q['hands']['L'].rotation_euler = (-1.25, 0, -0.5)
-    for i, (x, y) in enumerate(((-2.9, -0.6), (-3.6, -1.2))):   # the queue behind her: bored people waiting
-        K = client(f'QU{i}', C, (x, y, 0), face=math.radians(75), coat=('#6a4a3a', '#3a5a4a')[i], coat_s=('#3a2418', '#1a2e24')[i])
-    cube('O_form', C, (-0.85, 0.12, 1.115), (0.42, 0.56, 0.012), formm, rot=(0, 0, 0.2), outl=0.005)
-    cube('O_formline', C, (-0.85, 0.12, 1.122), (0.28, 0.04, 0.004), flat('S_textink2', '#5a4a3a'), rot=(0, 0, 0.2), outl=0)
-    camera('CAM', C, (-0.45, -2.35, 1.0), (-1.55, 0.1, 1.6), lens=24, roll=math.radians(-6))          # cut A: low angle on her
+    T['arms']['R'].rotation_euler = (-1.55, 0, 0.1)
+    SPOT = (-1.72, -0.18); STEP = (-1.15, -0.35)              # applicant stands at the counter's left end; the line trails off to the left and back
+    for i, k in enumerate(('chef', 'fire', 'doc')): worker(f'WK{i}', C, (SPOT[0] + STEP[0] * i, SPOT[1] + STEP[1] * i, 0), math.radians(60), k)
+    Q = queen_witch('Q', C, (SPOT[0] + STEP[0] * 3, SPOT[1] + STEP[1] * 3, 0), face=math.radians(60), mood='smug'); Q['root'].scale = (0.74, 0.74, 0.74)   # human-sized next to the humans
+    cube('O_form', C, (-0.86, -0.05, 1.112), (0.36, 0.3, 0.012), formm, rot=(0, 0, 0.05), outl=0.005)
+    camera('CAM', C, (-1.05, -4.2, 1.25), (-1.1, 0.1, 1.45), lens=34, roll=math.radians(-3))           # A: the booth, front-on: clerk and every applicant face us
     render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#55626e')
     lit_setup(sun_dir=(-0.35, -1.0, 0.6), sun_power=2.6, fill=1.2)
     plight('L_room', C, (-0.9, -1.6, 3.5), '#fff2dc', 420, 1.5); plight('L_fill', C, (-1.0, -4.0, 1.8), '#e8eeff', 180, 2.0); plight('L_win', C, (1.3, 1.0, 2.4), '#dff0ff', 120, 1.0)   # closed room: its own lights
