@@ -88,7 +88,7 @@ elif shot == '07':  # the march: a dozen witches in a line down to the river
         if i != 0: W['root'].scale = (0.8, 0.8, 0.8)
         W['hands']['L'].rotation_euler = (0.35 * (1 if i % 2 else -1), 0, 0); W['hands']['R'].rotation_euler = (-0.35 * (1 if i % 2 else -1), 0, 0)
     grass_field('G7_', C, -9, 9, -4, 5, 260)
-    cam = camera('CAM', C, (4.6, -5.6, 2.0), (-1.6, -0.3, 1.3), lens=30, roll=math.radians(2))   # side-on to the column: every witch readable, marching toward the river   # the whole line of witches in frame, river ahead of them
+    cam = camera('CAM', C, (3.6, -4.6, 1.7), (-1.4, -0.2, 1.35), lens=36, roll=math.radians(2))   # tighter: the column fills the frame   # side-on to the column: every witch readable, marching toward the river   # the whole line of witches in frame, river ahead of them
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET); dof(cam, bpy.data.objects['W4_head'], 5.6)
 elif shot == '08':  # slow-mo: the mandrake spins over the river
     danube_world('DW', C)
@@ -160,7 +160,7 @@ elif shot == '13':  # "nobody laughed": three officials hide behind a desk, peek
     for i, x in enumerate((-0.75, 0.0, 0.75)):
         o = official(f'OF{i}', C, (x, 0.75, -0.12 + 0.06 * (i % 2)), face=math.radians(0), sweat=True)
         for sd in 'LR': o['arms'][sd].rotation_euler = (-1.6, 0, 0)          # fingers gripping the desk edge
-    cam = camera('CAM', C, (0.3, -2.6, 1.2), (0.0, 0.6, 1.25), lens=30, roll=math.radians(4))
+    cam = camera('CAM', C, (0.3, -2.3, 1.3), (0.0, 0.6, 1.5), lens=34, roll=math.radians(4))   # tighter on the three peeking faces
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(-0.5, -1.0, 0.6), sun_power=2.0, fill=1.0)
 elif shot == '14':  # "a Swiss referee cost Romania a big football match": he points to the spot
     stadium('ST', C)
@@ -202,7 +202,7 @@ elif shot == '17':  # "known to wear purple": a rail of purple suits, he knots a
     for k in range(5): suit_on_hanger(f'SU{k}', C, (-1.1 + k * 0.55, 0.9, 2.05), ('#6a2a9a', '#7a34aa')[k % 2], '#2e0e48')
     O = official('OF0', C, (0, -0.3, 0), coat='#eeeaf4', coat_s='#9a96a8', tie='#8a3ac8', tie_s='#3e1260')
     O['arms']['L'].rotation_euler = (-0.75, 0, -0.6); O['arms']['R'].rotation_euler = (-0.75, 0, 0.6)   # both hands at the knot
-    cam = camera('CAM', C, (0.3, -3.3, 1.4), (0.0, 0.3, 1.5), lens=30, roll=math.radians(3))
+    cam = camera('CAM', C, (0.3, -2.7, 1.55), (0.0, 0.35, 1.6), lens=33, roll=math.radians(3))   # tighter: him + the purple rail, little floor
     plight('L_rail', C, (0, -0.6, 3.0), '#ffe2c0', 160, 0.6)
     render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); dof(cam, bpy.data.objects['OF0_head'], 4.0)
 elif shot == '18':  # "just to block evil energy": a curse bolt bounces off the purple suit
@@ -264,7 +264,7 @@ if shot == '22':  # "So the Senate fought back with a new bill": the scroll roll
     official('SPK', C, (0, -2.25, 0.24), face=0.0); bpy.data.objects['SPK_shL'].rotation_euler = (-1.3, 0, 0.2)
     scroll_unroll('SCR', C, (0, -3.05, 1.21), [(-0.3, -0.25), (-0.5, -0.7), (-0.9, -0.2), (-1.4, -0.02), (-1.2, -0.01)])
     cam = camera('CAM', C, (0.5, -6.6, 1.5), (0.0, 0.5, 2.1), lens=24, roll=math.radians(-3))
-    plight('L_hall', C, (0, -3, 7.5), '#ffe0b0', 2500, 3.0); plight('L_hall2', C, (0, 3, 6.5), '#ffe0b0', 2000, 3.0)
+    plight('L_hall', C, (0, -3, 7.5), '#ffe0b0', 1100, 3.0); plight('L_hall2', C, (0, 3, 6.5), '#ffe0b0', 900, 3.0)
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**WARM)
 elif shot in ('23', '24'):  # 23: ball says sunny, it pours outside (FINED = 2D stamp) / 24: handcuffs click on (meter -> ABSURD! fire)
     rainy_window_room('RW', C)

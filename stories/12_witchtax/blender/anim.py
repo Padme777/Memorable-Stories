@@ -66,7 +66,7 @@ elif n == 2:  # the curse bolt shoots across the sky and slams into the colossal
     sp = flat('E_hit', '#f0c8ff', 4.0); th = 0.2 + len(segs) * dur
     for k in range(10):                                         # impact burst on the tower
         ang = k * 0.628; o = cube(f'HIT{k}', C, tuple(hit), (1.4, 1.4, 6.0), sp, rot=(0, ang, 0), outl=0)
-        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', th, (0.001, 0.001, 0.001)); key(o, 'scale', th + 0.12, (1, 1, 1)); key(o, 'scale', th + 0.6, (0.3, 0.3, 0.3))
+        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', th, (0.001, 0.001, 0.001)); key(o, 'scale', th + 0.12, (1, 1, 1)); key(o, 'scale', th + 0.6, (0.001, 0.001, 0.001))
         key(o, 'location', th, tuple(hit)); key(o, 'location', th + 0.6, tuple(hit + Vector((math.cos(ang), -0.5, math.sin(ang))) * 3.5))
     push_in(cam, 0.6)
 elif n == 3:  # tarot cards flip one by one, then the $7 bill slides over on "cash"
@@ -185,7 +185,7 @@ elif n == 10:  # "her next spell": she hoists the book up from the cauldron, bub
 elif n == 11:  # two jars SLAM onto the table (squash on impact, everything jolts)
     for nm, t in (('JP', 0.12), ('JD', 0.45)):
         j = O[nm]; e = j.location.copy()
-        key(j, 'location', 0, (e.x, e.y, e.z + 1.6), 'CONSTANT'); key(j, 'location', t - 0.12, (e.x, e.y, e.z + 1.6)); key(j, 'location', t, tuple(e))
+        sx_ = -1 if nm == 'JP' else 1; key(j, 'location', 0, (e.x + sx_ * 1.1, e.y - 0.3, e.z + 1.0), 'CONSTANT'); key(j, 'location', t - 0.12, (e.x + sx_ * 1.1, e.y - 0.3, e.z + 1.0)); key(j, 'location', t, tuple(e))   # swing in from the sides, never past her face
         key(j, 'scale', t, (1, 1, 1)); key(j, 'scale', t + 0.05, (1.15, 1.15, 0.8)); key(j, 'scale', t + 0.16, (1, 1, 1))
     c0 = cam.location.copy()
     for k, d in enumerate((0, 0.03, -0.025, 0.015, 0)): key(cam, 'location', 0.45 + k * 0.04, (c0.x + d, c0.y, c0.z - d))
@@ -293,6 +293,7 @@ elif n == 26:  # she calmly sips her tea (meter burning above)
     push_in(cam, 0.15)
 elif n == 27:  # she flicks a tarot card; it spins straight at the camera
     fc = O['FLYCARD']; e = fc.location.copy(); r0 = fc.rotation_euler.copy()
+    e = Vector((0.05, -1.75, 1.42))                                   # ends right in front of the lens, big
     key(fc, 'location', 0, (0.0, 0.1, 1.35)); key(fc, 'location', 0.3, (0.0, 0.1, 1.35)); key(fc, 'location', 1.4, tuple(e), 'LINEAR')
     key(fc, 'rotation_euler', 0.3, (r0.x, r0.y, r0.z - 6.0)); key(fc, 'rotation_euler', 1.4, tuple(r0), 'LINEAR')
     key(fc, 'scale', 0, (1, 1, 1)); key(fc, 'scale', 1.4, tuple(fc.scale))
@@ -318,7 +319,7 @@ elif n == 30:  # pull back from the campfire: flames dance, embers rise
         for j in range(8): key(f_, 'scale', j * 0.2, (s0[0] * (1.1 if (j + k) % 2 else 0.9), s0[1] * (0.9 if (j + k) % 2 else 1.1), s0[2] * (1.2 if (j + k) % 2 else 0.85)))
     for k in range(5):
         em = O[f'FIRE_ember{k}']; e = em.location.copy(); key(em, 'location', 0, tuple(e)); key(em, 'location', 1.4, (e.x + 0.1, e.y, e.z + 1.2))
-    push_in(cam, -1.5)
+    push_in(cam, -0.6)
 else:
     push_in(cam, 0.25)
 
@@ -363,18 +364,20 @@ elif n == 3:
         if br: e = br.location.copy(); key(br, 'location', 2.6, tuple(e)); key(br, 'location', 2.8, (e.x, e.y, e.z + 0.05))
     if O.get('K_shL'): h = O['K_shL']; key(h, 'rotation_euler', 2.2, (-1.3, 0, 0)); key(h, 'rotation_euler', 2.6, (-1.6, 0, 0)); key(h, 'rotation_euler', 2.85, (-1.2, 0, 0))
 elif n == 5:   # she fumes: cut to her face at 2.4 s, steam puffs from under the hat
-    hp = wp('Q_head', 2.4) + Vector((0, 0, 0.35)); sc.frame_set(F(2.38)); c0 = cam.location.copy(); r0 = cam.rotation_euler.copy()
-    B = hp + Vector((0.25, -1.9, -0.05)); qb = (hp - B).to_track_quat('-Z', 'Y').to_euler()
+    hp = wp('Q_head', 2.4) + Vector((0, 0, 0.1)); sc.frame_set(F(2.38)); c0 = cam.location.copy(); r0 = cam.rotation_euler.copy()
+    B = hp + Vector((0.35, -3.1, -0.25)); qb = ((hp - Vector((0, 0, 0.35))) - B).to_track_quat('-Z', 'Y').to_euler()   # medium close-up: whole hat + steam in frame, face in the upper half
     key(cam, 'rotation_euler', 2.38, tuple(r0), 'CONSTANT'); key(cam, 'rotation_euler', 2.4, tuple(qb), 'CONSTANT')
     key(cam, 'location', 2.38, tuple(c0), 'CONSTANT'); key(cam, 'location', 2.4, tuple(B), 'CONSTANT'); key(cam, 'location', D, tuple(B + Vector((0, 0.3, 0))))
-    for sx in (1, -1): particles(f'STM{sx}', wp('Q_head', 2.5) + Vector((sx * 0.45, 0, 0.45)), 2.5, 4.0, 10, (sx * 0.25, 0, 0.9), '#e8e8f0', size=0.09, spread=0.05, seed=3 + sx, strength=1.0)
+    for sx in (1, -1): particles(f'STM{sx}', wp('Q_head', 2.5) + Vector((sx * 0.5, -0.1, 0.45)), 2.5, 4.0, 12, (sx * 0.35, 0, 1.0), '#f4f4fa', size=0.14, spread=0.05, seed=3 + sx, strength=1.0)
 elif n == 6:
-    particles('LEAF', (-3.0, -1.0, 1.8), 0.0, 2.0, 12, (6.0, 0.4, 0.3), '#8ac04a', size=0.08, spread=1.2, seed=6, strength=1.0)
+    particles('LEAF', (-2.2, -2.6, 1.5), 0.0, 2.0, 16, (4.5, 0.3, 0.4), '#8ac04a', size=0.14, spread=0.9, seed=6, strength=1.0)
 elif n == 10:
+    if O.get('CAUL_glow'): O['CAUL_glow'].data.energy = 45
     particles('SPK', wp('BK_rune'), 0.4, 1.6, 12, (0, -0.2, 0.7), '#ffd23a', size=0.04, spread=0.15, seed=10, strength=3.0)
 elif n == 11:
     burst('CB1', wp('JP_glass', 0.12), 0.12, n_=8, size=0.8); burst('CB2', wp('JD_glass', 0.45), 0.45, n_=8, size=0.8)
 elif n == 12:
+    if O.get('CAUL_glow'): O['CAUL_glow'].data.energy = 45
     burst('WINK', wp('Q_eyeW1', 0.45) + Vector((0.15, -0.1, 0.12)), 0.45, n_=6, size=0.5, col='#ffe08a')
 elif n == 13:
     for i in range(3):
@@ -399,6 +402,7 @@ elif n == 22:
 elif n == 24:
     burst('CUFF', wp('BALL', 0.2), 0.2, n_=10, size=0.9, col='#ff5a4a')
 elif n == 25:
+    if O.get('CAUL_glow'): O['CAUL_glow'].data.energy = 45
     b = O['PRN']; e = b.location.copy()
     for j in range(10): key(b, 'location', j * 0.15, (e.x + 0.006 * (-1) ** j, e.y, e.z))
 elif n == 27:
