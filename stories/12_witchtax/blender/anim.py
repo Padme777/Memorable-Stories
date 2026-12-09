@@ -76,7 +76,7 @@ elif n == 3:  # tarot cards flip one by one, then the $7 bill slides over on "ca
     for sd, z in (('L', 0.2), ('R', -0.2)):
         h = O[f'Q_sh{sd}']; key(h, 'rotation_euler', 2.7, (-1.1, 0, z)); key(h, 'rotation_euler', 3.0, (-1.3, 0, z * 0.4))   # she reaches for the cash
     push_in(cam, 0.2)
-elif n == 4:  # two cuts. A: low angle, she winds up and SLAMS the form (squash, burst, shake). B: the clerk winds up and SLAMS the stamp.
+elif n == 4:  # the job parade: chef, firefighter, doctor each get a GREEN stamp + badge... then the witch gets the RED one
     def look(loc, tgt, roll=0.0):
         q = (Vector(tgt) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); q.rotate_axis('Z', roll); return tuple(q)
     def burst(name, at, t, n_=10, size=1.0, col='#fff6d0'):
@@ -84,44 +84,59 @@ elif n == 4:  # two cuts. A: low angle, she winds up and SLAMS the form (squash,
         for k in range(n_):
             ang = k * 2 * math.pi / n_; o = cube(f'{name}{k}', C, at, (0.035 * size, 0.01, 0.22 * size), m, rot=(0, -ang, 0), outl=0)
             off = Vector((math.cos(ang + math.pi / 2), 0, math.sin(ang + math.pi / 2)))
-            key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', t, (0.001, 0.001, 0.001)); key(o, 'scale', t + 0.05, (1, 1, 1)); key(o, 'scale', t + 0.3, (0.001, 0.001, 0.001))
-            key(o, 'location', t, tuple(Vector(at) + off * 0.15 * size)); key(o, 'location', t + 0.3, tuple(Vector(at) + off * 0.5 * size))
-    def shake(t, amp=0.04):
+            key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', t, (0.001, 0.001, 0.001)); key(o, 'scale', t + 0.05, (1, 1, 1)); key(o, 'scale', t + 0.28, (0.001, 0.001, 0.001))
+            key(o, 'location', t, tuple(Vector(at) + off * 0.15 * size)); key(o, 'location', t + 0.28, tuple(Vector(at) + off * 0.5 * size))
+    def shake(t, amp=0.035):
         c0 = cam.location.copy()
         for k, d in enumerate((0, amp, -amp * 0.8, amp * 0.5, -amp * 0.3, 0)): key(cam, 'location', t + k * 0.035, (c0.x + d, c0.y, c0.z - d * 0.6))
-    A_loc, A_tgt = (-0.45, -2.35, 1.0), (-1.55, 0.1, 1.6); B_loc, B_tgt = (0.35, -1.75, 1.45), (-0.6, 0.5, 1.5)   # B from his left: the stamp swings beside his face, never in front
-    cam.location = A_loc; cam.rotation_euler = look(A_loc, A_tgt, math.radians(-6))
-    key(cam, 'location', 0, A_loc); key(cam, 'rotation_euler', 0, look(A_loc, A_tgt, math.radians(-6)))
-    key(cam, 'location', 1.1, (A_loc[0] + 0.1, A_loc[1] + 0.12, A_loc[2] + 0.02))                                    # slow push during A
-    shake(0.38); cam.location = (A_loc[0] + 0.1, A_loc[1] + 0.12, A_loc[2] + 0.02)
-    key(cam, 'location', 1.12, B_loc, 'CONSTANT'); key(cam, 'rotation_euler', 1.12, look(B_loc, B_tgt, math.radians(4)), 'CONSTANT')   # CUT
-    key(cam, 'rotation_euler', 1.1, look(A_loc, A_tgt, math.radians(-6)), 'CONSTANT')
-    cam.location = B_loc; key(cam, 'location', 1.5, (B_loc[0] + 0.05, B_loc[1] + 0.08, B_loc[2])); shake(1.58, 0.05)
-    cam.location = (B_loc[0] + 0.05, B_loc[1] + 0.08, B_loc[2]); key(cam, 'location', (t1 - t0), (B_loc[0] + 0.12, B_loc[1] + 0.25, B_loc[2] - 0.02))
-    # A: wind-up (arm up, body leans back) -> slam (body squashes, form smacks down)
-    hl = O['Q_shL']; key(hl, 'rotation_euler', 0, (-1.5, 0, -0.9)); key(hl, 'rotation_euler', 0.25, (-2.9, 0, -0.6)); key(hl, 'rotation_euler', 0.36, (-1.2, 0, -0.5)); key(hl, 'rotation_euler', 0.5, (-1.3, 0, -0.5))
-    bd = O['Q_body']; key(bd, 'rotation_euler', 0, (0, 0, 0)); key(bd, 'rotation_euler', 0.25, (0.12, 0, 0)); key(bd, 'rotation_euler', 0.36, (-0.15, 0, 0)); key(bd, 'rotation_euler', 0.6, (-0.05, 0, 0))
-    qr = O['Q']; key(qr, 'scale', 0.34, (1, 1, 1)); key(qr, 'scale', 0.38, (1.06, 1.06, 0.9)); key(qr, 'scale', 0.52, (0.98, 0.98, 1.03)); key(qr, 'scale', 0.62, (1, 1, 1))
-    for sx in (1, -1):                                            # brows snap down: "take THAT"
-        br = O.get(f'Q_brow{sx}')
-        if br: r0 = br.rotation_euler.copy(); key(br, 'rotation_euler', 0.3, tuple(r0)); key(br, 'rotation_euler', 0.38, (r0.x, sx * 0.4, r0.z))
-    for nm in ('O_form', 'O_formline'):
-        o = O[nm]; e = o.location.copy(); key(o, 'location', 0, (e.x + 0.05, e.y - 0.1, e.z + 0.45)); key(o, 'location', 0.25, (e.x + 0.05, e.y - 0.1, e.z + 0.5)); key(o, 'location', 0.36, tuple(e))   # hovers above the counter, clear of her face
-        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', 0.22, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', 0.23, (1, 1, 1))
-    burst('BA', (-0.85, -0.05, 1.15), 0.36, size=1.2)
-    # B: the clerk's anticipation (stamp way up, body rises) -> SLAM (squash) -> head shake, mouth drops open
+    SX, SY = -0.85, -0.62; HIT = (-0.86, -0.12, 1.16)
+    green = (0.12, 0.52, 0.92); red = 1.55
+    # stamp arm + upright stamp: a quick green rhythm (bap... bap... bap...) then a big wind-up for the red one
+    keys = [(0, -1.55)]
+    for t in green: keys += [(t - 0.12, -2.4), (t, -1.5), (t + 0.08, -1.58)]
+    keys += [(1.3, -1.58), (1.45, -2.95), (red, -1.48), (red + 0.1, -1.6)]
     ar = O['T_shR']; st_ = O['T_stamp']
-    for t_, th in ((0, -1.55), (1.15, -1.55), (1.42, -2.95), (1.55, -1.5), (1.68, -1.6)):
-        key(ar, 'rotation_euler', t_, (th, 0, 0.1)); key(st_, 'rotation_euler', t_, (-th, 0, 0))
-    tr = O['T']; key(tr, 'scale', 1.4, (1.2, 1.2, 1.25)); key(tr, 'scale', 1.56, (1.27, 1.27, 1.08)); key(tr, 'scale', 1.75, (1.2, 1.2, 1.2))
-    burst('BB', (-0.85, -0.05, 1.2), 1.55, n_=12, size=1.4, col='#ffe08a')
-    hd = O['T_head']
-    for k, z in enumerate((0, 0.32, -0.32, 0.3, -0.26, 0.1, 0)): key(hd, 'rotation_euler', 1.8 + k * 0.13, (-0.25, 0, z))
+    for t, th in keys: key(ar, 'rotation_euler', t, (th, 0, 0.1)); key(st_, 'rotation_euler', t, (-th, 0, 0))
+    for t in green: burst(f'BG{int(t * 100)}', HIT, t, n_=8, size=0.9, col='#7aff8a')
+    burst('BR', HIT, red, n_=14, size=1.5, col='#ff5a4a')
+    tr = O['T']; key(tr, 'scale', 1.45, (1.2, 1.2, 1.26)); key(tr, 'scale', red + 0.02, (1.28, 1.28, 1.08)); key(tr, 'scale', red + 0.2, (1.2, 1.2, 1.2))
+    hd = O['T_head']; key(hd, 'rotation_euler', 1.25, (0, 0, 0)); key(hd, 'rotation_euler', 1.35, (0.15, 0, 0)); key(hd, 'rotation_euler', 1.5, (-0.1, 0, 0))   # looks her up and down
+    for k, z in enumerate((0, 0.32, -0.32, 0.3, -0.25, 0.1, 0)): key(hd, 'rotation_euler', 1.85 + k * 0.13, (-0.1, 0, z))
     mo = O.get('T_mouth')
-    if mo: key(mo, 'scale', 1.7, (1, 1, 1)); key(mo, 'scale', 1.85, (1.3, 1, 2.2))
-    for i in range(2):                                            # the queue shifts its weight, bored
-        r = O[f'QU{i}']; e = r.location.copy()
-        for j in range(5): key(r, 'rotation_euler', j * 0.7, (0, 0.04 * (-1) ** (j + i), math.radians(75)))
+    if mo: key(mo, 'scale', 1.75, (1, 1, 1)); key(mo, 'scale', 1.9, (1.3, 1, 2.2))
+    # the line: stamped at the spot -> badge pops + arm pump -> walks off toward camera-left; everyone behind steps up one slot
+    SP = Vector((-1.72, -0.18, 0)); ST = Vector((-1.15, -0.35, 0)); EXIT = Vector((-2.9, -2.6, 0))
+    def slot(k): return SP + ST * k
+    actors = [O['WK0'], O['WK1'], O['WK2'], O['Q']]
+    for a_i, r in enumerate(actors):
+        k = a_i; key(r, 'location', 0, tuple(slot(k)))
+        for j, t in enumerate(green):
+            if k == 0 and a_i == j:                               # this one is stamped now -> leaves
+                key(r, 'location', t + 0.1, tuple(slot(0))); mid = (slot(0) + EXIT) / 2; key(r, 'location', t + 0.22, (mid.x, mid.y, 0.08)); key(r, 'location', t + 0.4, tuple(EXIT))
+                key(r, 'rotation_euler', t + 0.08, (0, 0, math.radians(60))); key(r, 'rotation_euler', t + 0.2, (0, 0, math.radians(-30)))
+                k = -1; break
+            if k > 0:                                             # step up one slot with a little hop
+                a0, a1 = slot(k), slot(k - 1); m = (a0 + a1) / 2
+                key(r, 'location', t + 0.12, tuple(a0)); key(r, 'location', t + 0.24, (m.x, m.y, 0.07)); key(r, 'location', t + 0.36, tuple(a1)); k -= 1
+    for i, t in enumerate(green):
+        bd = O[f'WK{i}_badge']; key(bd, 'scale', t, (0.001, 0.001, 0.001)); key(bd, 'scale', t + 0.06, (1.4, 1.4, 1.4)); key(bd, 'scale', t + 0.16, (1, 1, 1))
+        h = O[f'WK{i}_shL']; key(h, 'rotation_euler', t, (0, 0, 0)); key(h, 'rotation_euler', t + 0.08, (-2.7, 0, 0)); key(h, 'rotation_euler', t + 0.3, (0, 0, 0))
+        hd_ = O[f'WK{i}_head']; key(hd_, 'rotation_euler', t, (0, 0, 0)); key(hd_, 'rotation_euler', t + 0.08, (-0.2, 0, 0)); key(hd_, 'rotation_euler', t + 0.25, (0, 0, 0))
+    q = O['Q']
+    QS = 0.74; key(q, 'scale', red, (QS, QS, QS)); key(q, 'scale', red + 0.04, (QS * 1.05, QS * 1.05, QS * 0.9)); key(q, 'scale', red + 0.18, (QS, QS, QS))
+    bdq = O['Q_body']; key(bdq, 'rotation_euler', red, (0, 0, 0)); key(bdq, 'rotation_euler', red + 0.06, (0.18, 0, 0)); key(bdq, 'rotation_euler', red + 0.35, (0.05, 0, 0))
+    hq = O['Q_head']; key(hq, 'rotation_euler', 1.9, (0, 0, 0)); key(hq, 'rotation_euler', 2.15, (0, 0, -0.9))      # turns her glare straight at us
+    for sx in (1, -1):
+        br = O.get(f'Q_brow{sx}')
+        if br: r0 = br.rotation_euler.copy(); key(br, 'rotation_euler', red, tuple(r0)); key(br, 'rotation_euler', red + 0.08, (r0.x, sx * 0.42, r0.z))
+    # camera: A (the line, slow push, small shakes on each green) -> cut B at 1.28 (tight two-shot) -> big shake on red
+    A_loc, A_tgt = (-1.05, -4.2, 1.25), (-1.1, 0.1, 1.45); B_loc, B_tgt = (-1.3, -3.15, 1.5), (-1.25, 0.15, 1.65)
+    key(cam, 'location', 0, A_loc); key(cam, 'rotation_euler', 0, look(A_loc, A_tgt, math.radians(-3)))
+    for t in green: cam.location = Vector(A_loc) + Vector((0.08, 0.1, 0)) * (t / 1.2); shake(t, 0.018)
+    cam.location = Vector(A_loc) + Vector((0.08, 0.1, 0)); key(cam, 'location', 1.26, tuple(cam.location)); key(cam, 'rotation_euler', 1.26, look(A_loc, A_tgt, math.radians(-3)), 'CONSTANT')
+    key(cam, 'location', 1.28, B_loc, 'CONSTANT'); key(cam, 'rotation_euler', 1.28, look(B_loc, B_tgt, math.radians(3)), 'CONSTANT')
+    cam.location = B_loc; key(cam, 'location', 1.5, (B_loc[0] + 0.04, B_loc[1] + 0.05, B_loc[2])); cam.location = (B_loc[0] + 0.04, B_loc[1] + 0.05, B_loc[2]); shake(red, 0.05)
+    key(cam, 'location', (t1 - t0), (B_loc[0] + 0.15, B_loc[1] + 0.25, B_loc[2] - 0.02))
 elif n == 5:  # the receipt keeps unrolling across the ground; she fumes
     f_ = O['RCPT_floor']; e = f_.location.copy()
     for t, sc_ in ((0, 0.12), (1.6, 0.45), (2.9, 0.75), (4.1, 1.0)):
