@@ -76,14 +76,14 @@ elif shot == '07':  # the march: a dozen witches in a line down to the river
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET); dof(cam, bpy.data.objects['W4_head'], 5.6)
 elif shot == '08':  # slow-mo: the mandrake spins over the river
     danube_world('DW', C)
-    M = mandrake('MAND', C, (0, 8.0, 1.75), rot=(0.4, -0.6, 0.3), s=1.4)
-    sp = toon('E_splash', '#e8f6ff', '#9ac8ea')
-    for k in range(16):
-        a = k / 16 * 2 * math.pi; r = 0.8 + 0.15 * (k % 2); h = 0.25 + 0.2 * ((k * 5) % 3)
-        cube(f'SPL{k}', C, (math.cos(a) * r, 8.0 + math.sin(a) * r * 0.6, h * 0.5 - 0.15), (0.09, 0.09, h), sp, rot=(math.sin(a) * 0.5, -math.cos(a) * 0.5, 0), outl=0.005)
-        cube(f'DROP{k}', C, (math.cos(a) * (r + 0.25), 8.0 + math.sin(a) * (r + 0.25) * 0.6, h + 0.15 + 0.1 * (k % 3)), (0.08, 0.08, 0.08), sp, outl=0.004)
-    cube('RING', C, (0, 8.0, -0.19), (2.2, 1.4, 0.02), toon('E_ring', '#cfe8ff', '#7aa8d8'), outl=0.006)
-    cam = camera('CAM', C, (0.8, 5.4, 1.2), (0, 8.0, 1.6), lens=35, roll=math.radians(-6))
+    M = mandrake('MAND', C, (0.15, 9.3, 1.25), rot=(0.35, 0.5, 2.9), s=1.0)   # flying toward the camera over the water
+    # no splash yet (it hits the water on the next beat): a motion arc behind it + the witches small on the bank it came from
+    trail = flat('E_trail', '#fff2d0', 1.0)
+    for k in range(6): cube(f'TRAIL{k}', C, (0.15 - 0.12 * k, 9.0 - k * 0.5, 1.45 + k * 0.16 - 0.012 * k * k), (0.05, 0.3 - 0.03 * k, 0.05), trail, rot=(0.3, 0, 0), outl=0)
+    for i in range(5):
+        W = queen_witch(f'BW{i}', C, (-2.0 + i * 0.75, 4.6 - 0.1 * i, 0), face=math.radians(185), mood='furious', cloak_hex=None if i == 2 else '#2a3a5a', hat_hex=None if i == 2 else '#2a1a30')
+        W['root'].scale = (0.75, 0.75, 0.75)
+    cam = camera('CAM', C, (0.6, 11.4, 0.35), (-0.4, 6.0, 1.35), lens=30, roll=math.radians(-6))
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET); dof(cam, bpy.data.objects['MAND_body'], 2.0)
 elif shot == '09':  # the curse flows downriver toward the parliament
     danube_world('DW', C)
