@@ -106,7 +106,8 @@ elif n == 4:  # two cuts. A: low angle, she winds up and SLAMS the form (squash,
         br = O.get(f'Q_brow{sx}')
         if br: r0 = br.rotation_euler.copy(); key(br, 'rotation_euler', 0.3, tuple(r0)); key(br, 'rotation_euler', 0.38, (r0.x, sx * 0.4, r0.z))
     for nm in ('O_form', 'O_formline'):
-        o = O[nm]; e = o.location.copy(); key(o, 'location', 0, (e.x - 0.35, e.y - 0.25, e.z + 0.75)); key(o, 'location', 0.25, (e.x - 0.3, e.y - 0.2, e.z + 0.8)); key(o, 'location', 0.36, tuple(e))
+        o = O[nm]; e = o.location.copy(); key(o, 'location', 0, (e.x + 0.05, e.y - 0.1, e.z + 0.45)); key(o, 'location', 0.25, (e.x + 0.05, e.y - 0.1, e.z + 0.5)); key(o, 'location', 0.36, tuple(e))   # hovers above the counter, clear of her face
+        key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', 0.22, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', 0.23, (1, 1, 1))
     burst('BA', (-0.85, -0.05, 1.15), 0.36, size=1.2)
     # B: the clerk's anticipation (stamp way up, body rises) -> SLAM (squash) -> head shake, mouth drops open
     ar = O['T_shR']; st_ = O['T_stamp']
