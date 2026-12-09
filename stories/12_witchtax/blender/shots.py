@@ -92,6 +92,57 @@ elif shot == '09':  # the curse flows downriver toward the parliament
     cam = camera('CAM', C, (-8.0, 4.5, 5.5), (8.0, 15.0, 0.5), lens=32, roll=math.radians(3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**SUNSET)
 
+INDOOR = dict(sun_dir=(-0.35, -1.0, 0.38), sun_power=1.6, fill=1.0)
+if shot == '10':   # "Then she announced her next spell": she holds up the spell book over the cauldron
+    hut_interior('IN', C)
+    cauldron('CAUL', C, (0.0, -0.3, 0.0))
+    Q = queen_witch('Q', C, (0.0, 0.7, 0.0), mood='smug')
+    Q['hands']['L'].rotation_euler = (-1.2, 0, 0.3); Q['hands']['R'].rotation_euler = (-1.2, 0, -0.3)
+    bk = piv('BK', C, (0, 0.2, 1.45), rot=(1.25, 0, 0))   # held at chest height: never over her face
+    cube('BK_cover', C, (0, 0, 0), (0.9, 0.62, 0.06), toon('S_cover', '#5a2a6a', '#2a1034'), bk)
+    for sx in (1, -1): cube(f'BK_page{sx}', C, (sx * 0.22, 0, -0.04), (0.42, 0.56, 0.04), toon('S_page', '#f6ead0', '#c8b48a'), bk, outl=0.004)
+    cube('BK_rune', C, (0, 0, 0.035), (0.16, 0.16, 0.01), flat('X_rune', '#ffd23a', 1.4), bk, rot=(0, 0, 0.785), outl=0)
+    cam = camera('CAM', C, (0.5, -3.3, 1.5), (0.0, 0.3, 1.85), lens=30, roll=math.radians(4))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR)
+elif shot == '11':  # "cat poop and a dead dog": two jars slam onto the table
+    hut_interior('IN', C)
+    jar('JP', C, (-0.42, -0.3, 1.01), 'poop'); jar('JD', C, (0.42, -0.25, 1.01), 'dog')
+    Q = queen_witch('Q', C, (0, 0.85, -0.55), mood='smug')
+    Q['hands']['L'].rotation_euler = (-1.0, 0, 0.3); Q['hands']['R'].rotation_euler = (-1.0, 0, -0.3)
+    cam = camera('CAM', C, (0.15, -2.3, 2.2), (0.0, 0.3, 1.45), lens=32, roll=math.radians(-3))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, bpy.data.objects['JP_glass'], 2.8)
+elif shot == '12':  # "My curses always work." close-up wink, cauldron glow from below
+    hut_interior('IN', C)
+    cauldron('CAUL', C, (0.0, -0.9, 0.0))
+    Q = queen_witch('Q', C, (0.0, 0.2, 0.0), mood='wink'); Q['head'].rotation_euler = (0.05, 0.08, 0.1)
+    cam = camera('CAM', C, (0.25, -2.6, 1.95), (0.0, 0.2, 1.6), lens=40, roll=math.radians(-5))   # face in the upper half, above the caption band
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(**INDOOR); dof(cam, Q['head'], 2.8)
+elif shot == '13':  # "nobody laughed": three officials hide behind a desk, peeking over it, sweating
+    wm = toon('O_wall2', '#7a6a8a', '#3e3450')
+    cube('C_wall', C, (0, 1.4, 4.0), (12, 0.2, 8.0), wm, outl=0); cube('C_floor', C, (0, -1, -0.03), (12, 8, 0.06), toon('O_carpet', '#8a2a3a', '#4a1020'), outl=0)
+    cube('C_window', C, (1.6, 1.28, 2.6), (1.4, 0.05, 1.6), flat('O_night', '#3a4a8a'), outl=0.012)
+    cube('C_flag', C, (-1.9, 1.2, 1.6), (0.05, 0.05, 3.2), toon('O_pole', '#c8a050', '#7a5a20'))
+    cube('C_desk', C, (0, 0.0, 0.5), (2.6, 0.9, 1.0), toon('O_desk2', '#6a3e22', '#341c0e'), outl=0.016)
+    for i, x in enumerate((-0.75, 0.0, 0.75)):
+        o = official(f'OF{i}', C, (x, 0.75, -0.12 + 0.06 * (i % 2)), face=math.radians(0), sweat=True)
+        for sd in 'LR': o['arms'][sd].rotation_euler = (-1.6, 0, 0)          # fingers gripping the desk edge
+    cam = camera('CAM', C, (0.3, -2.6, 1.2), (0.0, 0.6, 1.25), lens=30, roll=math.radians(4))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(-0.5, -1.0, 0.6), sun_power=2.0, fill=1.0)
+elif shot == '14':  # "a Swiss referee cost Romania a big football match": he points to the spot
+    stadium('ST', C)
+    R = referee('REF', C, (0.3, 3.5, 0), face=math.radians(-15))
+    R['arms']['R'].rotation_euler = (0, 1.45, 0); R['head'].rotation_euler = (0, 0, -0.35)   # arm straight out to the spot: penalty!
+    cam = camera('CAM', C, (0.9, 1.0, 0.75), (0.25, 3.6, 1.35), lens=30, roll=math.radians(-6))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.5, -0.8, 0.7), sun_col='#fff2dc', sun_power=3.0, sky_top='#4a7ad8', sky_hor='#cfe2ff', fill=1.4)
+    dof(cam, R['head'], 4.0)
+elif shot == '15':  # "so he could never whistle again": he blows, cheeks puffed, nothing comes out
+    stadium('ST', C)
+    R = referee('REF', C, (0, 3.5, 0), face=math.radians(-10), puff=True)
+    R['arms']['R'].rotation_euler = (-0.4, 0, 0.2); R['arms']['L'].rotation_euler = (-0.4, 0, -0.2); R['head'].rotation_euler = (-0.1, 0, 0)   # fists clenched, whistle in his mouth (no arm in front of the face)
+    cam = camera('CAM', C, (-0.2, 1.9, 1.35), (-0.12, 3.5, 1.08), lens=40, roll=math.radians(3))   # face above the caption band
+    render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.5, -0.8, 0.7), sun_col='#fff2dc', sun_power=3.0, sky_top='#4a7ad8', sky_hor='#cfe2ff', fill=1.4)
+    dof(cam, R['head'], 2.8)
+
 if STYLE == 'lit' and shot in ('03', '04', '05'):
     lit_setup(sun_dir=(-0.35, -1.0, 0.38), sun_power=3.2, fill=1.3)
     if shot in ('03', '04'): bpy.data.objects['SUN'].data.energy = 2.0   # indoors: softer key, the room lamps carry it

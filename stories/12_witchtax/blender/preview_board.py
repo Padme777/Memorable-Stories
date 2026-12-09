@@ -13,15 +13,18 @@ def stamp(im,txt,cx,cy,size,col=(226,48,47),rot=10):
     b=Image.new('RGBA',(W+20,H+20),(0,0,0,0)); bd=ImageDraw.Draw(b)
     bd.rectangle([6,6,W+6,H+6],fill=(246,234,208,235),outline=col,width=size//7); bd.text((pad+6,int(size*.2)),txt,font=F,fill=col)
     b=b.rotate(rot,expand=True,resample=Image.BICUBIC); im.paste(b,(int(cx-b.width/2),int(cy-b.height/2)),b)
+import sys
+BATCH=sys.argv[1] if len(sys.argv)>1 else 'a'
 B=[('03','CASH.',None,None),('04',None,None,'NOT A JOB'),('05','16%','/tmp/m_mild.png',None),('06','BRATARA','/tmp/m_mild.png',None),
    ('07','DOWN TO THE DANUBE','/tmp/m_mild.png',None),('08','MANDRAKE','/tmp/m_weird.png',None),('09','TO CURSE THE OFFICIALS','/tmp/m_weird.png',None)]
+if BATCH=='b': B=[('10','HER NEXT SPELL','/tmp/m_weird.png',None),('11','CAT POOP','/tmp/m_wait.png',None),('12','ALWAYS WORK.','/tmp/m_wait.png',None),('13','NOBODY LAUGHED','/tmp/m_wait.png',None),('14','A SWISS REFEREE','/tmp/m_wait.png',None),('15','NEVER WHISTLE AGAIN','/tmp/m_unh.png',None)]
 tiles=[]
 for s,cap,met,st in B:
     im=Image.open(f'/tmp/s{s}.png').convert('RGBA').resize((1080,1920))
     if met: im.alpha_composite(Image.open(met).convert('RGBA'))
     if st: stamp(im,st,620,1300,110)
-    if cap: caption(im,cap,(255,210,58) if cap in ('16%','BRATARA','MANDRAKE') else (255,255,255))
+    if cap: caption(im,cap,(255,210,58) if cap in ('16%','BRATARA','MANDRAKE','CAT POOP','NEVER WHISTLE AGAIN') else (255,255,255))
     tiles.append(im.convert('RGB'))
-W=360;H=640;S=Image.new('RGB',(W*7+60,H+50),'white'); d=ImageDraw.Draw(S); F=ImageFont.truetype(FP,28)
+W=360;H=640;S=Image.new('RGB',(W*len(B)+10*(len(B)-1),H+50),'white'); d=ImageDraw.Draw(S); F=ImageFont.truetype(FP,28)
 for i,(t,(s,*_)) in enumerate(zip(tiles,B)): S.paste(t.resize((W,H)),(i*(W+10),50)); d.text((i*(W+10)+6,10),'shot '+s,font=F,fill=(28,19,13))
-S.save('/home/claude/witchtax_board_03_09.png')
+S.save('/home/claude/witchtax_board_03_09.png' if BATCH=='a' else '/home/claude/witchtax_board_10_15.png')
