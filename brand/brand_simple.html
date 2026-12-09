@@ -31,10 +31,10 @@ g.fillStyle=TH.bg;g.fillRect(0,0,W,H);
 if(ICON){ gaugeO(400,410,300,26); }
 else{
   // line 1: C [gauge] MPLETELY   line 2: ABSURD   (centred in the 1546x423 safe area)
-  const s1=150,s2=250; g.font=`${s1}px Bowlby`; const wC=g.measureText('C').width,wRest=g.measureText('MPLETELY').width,r=s1*.36,gap=s1*.08;
+  const s1=128,s2=206; g.font=`${s1}px Bowlby`; const wC=g.measureText('C').width,wRest=g.measureText('MPLETELY').width,r=s1*.36,gap=s1*.08;
   const w1=wC+gap+r*2+gap+wRest; let x=W/2-w1/2;
-  x+=extruded('C',x,700,s1,14); gaugeO(x+gap+r,700-s1*.36,r,14); extruded('MPLETELY',x+gap*2+r*2,700,s1,14);
-  g.font=`${s2}px Bowlby`; const w2=g.measureText('ABSURD').width; extruded('ABSURD',W/2-w2/2,930,s2,20,V==='dark'?'#f2343e':TH.face);
+  x+=extruded('C',x,650,s1,12); gaugeO(x+gap+r,650-s1*.36,r,12); extruded('MPLETELY',x+gap*2+r*2,650,s1,12);
+  g.font=`${s2}px Bowlby`; const w2=g.measureText('ABSURD').width; extruded('ABSURD',W/2-w2/2,880,s2,16,V==='dark'?'#f2343e':TH.face);
 }
 window.__ready=true;
 </script></body></html>
