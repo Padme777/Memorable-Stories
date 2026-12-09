@@ -1,4 +1,4 @@
-# Memorable Stories — Series Bible (CORE)
+# Completely Absurd (ex Memorable Stories) — Series Bible (CORE)
 
 Claude's live memory for this channel. Read this fully every session; it wins over everything else.
 Full history, technical recipes and the machine log live in `bible_archive.md`: open it only when you
@@ -6,6 +6,8 @@ need a specific old lesson. Keep this file under ~150 lines: new lessons go here
 rule; everything else goes to the archive.
 
 ## 1. Identity (2026-12-09, replaces "every video looks different")
+
+- **Channel name: COMPLETELY ABSURD** (rebrand from Memorable Stories, creator pick 2026-12-09; handle to confirm). Icon `brand/completely_absurd_icon.png` (gauge on fire), banner `brand/completely_absurd_banner.png` (both regenerate from `brand/brand_assets.html?icon|banner`). Same name + icon on YouTube, TikTok, Instagram, Facebook.
 
 - **Promise:** *True stories so absurd they sound made up.* (bio, banner, pinned comments, titles where it fits)
 - **Story sources, in this order (creator 2026-12-09):** (1) recent absurd true events (last ~18 months: AI models and AI-driven channels don't know them; find them by web search), (2) games / internet / money (our best data: GTA bug, Fortnite, Bugha), (3) Romania / Eastern Europe (English channels barely cover it), (4) classics ONLY with a new angle (object/animal POV, the overlooked detail, a recent hook). Don't limit to one topic.
@@ -49,7 +51,6 @@ Story, structure, setting/era, palette, side characters, signature metaphor, end
   1. Search YouTube (Shorts filter) and TikTok for the story with 2–3 keyword variants, sorted by upload date.
   2. Count Shorts from the last 30 days that tell the same story: **0 → go · 1–2 → only with a clearly different angle (say which) · 3+ → skip.** Also skip if a channel in our exact niche already did it in the last 90 days with the same angle.
   3. **AI-overused list:** these top every AI "absurd history" list, so assume they're saturated and need a new angle by default: Emu War, Dancing Plague, Molasses Flood, London Beer Flood, Pig War, War of the Bucket, War of the Stray Dog, Hiroo Onoda, Garbo / fake spy network, Ghost Army, Frank Hayes, Sir Nils Olav, Great Stink, Lincoln's elephants, Cadaver Synod, Tarrare. Add every story we see competitors post.
-  4. Competitors to watch (same niche, same start date): @AbsurdButTrueShorts (joined 2026-11-08). Check their latest uploads before picking.
 
 ## 3. Retention + visual rules (condensed; details in archive §3)
 
