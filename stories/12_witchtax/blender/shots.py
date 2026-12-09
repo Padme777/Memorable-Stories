@@ -23,21 +23,39 @@ if shot == '03':   # inside the hut: $7 reading, cash
     camera('CAM', C, (1.05, -2.7, 2.35), (-0.05, 0.15, 1.2), lens=30, roll=math.radians(3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#2a1a14')
 
-elif shot == '04':  # "witch wasn't a real job": she slaps a form on the counter, the clerk rejects it (NOT A JOB = 2D overlay)
-    wallm = toon('O_wall', '#9aa8b0', '#55626e'); deskm = toon('O_desk', '#8a6a4a', '#4a3424'); formm = toon('O_form', '#f6ead0', '#c8b48a')
-    cube('O_wall', C, (0, 1.6, 4.0), (10, 0.2, 8.0), wallm, outl=0)   # tall enough that no sky shows above it
-    cube('O_floor', C, (0, -1, -0.03), (8, 6, 0.06), toon('O_floorm', '#6a6e78', '#3a3e48'), outl=0)
-    cube('O_window', C, (-1.6, 1.48, 2.4), (1.2, 0.05, 1.0), flat('O_sky', '#bfe3ee'), outl=0.012)
-    cube('O_cabinet', C, (1.9, 1.2, 0.8), (0.7, 0.6, 1.6), toon('O_cab', '#7a8a96', '#3e4a56'))
+elif shot == '04':  # "witch wasn't a real job": a busy tax office; she SLAMS her form down, the clerk SLAMS the reject stamp (NOT A JOB = 2D)
+    closed_room('OFC', C, -4.5, 3.0, -5.0, 1.7, 4.0, toon('O_wall', '#a8b4a0', '#5e6a58'), toon('O_floorm', '#7a6a5a', '#3e342a'), toon('O_ceilm', '#c8c8b8', '#7a7a6a'), window=(1.4, 2.3, 1.6, 1.3))
+    cube('O_outside', C, (1.4, 4.0, 1.5), (6, 0.2, 6), flat('O_sky', '#bfe3ee'), outl=0)
+    for k in range(3): cube(f'O_bld{k}', C, (0.6 + k * 0.8, 3.5, 1.0 + 0.4 * k), (0.6, 0.4, 2.6 + 0.8 * k), toon('O_bldm', '#d8c8b0', '#8a7a64'), outl=0.01)
+    deskm = toon('O_desk', '#8a6a4a', '#4a3424'); formm = toon('O_form', '#f6ead0', '#c8b48a'); cab = toon('O_cab', '#7a8a96', '#3e4a56')
+    for k in range(4):                                     # filing cabinets behind the clerk, drawers half open, papers sticking out
+        cube(f'O_cab{k}', C, (-0.2 + k * 0.75, 1.3, 0.8), (0.7, 0.6, 1.6), cab)
+        for d in range(3): cube(f'O_drw{k}{d}', C, (-0.2 + k * 0.75, 0.99, 0.3 + d * 0.5), (0.5, 0.04, 0.06), toon('O_handle', '#c8ccd4', '#6a707a'), outl=0)
+        cube(f'O_pap{k}', C, (-0.2 + k * 0.75 + 0.1, 1.15, 1.63), (0.3, 0.4, 0.06 + 0.04 * (k % 2)), formm, rot=(0, 0, 0.2 * k), outl=0.004)
+    for k, (x, z, w, h, c_) in enumerate(((-1.6, 2.6, 0.8, 1.0, '#c84a3a'), (-0.6, 2.8, 0.6, 0.8, '#3a6ac8'), (-3.4, 2.4, 0.7, 0.9, '#e8b83a'))):
+        cube(f'O_poster{k}', C, (x, 1.58, z), (w, 0.03, h), toon(f'O_post{k}', c_, '#3a2a2a'), outl=0.006)            # posters: colour only, no readable text
+        cube(f'O_postin{k}', C, (x, 1.56, z), (w * 0.6, 0.01, h * 0.25), flat('O_postw', '#f4f0e8'), outl=0)
+    cube('O_clock', C, (0.6, 1.58, 3.2), (0.5, 0.04, 0.5), flat('O_clockf', '#f4f0e8'), rot=(0, 0.785, 0), outl=0.006)
+    cube('O_clockh', C, (0.6, 1.55, 3.25), (0.03, 0.01, 0.18), flat('W_pupil', '#1a0c14'), outl=0)
+    cube('O_plant_pot', C, (2.4, 0.9, 0.25), (0.4, 0.4, 0.5), toon('O_pot', '#c86a3a', '#6a3418'))
+    for k in range(5): cube(f'O_leaf{k}', C, (2.4, 0.9, 0.75 + k * 0.12), (0.12, 0.5, 0.5), toon('E_mleaf', '#5f9a3a', '#2e5418'), rot=(0.4 * math.cos(k * 1.3), 0.4 * math.sin(k * 1.3), k * 1.1), outl=0.006)
+    cube('O_lamp', C, (-0.5, -0.5, 3.7), (1.6, 0.4, 0.12), flat('O_lampf', '#fff6e0', 1.5), outl=0.006)
     cube('O_counter', C, (0, 0.2, 0.55), (2.6, 0.7, 1.1), deskm, outl=0.016)
-    T = tax_man('T', C, (-0.45, 0.65, 0.0), face=math.radians(10), case=False); T['root'].scale = (1.2, 1.2, 1.2)                       # behind the counter, stamp raised
+    for k, x in enumerate((0.55, 0.95)):                     # paper trays piled high
+        cube(f'O_tray{k}', C, (x, 0.3, 1.16), (0.36, 0.46, 0.1), toon('O_traym', '#3a3a44', '#16161e'), outl=0.006)
+        for j in range(3 + 2 * k): cube(f'O_stack{k}{j}', C, (x + 0.02 * (j % 2), 0.3, 1.2 + j * 0.035), (0.3, 0.4, 0.03), formm, rot=(0, 0, 0.08 * (j % 3 - 1)), outl=0.003)
+    T = tax_man('T', C, (-0.45, 0.65, 0.0), face=math.radians(10), case=False); T['root'].scale = (1.2, 1.2, 1.2)
     T['arms']['R'].rotation_euler = (-2.6, 0, 0.1); T['head'].rotation_euler = (-0.25, 0, 0)
-    Q = queen_witch('Q', C, (-1.8, 0.05, 0), face=math.radians(70), mood='smug')        # at the end of the counter, facing the clerk (never inside the counter)
+    Q = queen_witch('Q', C, (-1.8, 0.05, 0), face=math.radians(70), mood='smug')
     Q['hands']['L'].rotation_euler = (-1.25, 0, -0.5)
+    for i, (x, y) in enumerate(((-2.9, -0.6), (-3.6, -1.2))):   # the queue behind her: bored people waiting
+        K = client(f'QU{i}', C, (x, y, 0), face=math.radians(75), coat=('#6a4a3a', '#3a5a4a')[i], coat_s=('#3a2418', '#1a2e24')[i])
     cube('O_form', C, (-0.85, 0.12, 1.115), (0.42, 0.56, 0.012), formm, rot=(0, 0, 0.2), outl=0.005)
     cube('O_formline', C, (-0.85, 0.12, 1.122), (0.28, 0.04, 0.004), flat('S_textink2', '#5a4a3a'), rot=(0, 0, 0.2), outl=0)
-    camera('CAM', C, (-0.5, -4.2, 1.8), (-0.95, 0.15, 1.55), lens=30, roll=math.radians(2))
+    camera('CAM', C, (-0.45, -2.35, 1.0), (-1.55, 0.1, 1.6), lens=24, roll=math.radians(-6))          # cut A: low angle on her
     render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#55626e')
+    lit_setup(sun_dir=(-0.35, -1.0, 0.6), sun_power=2.6, fill=1.2)
+    plight('L_room', C, (-0.9, -1.6, 3.5), '#fff2dc', 420, 1.5); plight('L_fill', C, (-1.0, -4.0, 1.8), '#e8eeff', 180, 2.0); plight('L_win', C, (1.3, 1.0, 2.4), '#dff0ff', 120, 1.0)   # closed room: its own lights
 
 elif shot == '05':  # the tax man, close: a receipt that keeps growing (16% / + HEALTH / + PENSION = 2D overlay cards)
     witch_hut_door('HUT', C, (0, 0.8, 0))
@@ -311,7 +329,7 @@ elif shot == '30':  # "...and that's a true story": pull back to the campfire wi
     cam = camera('CAM', C, (0.5, -8.0, 5.6), (0.0, 0.5, 0.9), lens=30, roll=math.radians(2))
     render_setup(int(1080 * scale), int(1920 * scale), samples=24); lit_setup(sun_dir=(0.4, -0.6, 0.4), sun_col='#7a8acc', sun_power=0.6, sky_top='#0a1030', sky_hor='#3a3a6a', fill=0.5)
 
-if STYLE == 'lit' and shot in ('03', '04', '05'):
+if STYLE == 'lit' and shot in ('03', '05'):
     lit_setup(sun_dir=(-0.35, -1.0, 0.38), sun_power=3.2, fill=1.3)
     if shot in ('03', '04'): bpy.data.objects['SUN'].data.energy = 2.0   # indoors: softer key, the room lamps carry it
 bpy.context.scene.render.filepath = out
