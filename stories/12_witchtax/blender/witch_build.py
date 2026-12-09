@@ -1,5 +1,5 @@
 # #12 witch tax: characters + sets (blocky house style). Run inside Blender after brand/blk_helpers.py.
-import bpy, math
+import bpy, math, os
 from mathutils import Vector
 
 def queen_witch(pre, c, loc=(0, 0, 0), face=0.0, lean=0.0, mood='smug'):
@@ -99,10 +99,14 @@ def witch_hut_door(pre, c, loc=(0, 0, 0)):
     dh = piv(pre + '_hinge', c, (-0.74, -0.1, 0), root, rot=(0, 0, 1.55))   # opened inward: the stamp goes on the wall where the camera sees it
     for k in range(5): cube(pre + f'_plank{k}', c, (0.15 + k * 0.3, 0, 1.45), (0.28, 0.1, 2.9), door, dh, outl=0.01)
     cube(pre + '_brace', c, (0.75, -0.06, 1.45), (1.4, 0.04, 0.14), frame, dh, rot=(0, 0.9, 0), outl=0.008)
-    # fresh TAX stamp on the wall left of the doorway (where the tax man just slapped it)
-    text(pre + '_TAXwall', c, 'TAX', (-1.45, -0.04, 2.05), 0.42, red, root, rot=(math.pi / 2, 0, 0.0), extrude=0.005).rotation_euler = (math.pi / 2, 0.18, 0)
-    for k, (dx, dz, w, h) in enumerate(((0, 0.29, 1.0, 0.06), (0, -0.29, 1.0, 0.06), (-0.48, 0, 0.06, 0.62), (0.48, 0, 0.06, 0.62))):
-        cube(pre + f'_wframe{k}', c, (-1.45 + dx, -0.035, 2.05 + dz), (w, 0.01, h), red, root, rot=(0, 0.18, 0), outl=0)
+    # tax notice nailed to the wall left of the doorway: cream paper, red rubber-stamped TAX, one nail
+    note = piv(pre + '_notice', c, (-1.33, -0.05, 2.0), root, rot=(0, 0.12, 0))
+    cube(pre + '_paper', c, (0, 0, 0), (0.62, 0.012, 0.78), toon('H_paper', '#f6ead0', '#c8b48a'), note, outl=0.006)
+    cube(pre + '_paperline1', c, (0, -0.008, 0.27), (0.44, 0.004, 0.035), flat('H_ink', '#5a4a3a'), note, outl=0)
+    cube(pre + '_paperline2', c, (-0.05, -0.008, 0.19), (0.34, 0.004, 0.03), flat('H_ink', '#5a4a3a'), note, outl=0)
+    text(pre + '_TAX', c, 'TAX', (0, -0.012, -0.04), 0.3, red, note, rot=(math.pi / 2, -0.12, 0), extrude=0.002, font=os.path.join(REPO, 'brand/fonts/InterDisplay-Black.otf'))
+    cube(pre + '_underline', c, (0, -0.011, -0.2), (0.46, 0.004, 0.04), red, note, rot=(0, -0.12, 0), outl=0)
+    cube(pre + '_nail', c, (0, -0.02, 0.33), (0.05, 0.03, 0.05), toon('H_nail', '#9aa0a8', '#4a5058'), note, outl=0.004)
     # thatched roof overhang framing the doorway
     straw = toon('H_thatch', '#d9a64a', '#8a5e24'); straw2 = toon('H_thatch2', '#c8913a', '#7a4e1c')
     for sx in (1, -1):
