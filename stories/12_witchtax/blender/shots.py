@@ -22,41 +22,35 @@ if shot == '03':   # inside the hut: $7 reading, cash
     camera('CAM', C, (1.05, -2.7, 2.35), (-0.05, 0.15, 1.2), lens=30, roll=math.radians(3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#2a1a14')
 
-elif shot == '04':  # the book of official jobs: no WITCH
-    hut_interior('IN', C)
-    Q = queen_witch('Q', C, (0.9, 1.0, 0), mood='smug')
-    Q['hands']['L'].rotation_euler = (0, 0, 2.0); Q['hands']['R'].rotation_euler = (0, 0, -2.0)   # shrug
-    Q['head'].rotation_euler = (0, 0.18, 0)
-    book = piv('BOOK', C, (-0.1, -0.55, 1.12), rot=(0.85, 0, 0.06))
-    cover = toon('S_cover', '#7a2a2a', '#3e1010')
-    cube('BOOK_cover', C, (0, 0, -0.04), (1.5, 1.0, 0.06), cover, book)
-    for sx in (1, -1):
-        cube(f'BOOK_page{sx}', C, (sx * 0.37, 0, 0.0), (0.72, 0.94, 0.05), toon('S_page', '#f6ead0', '#c8b48a'), book, rot=(0, sx * -0.06, 0), outl=0.006)
-    text('BOOK_title', C, 'OFFICIAL JOBS', (-0.37, 0.36, 0.07), 0.07, ink, book, rot=(0, 0, 0), extrude=0.001, font=FONT)
-    for i, job in enumerate(('BAKER', 'DRIVER', 'EMBALMER', 'VALET', 'DRIVING TEACHER')):
-        text(f'BOOK_j{i}', C, job, (-0.37, 0.2 - i * 0.12, 0.07), 0.065, ink, book, rot=(0, 0, 0), extrude=0.001, font=FONT)
-    text('BOOK_nowitch', C, 'WITCH?', (0.37, 0.05, 0.07), 0.12, red, book, rot=(0, 0, -0.15), extrude=0.001, font=FONT)
-    text('BOOK_nope', C, 'NOT A JOB', (0.37, -0.12, 0.07), 0.08, red, book, rot=(0, 0, -0.15), extrude=0.001, font=FONT)
-    camera('CAM', C, (-0.15, -3.3, 2.3), (-0.05, -0.1, 1.45), lens=30, roll=math.radians(-3))
-    render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#2a1a14')
+elif shot == '04':  # "witch wasn't a real job": she slaps a form on the counter, the clerk rejects it (NOT A JOB = 2D overlay)
+    wallm = toon('O_wall', '#9aa8b0', '#55626e'); deskm = toon('O_desk', '#8a6a4a', '#4a3424'); formm = toon('O_form', '#f6ead0', '#c8b48a')
+    cube('O_wall', C, (0, 1.6, 2.0), (8, 0.2, 4.0), wallm, outl=0)
+    cube('O_floor', C, (0, -1, -0.03), (8, 6, 0.06), toon('O_floorm', '#6a6e78', '#3a3e48'), outl=0)
+    cube('O_window', C, (-1.6, 1.48, 2.4), (1.2, 0.05, 1.0), flat('O_sky', '#bfe3ee'), outl=0.012)
+    cube('O_cabinet', C, (1.9, 1.2, 0.8), (0.7, 0.6, 1.6), toon('O_cab', '#7a8a96', '#3e4a56'))
+    cube('O_counter', C, (0, 0.2, 0.55), (2.6, 0.7, 1.1), deskm, outl=0.016)
+    T = tax_man('T', C, (0.35, 0.65, 0.0), face=math.radians(10), case=False); T['root'].scale = (1.2, 1.2, 1.2)                       # behind the counter, stamp raised
+    T['arms']['R'].rotation_euler = (-2.6, 0, 0.1); T['head'].rotation_euler = (-0.25, 0, 0)
+    Q = queen_witch('Q', C, (-0.8, -0.3, 0), face=math.radians(-55), mood='smug')       # proud, slapping her form down
+    Q['hands']['L'].rotation_euler = (-1.25, 0, -0.5)
+    cube('O_form', C, (0.05, -0.02, 1.115), (0.42, 0.56, 0.012), formm, rot=(0, 0, 0.2), outl=0.005)
+    cube('O_formline', C, (0.05, -0.02, 1.122), (0.28, 0.04, 0.004), flat('S_textink2', '#5a4a3a'), rot=(0, 0, 0.2), outl=0)
+    camera('CAM', C, (0.3, -4.1, 1.8), (-0.25, 0.15, 1.6), lens=30, roll=math.radians(2))
+    render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#55626e')
 
-elif shot == '05':  # the tax man is back: a receipt that never ends
-    witch_hut_door('HUT', C, (0, 0, 0))
-    Q = queen_witch('Q', C, (0.15, -0.2, 0), lean=-0.1, mood='furious')
-    Q['hands']['L'].rotation_euler = (0, 0, 0.5); Q['hands']['R'].rotation_euler = (0, 0, -0.5)    # hands on hips
-    T = tax_man('T', C, (-0.35, -1.55, 0), face=math.radians(-10)); T['root'].scale = (0.85, 0.85, 0.85)
-    for o in [o for o in bpy.data.objects if o.name.startswith('T_st')]: o.hide_render = True        # stamp away, receipt out
-    T['arms']['R'].rotation_euler = (-1.4, 0, 0); T['arms']['L'].rotation_euler = (-1.4, 0, 0)
-    rc = piv('RCPT', C, (-0.4, -2.05, 0.55), rot=(0, 0, math.radians(-10)))
+elif shot == '05':  # the tax man, close: a receipt that keeps growing (16% / + HEALTH / + PENSION = 2D overlay cards)
+    witch_hut_door('HUT', C, (0, 0.8, 0))
+    Q = queen_witch('Q', C, (0.2, 0.55, 0), mood='furious')
+    Q['hands']['L'].rotation_euler = (0, 0, 0.5); Q['hands']['R'].rotation_euler = (0, 0, -0.5)
+    T = tax_man('T', C, (-0.1, -1.0, 0), face=math.radians(-8))
+    for o in [o for o in bpy.data.objects if o.name.startswith('T_st')]: o.hide_render = True
+    T['arms']['R'].rotation_euler = (-1.25, 0, 0.25); T['arms']['L'].rotation_euler = (-1.25, 0, -0.25)
     paper = toon('S_rcpt', '#fbf6ea', '#c8bea8')
-    cube('RCPT_top', C, (0, 0, 0.12), (0.44, 0.01, 0.3), paper, rc, outl=0.006)
-    cube('RCPT_floor', C, (0, -0.85, -0.53), (0.44, 1.7, 0.01), paper, rc, rot=(0.0, 0, 0), outl=0.006)  # unrolled across the ground
-    cube('RCPT_drop', C, (0, -0.02, -0.22), (0.44, 0.01, 0.6), paper, rc, outl=0.006)
-    lines = (('TAX', '16%'), ('+ HEALTH', ''), ('+ PENSION', ''), ('+ ...', ''))
-    for i, (a, b) in enumerate(lines):
-        text(f'RCPT_l{i}', C, a, (-0.04, -0.3 - i * 0.4, -0.52), 0.13, ink, rc, rot=(0, 0, 0), extrude=0.001, font=FONT)
-        if b: text(f'RCPT_r{i}', C, b, (0.15, -0.3 - i * 0.4, -0.52), 0.13, red, rc, rot=(0, 0, 0), extrude=0.001, font=FONT)
-    camera('CAM', C, (0.9, -5.2, 2.6), (-0.1, -1.5, 0.95), lens=28, roll=math.radians(4))
+    rc = piv('RCPT', C, (-0.1, -1.52, 0.8), rot=(0, 0, math.radians(-8)))
+    cube('RCPT_hang', C, (0, 0, -0.38), (0.36, 0.01, 0.8), paper, rc, outl=0.006)            # hangs from his hands...
+    cube('RCPT_floor', C, (0, -0.9, -0.79), (0.36, 1.8, 0.01), paper, rc, outl=0.006)        # ...and runs off across the ground
+    for i in range(7): cube(f'RCPT_ln{i}', C, (-0.04 + 0.03 * (i % 2), -0.006, -0.08 - i * 0.1), (0.24 - 0.06 * (i % 2), 0.004, 0.025), flat('S_rl', '#8a7a6a'), rc, outl=0)
+    camera('CAM', C, (0.35, -3.6, 1.35), (-0.1, -0.9, 1.25), lens=32, roll=math.radians(-3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#e8a060')
 
 bpy.context.scene.render.filepath = out
