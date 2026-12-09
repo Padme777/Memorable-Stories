@@ -20,17 +20,16 @@ rule; everything else goes to the archive.
 | Constant | Value |
 |---|---|
 | Visual style | **blocky 3D** (Emu War): big simple blocky characters, toon ramp + inverted-hull ink outlines, Blender 5.3 Eevee on the PC. Builders: `stories/11_emuwar/blender/blk_builders.py` = the shared asset library (every video ADDS pieces, never starts over) |
-| Mascot / narrator | **the campfire ember** (from the campfire "S" icon + `assets/character_variants*.png`), blocky version. Appears ~1 s at the pivot line reacting (big eyes, flame flares up) and in the ≤1 s end loop. Never in frame 0. Name: TBD by creator |
 | Voice | one fixed ElevenLabs voice for every video (creator picks once; note the voice ID here) |
 | Pivot phrase | "Here's the thing." (light turns night blue) |
 | Sign-off | last line "…and that's a true story." → ≤1 s loop into the campfire → frame 0 |
-| Signature HUD | **ABSURD-O-METER = gauge (variant B, creator pick 2026-12-09)**, code in `brand/absurd_meter.js` (demo: `brand/absurd_meter_demo.html`). Words MILD → WEIRD → WAIT WHAT → UNHINGED → ABSURD!; needle springs up on each beat (4–6 beats), only rises, pins past max at the payoff: gauge punches, sparks burst from the needle, glass cracks, ABSURD! swells (one ABSURD only, no stamp), flames burst from the top and keep burning low (campfire tie-in). Default y=440 so the fire has headroom. Sounds: `brand/gen_meter_sfx.py` → `brand/sfx/` (beat_1..4 rising pitch, payoff = boom + glass crack + fire whoosh, fire_loop under the burning meter), mixed 6–10 dB under the voice Default top-left; story counters (BULLETS 10,000 → 140) sit beside it, never on faces or in the caption band |
+| Signature HUD + mascot | **ABSURD-O-METER (gauge)** = the channel's character, no separate mascot (creator 2026-12-09: drawn mascots too goofy). Code `brand/absurd_meter.js`, demo `brand/absurd_meter_demo.html`, sounds `brand/gen_meter_sfx.py` → `brand/sfx/`. Words MILD → WEIRD → WAIT WHAT → UNHINGED → ABSURD!; wakes up on beat 1 (twitch), springs up on each beat (4–6), sweats/rattles from UNHINGED, only rises. **Finale per story** (`finale:`): `fire` (default), `explode` (wars/disasters), `spin` (chaos/no one knows why), `melt` (heat/sticky/slow collapse), `freeze` (stuck in time) + matching `payoff_<finale>.wav`. Rotate finales so it stays spicy; never the same finale 3 videos in a row. Default top-left, y=440 (headroom for fire); never on faces or in the caption band; beat SFX 6–10 dB under the voice |
 | Captions | 1–4 words, synced word by word, Inter Display Black, one keyword coloured (PAIN red 242,52,62 = loss, accent = win) |
 | Brand colour | campfire orange (255,150,50): loop bridge, meter, follow pill |
 | Format | 9:16, 30 fps, **40–50 s at 4 w/s (≈160–190 words)**, under 60 s (in-app songs work), −14 LUFS |
 
 ### What varies every video (the anti-template rule, replaces old §4 axes)
-Story, structure, setting/era, palette, side characters, signature metaphor, ending image.
+Story, structure, setting/era, palette, side characters, signature metaphor, ending image, meter finale.
 `engine/variety.py` checks only these story axes (≥3 of 4 must differ from each of the last 3):
 `structure · setting · metaphor · ending`. Never "vary" by changing the style or mascot.
 
@@ -106,5 +105,5 @@ Snapshot 2026-12-09: 11.8K views, 6.4K engaged, 66% avg viewed, 59.3% stayed, 15
 - (add: story, the contradiction line 1, the oddest detail, sources)
 
 ## 8. Open decisions for the creator
-- Mascot name and design (blocky ember): sketch 3 options, creator picks.
-- Fixed voice: pick one ElevenLabs voice and log its ID in §1.
+- Fixed voice: pick one ElevenLabs voice and log its ID in §1 (creator is choosing).
+- Series name on screen/title ("Absurd But True #N") + one specific spoken end CTA to test.
