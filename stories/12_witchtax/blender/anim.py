@@ -83,13 +83,13 @@ else:
                          fast_gi_quality=0.6, fast_gi_ray_count=4, fast_gi_step_count=8, fast_gi_distance=0.0, clamp_surface_indirect=10.0).items():
             try: setattr(ee, k, v)
             except Exception as e: print('eevee', k, e)
-        FILL = float(os.environ.get('EEVEE_FILL', '0.55'))   # Eevee lifts dark corners more than Cycles: less sky fill, deeper shadows
+        FILL = float(os.environ.get('EEVEE_FILL', '0.4'))   # Eevee lifts dark corners more than Cycles: less sky fill, deeper shadows
         bg = sc.world.node_tree.nodes.get('Background') if sc.world and sc.world.node_tree else None
         if bg: bg.inputs['Strength'].default_value *= FILL
         for o in sc.objects:
             if o.type == 'LIGHT':
                 o.data.use_shadow = True
-                if o.data.type == 'SUN': o.data.angle = min(o.data.angle, math.radians(3)); o.data.energy *= float(os.environ.get('EEVEE_SUN', '1.15'))
+                if o.data.type == 'SUN': o.data.angle = min(o.data.angle, math.radians(3)); o.data.energy *= float(os.environ.get('EEVEE_SUN', '1.3'))
     else:
         p = bpy.context.preferences.addons['cycles'].preferences; p.compute_device_type = 'HIP'; p.refresh_devices() if hasattr(p, 'refresh_devices') else p.get_devices()
         for d in p.devices: d.use = (d.type == 'HIP')
