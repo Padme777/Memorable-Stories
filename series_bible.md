@@ -8,6 +8,7 @@ rule; everything else goes to the archive.
 ## 1. Identity (2026-12-09, replaces "every video looks different")
 
 - **Promise:** *True stories so absurd they sound made up.* (bio, banner, pinned comments, titles where it fits)
+- **Story sources, in this order (creator 2026-12-09):** (1) recent absurd true events (last ~18 months: AI models and AI-driven channels don't know them; find them by web search), (2) games / internet / money (our best data: GTA bug, Fortnite, Bugha), (3) Romania / Eastern Europe (English channels barely cover it), (4) classics ONLY with a new angle (object/animal POV, the overlooked detail, a recent hook). Don't limit to one topic.
 - **Audience:** YouTube Shorts first (priority platform), told like to a distracted 10-year-old: fast, intense, escalating.
   IG/FB/TikTok get the same video; TikTok is only a hook test bed (no creator fund in Romania).
 - **Why:** before this, every video changed world + character + style (old variety rule), so viewers watched
@@ -43,7 +44,12 @@ Story, structure, setting/era, palette, side characters, signature metaphor, end
 6. "…and that's a true story."
 - Simple words a 12-year-old gets; no years unless the year is the joke; numbers as digits on screen.
 - No viewer questions, no "follow for more" spoken. Hottest fact first for news topics.
-- **Fact-check every claim with 2+ sources**; check no big Shorts channel told the same angle this week.
+- **Fact-check every claim with 2+ sources.**
+- **DUPLICATE CHECK (mandatory, before any script; show the creator the result):**
+  1. Search YouTube (Shorts filter) and TikTok for the story with 2–3 keyword variants, sorted by upload date.
+  2. Count Shorts from the last 30 days that tell the same story: **0 → go · 1–2 → only with a clearly different angle (say which) · 3+ → skip.** Also skip if a channel in our exact niche already did it in the last 90 days with the same angle.
+  3. **AI-overused list:** these top every AI "absurd history" list, so assume they're saturated and need a new angle by default: Emu War, Dancing Plague, Molasses Flood, London Beer Flood, Pig War, War of the Bucket, War of the Stray Dog, Hiroo Onoda, Garbo / fake spy network, Ghost Army, Frank Hayes, Sir Nils Olav, Great Stink, Lincoln's elephants, Cadaver Synod, Tarrare. Add every story we see competitors post.
+  4. Competitors to watch (same niche, same start date): @AbsurdButTrueShorts (joined 2026-11-08). Check their latest uploads before picking.
 
 ## 3. Retention + visual rules (condensed; details in archive §3)
 
@@ -93,6 +99,8 @@ Story, structure, setting/era, palette, side characters, signature metaphor, end
 Snapshot 2026-12-09: 11.8K views, 6.4K engaged, 66% avg viewed, 59.3% stayed, 15 subs.
 
 ## 7. Absurd-true backlog (verify every fact with 2+ sources before scripting)
+
+> ⚠️ The classics below are on the AI-overused list (§2): only with a new angle. Prefer fresh stories (§1 story sources).
 
 - **Pig War (1859):** USA and Britain almost went to war over a shot pig on an island; the only casualty was the pig.
 - **War of the Bucket (1325):** two Italian cities fought a battle over a stolen wooden bucket; the bucket is still kept as a trophy.
