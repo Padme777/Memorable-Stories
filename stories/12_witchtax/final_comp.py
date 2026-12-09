@@ -45,7 +45,7 @@ def overlay(i):
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     if s == 1: hook(im, t)
     if s in A.STAMPS and t - s0 > A.STAMP_AT.get(s, 0.25): A.stamp(im, A.STAMPS[s], (t - s0 - A.STAMP_AT.get(s, 0.25)) / 0.15)
-    if s not in A.NO_CAPTION:
+    if s not in A.NO_CAPTION and not (s in A.STAMPS and t - s0 > A.STAMP_AT.get(s, 0.25)):
         for a, b, txt, key in A.CAPS:
             if a <= t < b: A.caption(im, txt, (255, 210, 58) if key else (255, 255, 255)); break
     mp = f'{MSEQ}/{i:05d}.png'
@@ -55,7 +55,8 @@ os.makedirs(f'{TMP}/ov', exist_ok=True)
 with Pool(os.cpu_count()) as p: p.map(overlay, range(NF), chunksize=16)
 
 # 3) composite + audio (VO + beat SFX + fire payoff + quiet fire loop)
-ins, f = A.audio_plan(first_input=2)
+MUSIC = os.environ.get('MUSIC') or (sys.argv[3] if len(sys.argv) > 3 else None)
+ins, f = A.audio_plan(first_input=2, music=MUSIC)
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{TMP}/base.mp4', '-framerate', str(FPS), '-i', f'{TMP}/ov/%05d.png'] + ins +
                ['-filter_complex', '[0:v][1:v]overlay=0:0:format=auto[v];' + f, '-map', '[v]', '-map', '[a]', '-r', str(FPS),
                 '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', str(END), '-movflags', '+faststart', OUT], check=True)
