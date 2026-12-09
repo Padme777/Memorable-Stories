@@ -35,6 +35,7 @@ rule; everything else goes to the archive.
 - **Look = blocky characters in a RICH lit world** (`STYLE='lit'` in `brand/blk_helpers.py`: sun + soft cast shadows + AO + depth of field, Standard view transform so brand colours stay saturated). The quality jump comes from the environment (light, depth, haze, props, sky), not from more detail on the characters (lesson from the Ricks Clips teardown). Every doorway/window shows a real space behind it, never an empty void or sky.
 - **Layout:** ABSURD-O-METER **top-left, s≈0.8**; captions **lower-middle (~65% height)**, white Inter Display Black with a thick dark outline, no box, 1–4 words; 2D info cards mid-screen (captions hide while a card is up); **bottom 20% always clear** (YouTube UI). Never cover a face.
 - **No readable text inside the 3D scene** (perspective makes it tiny and skewed on a phone). Props carry at most one huge word; everything else is a flat 2D overlay.
+- **One piece of text at a time** (besides the meter): no stacked info cards. The word-synced caption IS the info card; a number or list item gets a colour accent in the caption, and the 3D action shows it (the receipt grows). Separate 2D cards only for a single punch word that the voice doesn't say (e.g. a stamp).
 - **Don't clutter:** one focal point per shot; check every still at phone size with the meter + captions composited before showing it.
 
 ### What varies every video (the anti-template rule, replaces old §4 axes)
