@@ -5,7 +5,8 @@ Everything needed to make a Memorable Stories Short, kept in one place so every 
 | Folder | What it is |
 |---|---|
 | `.claude/skills/` | Channel skills: producer, webgl-film-effects, blender-stylized-looks, video-making |
-| `series_bible.md` | Channel memory: rules, video log, lessons, tools radar |
+| `series_bible.md` | Core channel memory: identity, rules, script template, workflow, compact log |
+| `bible_archive.md` | Full history: old lessons, recipes, QC checklist, machine log (read on demand) |
 | `three_film/` | Code-built Three.js film pipeline (film.html template, render.mjs, RENDER.bat, voice/caption tools) |
 | `engine/` | Skia 2.5D engine (render, qc, variety, sync) |
 | `stories/` | Past videos' sources (scripts, scenes, SFX generators). `09_caine_v2/` is the latest three_film build |
