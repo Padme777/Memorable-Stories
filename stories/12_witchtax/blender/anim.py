@@ -119,6 +119,90 @@ elif n == 9:  # the purple glow races downriver toward the parliament
         t = 0.1 + k * 0.08; full = tuple(o.scale)
         key(o, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(o, 'scale', t, (0.001, 0.001, 0.001)); key(o, 'scale', t + 0.2, (full[0] * 1.25, full[1] * 1.25, full[2])); key(o, 'scale', t + 0.5, full)
     push_in(cam, 1.5)
+elif n == 10:  # "her next spell": she hoists the book up from the cauldron, bubbles rise
+    bk = O['BK']; e = bk.location.copy(); key(bk, 'location', 0, (e.x, e.y + 0.1, e.z - 0.45)); key(bk, 'location', 0.45, (e.x, e.y, e.z + 0.05)); key(bk, 'location', 0.6, tuple(e))
+    for sd, z in (('L', 0.3), ('R', -0.3)):
+        h = O[f'Q_sh{sd}']; key(h, 'rotation_euler', 0, (-0.6, 0, z)); key(h, 'rotation_euler', 0.45, (-1.2, 0, z))
+    for k in range(3):
+        b = O[f'CAUL_bub{k}']; e = b.location.copy()
+        for j in range(4): key(b, 'location', j * 0.5, (e.x, e.y, e.z + 0.12 * ((j + k) % 2)))
+    push_in(cam, 0.25)
+elif n == 11:  # two jars SLAM onto the table (squash on impact, everything jolts)
+    for nm, t in (('JP', 0.12), ('JD', 0.45)):
+        j = O[nm]; e = j.location.copy()
+        key(j, 'location', 0, (e.x, e.y, e.z + 1.6), 'CONSTANT'); key(j, 'location', t - 0.12, (e.x, e.y, e.z + 1.6)); key(j, 'location', t, tuple(e))
+        key(j, 'scale', t, (1, 1, 1)); key(j, 'scale', t + 0.05, (1.15, 1.15, 0.8)); key(j, 'scale', t + 0.16, (1, 1, 1))
+    c0 = cam.location.copy()
+    for k, d in enumerate((0, 0.03, -0.025, 0.015, 0)): key(cam, 'location', 0.45 + k * 0.04, (c0.x + d, c0.y, c0.z - d))
+elif n == 12:  # "My curses always work." the wink lands, the cauldron burps a big bubble
+    hd = O['Q_head']; key(hd, 'rotation_euler', 0, (0.0, 0.0, 0.0)); key(hd, 'rotation_euler', 0.5, (0.05, 0.08, 0.1))
+    b = O['CAUL_bub0']; e = b.location.copy(); s0 = tuple(b.scale)
+    key(b, 'scale', 0, s0); key(b, 'scale', 1.3, (s0[0] * 1.5, s0[1] * 1.5, s0[2] * 1.5)); key(b, 'scale', 1.42, (0.001, 0.001, 0.001), 'CONSTANT')
+    key(b, 'location', 0, tuple(e)); key(b, 'location', 1.3, (e.x + 0.35, e.y - 0.1, e.z + 0.05))   # burps off to the side, below her chin
+    push_in(cam, 0.2)
+elif n == 13:  # "nobody laughed": three officials slowly rise to peek over the desk, one after another
+    for i in range(3):
+        r = O[f'OF{i}']; e = r.location.copy(); t = 0.3 + i * 0.45
+        key(r, 'location', 0, (e.x, e.y, e.z - 0.55)); key(r, 'location', t, (e.x, e.y, e.z - 0.55)); key(r, 'location', t + 0.5, tuple(e))
+        sw = O.get(f'OF{i}_sweat')
+        if sw: z = sw.location.z; key(sw, 'location', t + 0.6, tuple(sw.location)); key(sw, 'location', 2.9, (sw.location.x, sw.location.y, z - 0.2))
+    push_in(cam, 0.25)
+elif n == 14:  # the referee whips his arm out to the penalty spot; the crowd behind him
+    ar = O['REF_shR']; key(ar, 'rotation_euler', 0, (0, 0.15, 0)); key(ar, 'rotation_euler', 0.5, (0, 0.15, 0)); key(ar, 'rotation_euler', 0.68, (0, 1.6, 0)); key(ar, 'rotation_euler', 0.85, (0, 1.45, 0))
+    hd = O['REF_head']; key(hd, 'rotation_euler', 0.4, (0, 0, 0)); key(hd, 'rotation_euler', 0.75, (0, 0, -0.35))
+    push_in(cam, 0.3)
+elif n == 15:  # he blows with everything he has... cheeks inflate... nothing ("pfff")
+    hd = O['REF_head']
+    for sx in (1, -1):
+        ck = O[f'REF_cheek{sx}']; key(ck, 'scale', 0, (0.5, 0.5, 0.5)); key(ck, 'scale', 0.8, (1.15, 1.1, 1.0)); key(ck, 'scale', 1.6, (1.3, 1.2, 1.0))   # puff outward, never over the eyes; key(ck, 'scale', 1.9, (0.7, 0.7, 0.7))
+    for k in range(8): key(hd, 'rotation_euler', 0.6 + k * 0.12, (-0.1 + 0.03 * (-1) ** k, 0, 0.02 * (-1) ** k))   # straining shake
+    key(hd, 'rotation_euler', 1.9, (0.15, 0, 0)); key(hd, 'rotation_euler', 2.4, (0.2, 0, 0))                   # then the sad droop
+    push_in(cam, 0.2)
+elif n == 16:  # night blue: the huddle leans in over the glowing crystal-ball app
+    for i, sg in ((1, 1), (2, -1)):
+        r = O[f'OF{i}']; e = r.location.copy(); r0 = r.rotation_euler.copy()
+        key(r, 'location', 0, (e.x + 0.12 * sg, e.y + 0.1, e.z)); key(r, 'location', 1.2, tuple(e))
+    o = O['PH_orb']; s0 = tuple(o.scale)
+    for j in range(7): key(o, 'scale', j * 0.45, tuple(v * (1.25 if j % 2 else 1.0) for v in s0))
+    push_in(cam, 0.3)
+elif n == 17:  # he knots the purple tie; the purple suits sway on the rail
+    for sd, z in (('L', -0.6), ('R', 0.6)):
+        h = O[f'OF0_sh{sd}']
+        for j in range(5): key(h, 'rotation_euler', j * 0.45, (-0.75 - 0.15 * (j % 2), 0, z))
+    for k in range(5):
+        su = O[f'SU{k}']
+        for j in range(4): key(su, 'rotation_euler', j * 0.6, (0, 0.05 * math.sin(j * 1.8 + k), 0))
+    push_in(cam, 0.25)
+elif n == 18:  # the curse bolt strikes... and bounces off the purple suit
+    segs = sorted([o for o in O if o.name.startswith('BOLT_')], key=lambda o: int(o.name.split('_')[1]))
+    bnc = sorted([o for o in O if o.name.startswith('BOUNCE_')], key=lambda o: int(o.name.split('_')[1]))
+    def grow(seq, t0, dur=0.1):
+        for i, o in enumerate(seq):
+            L = o.dimensions.z; ax = o.matrix_world.to_quaternion() @ Vector((0, 0, 1)); mid = o.location.copy(); st = mid - ax * L / 2; full = tuple(o.scale); t = t0 + i * dur
+            key(o, 'scale', 0, (full[0], full[1], 0.001), 'CONSTANT'); key(o, 'location', 0, tuple(st))
+            key(o, 'scale', t, (full[0], full[1], 0.001), 'LINEAR'); key(o, 'location', t, tuple(st), 'LINEAR')
+            key(o, 'scale', t + dur, full); key(o, 'location', t + dur, tuple(mid))
+    grow(segs, 0.2); th = 0.2 + len(segs) * 0.1; grow(bnc, th + 0.05)
+    for k in range(10):
+        sp = O[f'SPARK{k}']; full = tuple(sp.scale)
+        key(sp, 'scale', 0, (0.001, 0.001, 0.001), 'CONSTANT'); key(sp, 'scale', th, (0.001, 0.001, 0.001)); key(sp, 'scale', th + 0.08, full); key(sp, 'scale', th + 0.6, (0.001, 0.001, 0.001))
+    r = O['OF0']; e = r.location.copy(); key(r, 'location', th, tuple(e)); key(r, 'location', th + 0.08, (e.x, e.y + 0.06, e.z)); key(r, 'location', th + 0.4, tuple(e))
+    push_in(cam, 0.25)
+elif n == 19:  # flashback: young Bratara, chin up
+    hd = O['Q_head']; key(hd, 'rotation_euler', 0, (0.12, 0, 0.1)); key(hd, 'rotation_euler', 1.2, (-0.05, 0, -0.05))
+    push_in(cam, 0.35)
+elif n == 20:  # the dictator's shadow walks out; she rattles the bars
+    d = O['DIC']; e = d.location.copy()
+    for j in range(8): key(d, 'location', j * 0.33, (e.x - 0.15 + 0.05 * j, e.y + 0.35 * j - 0.6, e.z + (0.04 if j % 2 else 0)))
+    for sd in ('L', 'R'):
+        h = O[f'Q_sh{sd}']; r0 = h.rotation_euler.copy()
+        for j in range(8): key(h, 'rotation_euler', 0.4 + j * 0.1, (r0.x + 0.06 * (-1) ** j, r0.y, r0.z))
+    push_in(cam, 0.2)
+elif n == 21:  # the curtains part: the same shadow, secretly getting a tarot reading
+    for nm, x0 in (('CURT_L', -0.4), ('CURT_R', 0.45)):
+        c_ = O[nm]; e = c_.location.copy(); key(c_, 'location', 0, (x0, e.y, e.z)); key(c_, 'location', 0.15, (x0, e.y, e.z)); key(c_, 'location', 0.75, tuple(e))
+    cd = O['CARD1']; r0 = tuple(cd.rotation_euler); key(cd, 'rotation_euler', 0.9, (r0[0], math.pi, r0[2])); key(cd, 'rotation_euler', 1.15, r0)
+    push_in(cam, 0.25)
 else:
     push_in(cam, 0.25)
 
