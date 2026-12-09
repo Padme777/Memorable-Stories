@@ -7,6 +7,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 exec(open(os.path.join(REPO, 'brand/blk_helpers.py')).read())
 exec(open(os.path.join(HERE, 'witch_build.py')).read())
 OUTL_SCALE = 2.0
+STYLE = os.environ.get('STYLE', 'lit')
 C = col('S' + shot)
 ink = flat('S_textink', '#2a1630'); red = flat('S_red', '#e8332c')
 
@@ -53,5 +54,8 @@ elif shot == '05':  # the tax man, close: a receipt that keeps growing (16% / + 
     camera('CAM', C, (0.35, -3.6, 1.35), (-0.1, -0.9, 1.25), lens=32, roll=math.radians(-3))
     render_setup(int(1080 * scale), int(1920 * scale), samples=16, bg='#e8a060')
 
+if STYLE == 'lit':
+    lit_setup(sun_dir=(-0.35, -1.0, 0.38), sun_power=3.2, fill=1.3)
+    if shot in ('03', '04'): bpy.data.objects['SUN'].data.energy = 2.0   # indoors: softer key, the room lamps carry it
 bpy.context.scene.render.filepath = out
 bpy.ops.render.render(write_still=True); print('wrote', out)
