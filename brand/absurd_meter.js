@@ -35,7 +35,7 @@ function label(g, s, x, y, size, fill, sw = 0) {
 }
 
 export function absurdMeter(g, t, beats, o = {}) {
-  const x = o.x ?? 215, y = o.y ?? 240, s = o.s ?? 1, appear = o.appear ?? (beats[0]?.[0] ?? 0) - 0.15;
+  const x = o.x ?? 215, y = o.y ?? 440, s = o.s ?? 1, appear = o.appear ?? (beats[0]?.[0] ?? 0) - 0.15;
   if (t < appear) return;
   const pop = clamp((t - appear) / 0.25), popS = 0.6 + 0.4 * (1 + 2.7 * Math.pow(pop - 1, 3) + 1.7 * Math.pow(pop - 1, 2));
   const lv = meterLevel(t, beats), tl = target(t, beats);
@@ -46,6 +46,29 @@ export function absurdMeter(g, t, beats, o = {}) {
   const punch = maxed && sinceP >= 0 ? 1 + 0.22 * Math.exp(-sinceP * 6) * Math.cos(sinceP * 18) : 1;
   g.save(); g.translate(x + jx, y + jy); g.scale(s * popS * punch, s * popS * punch); g.globalAlpha = pop;
   const R = 150;
+  // FIRE at the payoff: flames burst out of the top of the plate (behind it), then keep burning low.
+  // Motion comes from shape sway only, never brightness flicker (bible rule 3.7).
+  if (maxed && sinceP >= 0) {
+    const env = sinceP < 0.15 ? sinceP / 0.15 * 1.35 : 0.6 + 0.75 * Math.exp(-(sinceP - 0.15) * 3);
+    const base = -190, tongues = [[-150, .55], [-95, .8], [-35, 1], [25, .9], [85, 1.15], [140, .85], [170, .6]];
+    for (const [layer, colr, sc] of [[0, RED, 1], [1, ORANGE, .72], [2, '#ffd23a', .42]]) {
+      g.fillStyle = colr;
+      tongues.forEach(([bx, hk], i) => {
+        const ph = i * 1.7 + layer * 0.5, h = 170 * hk * env * sc * (0.82 + 0.18 * Math.sin(t * (7 + i) + ph));
+        const w = (34 + 10 * hk) * (0.6 + 0.4 * sc), sway = Math.sin(t * (5 + i * 0.7) + ph) * 14 * env;
+        g.beginPath(); g.moveTo(bx - w, base);
+        g.bezierCurveTo(bx - w, base - h * .45, bx + sway - w * .25, base - h * .7, bx + sway, base - h);
+        g.bezierCurveTo(bx + sway + w * .25, base - h * .7, bx + w, base - h * .45, bx + w, base);
+        g.closePath(); g.fill();
+      });
+    }
+    // embers drifting up
+    for (let i = 0; i < 8; i++) {
+      const k = ((sinceP * 0.9 + i * 0.137) % 1), ex = -150 + i * 45 + Math.sin(k * 9 + i) * 18, ey = base - 40 - k * 260 * env;
+      g.globalAlpha = pop * (1 - k); g.beginPath(); g.arc(ex, ey, 6 * (1 - k) + 2, 0, Math.PI * 2); g.fillStyle = i % 2 ? '#ffd23a' : ORANGE; g.fill();
+    }
+    g.globalAlpha = pop;
+  }
   // plate
   g.beginPath(); g.roundRect(-190, -205, 380, 300, 34); g.fillStyle = 'rgba(28,19,13,.93)'; g.fill();
   g.lineWidth = 8; g.strokeStyle = CREAM; g.stroke();
