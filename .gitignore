@@ -11,3 +11,6 @@ sfx.wav
 __pycache__/
 .DS_Store
 brand/sfx/demo_mix.wav
+
+# rendered frames (never commit)
+renders/
