@@ -122,3 +122,67 @@ def witch_hut_door(pre, c, loc=(0, 0, 0)):
     cube(pre + '_broomhead', c, (0, 0, 0.18), (0.36, 0.2, 0.36), toon('H_straw', '#e9c46a', '#a9863a'), br, outl=0.008)
     cube(pre + '_lantern', c, (1.3, -0.12, 2.4), (0.2, 0.2, 0.28), flat('H_lamp', '#ffd27a', 1.0), root, outl=0.008)
     return root
+
+# ---------------- shots 3-5 additions
+def client(pre, c, loc=(0, 0, 0), face=0.0, coat='#3a6a8a', coat_s='#1e3a54'):
+    """Generic blocky client (sits or stands). Faces -Y."""
+    suit = toon(pre + '_coat', coat, coat_s); skin = toon('C_skin', '#f0c09a', '#a8706a')
+    root = piv(pre, c, loc, rot=(0, 0, face))
+    cube(pre + '_torso', c, (0, 0, 0.9), (0.56, 0.32, 0.6), suit, root)
+    head = piv(pre + '_head', c, (0, 0, 1.2), root)
+    cube(pre + '_skull', c, (0, 0, 0.2), (0.42, 0.4, 0.42), skin, head)
+    cube(pre + '_hair', c, (0, 0.03, 0.43), (0.44, 0.42, 0.08), toon('C_hair', '#c8843a', '#7a4a1a'), head, outl=0.006)
+    cube(pre + '_hairback', c, (0, 0.2, 0.28), (0.44, 0.06, 0.32), toon('C_hair', '#c8843a', '#7a4a1a'), head, outl=0.006)   # back of the head reads as hair, not a blank face
+    for sx in (1, -1): cube(pre + f'_ear{sx}', c, (sx * 0.22, 0.02, 0.2), (0.04, 0.1, 0.12), skin, head, outl=0.004)
+    for sx in (1, -1):
+        cube(pre + f'_eyeW{sx}', c, (sx * 0.1, -0.205, 0.23), (0.11, 0.01, 0.12), flat('W_white', '#ffffff'), head, outl=0.003)
+        cube(pre + f'_eyeP{sx}', c, (sx * 0.1, -0.212, 0.22), (0.05, 0.01, 0.06), flat('W_pupil', '#1a0c14'), head, outl=0)
+    cube(pre + '_mouth', c, (0, -0.208, 0.09), (0.09, 0.01, 0.06), flat('W_pupil', '#1a0c14'), head, outl=0)
+    arms = {}
+    for sx, sd in ((1, 'L'), (-1, 'R')):
+        sh = piv(pre + f'_sh{sd}', c, (sx * 0.36, 0, 1.14), root)
+        cube(pre + f'_arm{sd}', c, (0, 0, -0.25), (0.16, 0.16, 0.5), suit, sh); cube(pre + f'_hand{sd}', c, (0, 0, -0.54), (0.14, 0.14, 0.12), skin, sh)
+        arms[sd] = sh
+    return dict(root=root, head=head, arms=arms)
+
+def hut_interior(pre, c):
+    """Cozy witch hut: plank walls, shelves of jars, hanging herbs, round table, candles."""
+    wall = toon('I_wall', '#7a4a2a', '#3e2214'); wall2 = toon('I_wall2', '#6a3e22', '#341c0e'); floor = toon('I_floor', '#5a3a22', '#2e1a0e')
+    root = piv(pre, c)
+    for k in range(14): cube(pre + f'_back{k}', c, (-3.25 + k * 0.5, 1.6, 2.0), (0.48, 0.12, 4.0), wall if k % 2 else wall2, root, outl=0.01)
+    cube(pre + '_floor', c, (0, -1, -0.03), (8, 6, 0.06), floor, root, outl=0)
+    shelf = toon('I_shelf', '#9a6232', '#5a3418')
+    jars = [('#6fbf73', '#2e6a32'), ('#bf6fbf', '#6a2e6a'), ('#e8c44a', '#8a6a1a'), ('#6fa8d8', '#2e5a8a'), ('#e8743a', '#8a3a1a')]
+    for row in range(2):
+        z = 2.2 + row * 0.75; cube(pre + f'_shelf{row}', c, (1.6, 1.45, z), (2.2, 0.3, 0.08), shelf, root, outl=0.01)
+        for j in range(6):
+            b, s = jars[(j + row) % 5]; h = 0.28 + 0.08 * ((j * 7 + row) % 3)
+            cube(pre + f'_jar{row}{j}', c, (0.75 + j * 0.34, 1.42, z + 0.04 + h / 2), (0.22, 0.22, h), toon(f'I_jar{(j + row) % 5}', b, s), root, outl=0.008)
+    herb = toon('I_herb', '#7a9a3a', '#3e5a1a')
+    for k in range(5):
+        cube(pre + f'_herb{k}', c, (-2.2 + k * 0.32, 1.3, 3.2 - 0.06 * (k % 2)), (0.16, 0.16, 0.5), herb, root, rot=(0, 0.1 * (k - 2), 0), outl=0.008)
+    # round-ish table (octagon of blocks) with a purple cloth
+    cloth = toon('I_cloth', '#6a2a7a', '#341040')
+    cube(pre + '_tabletop', c, (0, 0, 0.95), (1.7, 1.2, 0.12), cloth, root, outl=0.014)
+    cube(pre + '_tablecloth', c, (0, -0.01, 0.62), (1.6, 1.1, 0.62), cloth, root, outl=0.012)
+    for sx in (1, -1):
+        cube(pre + f'_candle{sx}', c, (sx * 0.68, 0.32, 1.13), (0.08, 0.08, 0.26), toon('I_wax', '#f4eadc', '#b8a890'), root, outl=0.005)
+        cube(pre + f'_flame{sx}', c, (sx * 0.68, 0.32, 1.32), (0.06, 0.06, 0.1), flat('I_flame', '#ffd04a', 1.0), root, outl=0)
+    return root
+
+def crystal_ball(pre, c, loc, parent=None, r=0.22):
+    import bmesh
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r); me = bpy.data.meshes.new(pre); bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(pre, me); c.objects.link(o); me.materials.append(toon('I_ball', '#a8e0f0', '#5a8ab8')); o.location = loc; o.parent = parent; outline(o, 0.01)
+    cube(pre + '_stand', c, (loc[0], loc[1], loc[2] - r - 0.04), (0.26, 0.26, 0.1), toon('I_stand', '#c89a3a', '#7a5a1a'), parent)
+    return o
+
+def tarot(pre, c, loc, rot, parent=None, face_up=True):
+    o = cube(pre, c, loc, (0.16, 0.24, 0.012), toon('I_card', '#f4ead0', '#c8b48a') if face_up else toon('I_cardback', '#3a2a7a', '#1a1040'), parent, rot=rot, outl=0.004)
+    if face_up: cube(pre + '_sym', c, (0, 0, 0.007), (0.07, 0.1, 0.003), flat('I_cardsym', '#c03a3a'), o, outl=0)
+    return o
+
+def money(pre, c, loc, rot, parent=None):
+    o = cube(pre, c, loc, (0.34, 0.16, 0.01), toon('I_bill', '#9fd08a', '#4e8a4a'), parent, rot=rot, outl=0.004)
+    text(pre + '_7', c, '$7', (0, 0, 0.008), 0.09, flat('I_billink', '#1e4a24'), o, rot=(0, 0, 0), extrude=0.001, font=os.path.join(REPO, 'brand/fonts/InterDisplay-Black.otf'))
+    return o
