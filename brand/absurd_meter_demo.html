@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'MSD';src:url('fonts/InterDisplay-Black.otf');font-weight:900}
+html,body{margin:0;background:transparent;overflow:hidden;width:1080px;height:1920px}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {absurdMeter} from './absurd_meter.js';
+await document.fonts.load('900 80px MSD');
+const G=document.getElementById('c').getContext('2d');
+const BEATS=[[0.6,.15],[2.0,.35],[3.4,.55],[4.8,.75],[6.4,1]];
+const BG=new URLSearchParams(location.search).has('bg');
+window.setTime=t=>{G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,1080,1920);
+ if(BG){G.fillStyle='#7a3b22';G.fillRect(0,0,1080,1920);G.fillStyle='#c4683a';G.fillRect(0,1150,1080,770);G.fillStyle='#2b6cb0';G.fillRect(0,0,1080,700);}
+ absurdMeter(G,t,BEATS);};
+window.__ready=true;
+</script></body></html>
