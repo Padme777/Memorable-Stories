@@ -10,3 +10,4 @@ mix_pre.wav
 sfx.wav
 __pycache__/
 .DS_Store
+brand/sfx/demo_mix.wav
