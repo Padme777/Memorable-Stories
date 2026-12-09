@@ -38,8 +38,8 @@ Story counter next to it from 12.1 s: `TAX 0% → 16%` flipping on "sixteen", th
 | 20 | 46.0–48.4 | a dictator once threw her in jail for witchcraft | Bars face-on: young Bratara grips them, furious; the dictator silhouette (generic peaked cap, no likeness) walks out past the right edge of frame | Restaged so her face reads between the bars |
 | 21 | 48.4–50.1 | while he kept a personal witch of his own | Reveal: the same silhouette secretly getting a tarot reading behind a curtain | Reversal beat |
 | 22 | 50.3–52.3 | So the Senate fought back with a new bill | Back to warm light. Senate chamber: a giant scroll "WITCH LAW" unrolls down the steps | |
-| 23 | 52.3–54.4 | if a witch's prediction doesn't come true, she gets fined | A crystal ball shows "SUNNY ☀", outside it's pouring rain; a FINE ticket slaps onto the ball | |
-| 24 | 54.4–55.9 | or even jailed | Handcuffs click onto the crystal ball | **Meter beat 5 → ABSURD! finale `fire`** |
+| 23 | 52.3–54.8 | if a witch's prediction doesn't come true, she gets fined | A crystal ball shows "SUNNY ☀", outside it's pouring rain; a FINE ticket slaps onto the ball | |
+| 24 | 54.8–55.9 | or even jailed | Handcuffs click onto the crystal ball | **Meter beat 5 → ABSURD! finale `fire`** |
 | 25 | 55.9–57.3 | And she has to hand out receipts | Tiny receipt printer next to the cauldron prints a receipt: "1x CURSE ... 30 LEI" | |
 | 26 | 57.5–58.8 | Bratara didn't flinch | Queen calmly sips tea while the meter burns above | |
 | 27 | 58.8–60.9 | Don't blame the witch. Blame the cards | She flicks a tarot card that spins toward the camera | |

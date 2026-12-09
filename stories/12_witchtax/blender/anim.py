@@ -80,7 +80,9 @@ elif n == 4:  # she SLAPS the form down -> he raises the stamp -> rejects it, sh
     hl = O['Q_shL']; key(hl, 'rotation_euler', 0, (-1.6, 0, -1.2)); key(hl, 'rotation_euler', 0.3, (-1.75, 0, -1.25))   # wind-up out to the side, never across her face; key(hl, 'rotation_euler', 0.42, (-1.25, 0, -0.5))
     for nm in ('O_form', 'O_formline'):
         o = O[nm]; e = o.location.copy(); key(o, 'location', 0, (e.x - 0.25, e.y - 0.3, e.z + 0.5)); key(o, 'location', 0.3, (e.x - 0.25, e.y - 0.3, e.z + 0.5)); key(o, 'location', 0.42, tuple(e))
-    ar = O['T_shR']; key(ar, 'rotation_euler', 0, (-0.6, 0, 0.1)); key(ar, 'rotation_euler', 0.9, (-0.6, 0, 0.1)); key(ar, 'rotation_euler', 1.3, (-2.7, 0, 0.1)); key(ar, 'rotation_euler', 1.55, (-1.3, 0, 0.1))
+    ar = O['T_shR']; key(ar, 'rotation_euler', 0, (-1.55, 0, 0.1)); key(ar, 'rotation_euler', 0.9, (-1.55, 0, 0.1)); key(ar, 'rotation_euler', 1.3, (-2.7, 0, 0.1)); key(ar, 'rotation_euler', 1.45, (-1.5, 0, 0.1)); key(ar, 'rotation_euler', 1.6, (-1.58, 0, 0.1))   # stamp always above the counter top, lands ON it
+    st_ = O['T_stamp']
+    for t_, th in ((0, -1.55), (0.9, -1.55), (1.3, -2.7), (1.45, -1.5), (1.6, -1.58)): key(st_, 'rotation_euler', t_, (-th, 0, 0))   # stamp stays upright: handle up, red face down
     hd = O['T_head']
     for k, z in enumerate((0, 0.3, -0.3, 0.3, -0.25, 0)): key(hd, 'rotation_euler', 1.8 + k * 0.15, (-0.25, 0, z))
     push_in(cam, 0.3)

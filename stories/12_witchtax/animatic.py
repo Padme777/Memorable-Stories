@@ -22,9 +22,9 @@ def shot_at(t):
     return cur
 def still_path(s): return os.path.join(HERE, 'frame0_preview.png') if s == 1 else f'/tmp/s{s:02d}.png'
 
-NO_CAPTION = {1, 4, 23}                       # hook boxes / stamp carry the text there (one text at a time)
+NO_CAPTION = {1}                             # hook boxes carry the text there; stamp shots drop captions only once the stamp lands                       # hook boxes / stamp carry the text there (one text at a time)
 STAMPS = {4: 'NOT A JOB', 23: 'FINED'}
-STAMP_AT = {4: 1.55, 23: 0.6}            # seconds into the shot: lands with the on-screen action (his stamp slam)
+STAMP_AT = {4: 1.55, 23: 54.37 - 52.3}      # 23: lands on the word 'fined'            # seconds into the shot: lands with the on-screen action (his stamp slam)
 FLASHBACK = {19, 20, 21}
 KEY = {'SIXTEEN', 'MANDRAKE', 'POOP', 'DOG', 'WHISTLE', 'PURPLE', 'JAIL', 'JAILED', 'WITCH', 'OFFICIAL', 'BRATARA', 'RECEIPTS'}
 
@@ -85,13 +85,20 @@ def frame(i):
     if os.path.exists(mp): im.alpha_composite(Image.open(mp).convert('RGBA'), (0, 0))
     im.convert('RGB').save(f'{FR}/{i:05d}.jpg', quality=88)
 
-def audio_plan(first_input=1):
-    """ffmpeg inputs + filter for VO, beat SFX, fire payoff and a quiet fire loop; output label [a]."""
+def audio_plan(first_input=1, music=None):
+    """ffmpeg inputs + filter for VO, beat SFX, fire payoff, quiet fire loop and optional music bed; output label [a].
+    Music (bible: no copyrighted songs over 60 s; YouTube Audio Library / royalty-free only) sits ~-20 dB and ducks under the voice."""
     beats = [10.6, 18.4, 25.0, 35.7]; peak = 54.9; k = first_input
     ins = ['-i', os.path.join(HERE, 'vo.mp3')] + sum([['-i', f'{SFX}/beat_{n + 1}.wav'] for n in range(4)], []) + ['-i', f'{SFX}/payoff_fire.wav', '-stream_loop', '-1', '-i', f'{SFX}/fire_loop.wav']
     f = ''.join(f'[{k + n + 1}]adelay={int(b * 1000)}|{int(b * 1000)},volume=0.45[b{n}];' for n, b in enumerate(beats))
     f += f'[{k + 5}]adelay={int(peak * 1000)}|{int(peak * 1000)},volume=0.55[p];[{k + 6}]atrim=end={END - peak - 0.6:.2f},adelay={int((peak + 0.6) * 1000)}|{int((peak + 0.6) * 1000)},volume=0.18[fl];'
-    f += f'[{k}][b0][b1][b2][b3][p][fl]amix=inputs=7:normalize=0,alimiter=limit=0.95[a]'
+    if music:
+        ins += ['-stream_loop', '-1', '-i', music]
+        f += f'[{k}]asplit=2[vo][vok];[{k + 7}]atrim=end={END:.2f},afade=t=in:d=0.4,afade=t=out:st={END - 1.5:.2f}:d=1.5,volume=0.22[mus];'
+        f += '[mus][vok]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[duck];'
+        f += '[vo][b0][b1][b2][b3][p][fl][duck]amix=inputs=8:normalize=0,alimiter=limit=0.95[a]'
+    else:
+        f += f'[{k}][b0][b1][b2][b3][p][fl]amix=inputs=7:normalize=0,alimiter=limit=0.95[a]'
     return ins, f
 
 if __name__ == '__main__':
