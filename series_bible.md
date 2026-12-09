@@ -38,6 +38,16 @@ rule; everything else goes to the archive.
 - **One piece of text at a time** (besides the meter): no stacked info cards. The word-synced caption IS the info card; a number or list item gets a colour accent in the caption, and the 3D action shows it (the receipt grows). Separate 2D cards only for a single punch word that the voice doesn't say (e.g. a stamp).
 - **Don't clutter:** one focal point per shot; check every still at phone size with the meter + captions composited before showing it.
 
+### Animation craft rules (creator, 2026-12-09: "lock in with Blender", no paid AI video; lessons from the Ricks Clips teardown)
+- **Rich frames, never plain:** every set is lived-in (props, posters, shelves, people in the background, a window onto a real place). A bare wall = redo.
+- **Stage for faces:** characters face the camera or 3/4 (booth/stage staging); never shoot the backs of heads. All characters at human scale next to each other.
+- **The camera never rests:** slow push/drift in every shot, a shake on every impact, and a new angle (cut) every ~1–2 s inside long shots.
+- **Every action has anticipation + overshoot + squash:** wind-up before the hit, squash on impact, settle after. Faces react (brows snap, jaw drops, head turns to camera).
+- **Something always moves:** background people shift, hands fidget, bubbles/steam/rain/flames keep going.
+- **Impact FX on every hit:** burst lines (colour = meaning: green good, red bad), dust, small shake.
+- **Concept must read without words:** if a beat needs explaining ("not a real job"), show it as a visual contrast (the job parade: green stamps for real jobs, red for the witch).
+- **QC before showing:** no clipping (props vs counters/tables, hands vs faces), no coplanar surfaces (render black/flicker), nothing passes in front of a face, check 4 directions + the motion strip.
+
 ### What varies every video (the anti-template rule, replaces old §4 axes)
 Story, structure, setting/era, palette, side characters, signature metaphor, ending image, meter finale.
 `engine/variety.py` checks only these story axes (≥3 of 4 must differ from each of the last 3):
