@@ -215,8 +215,9 @@ elif n == 15:  # he blows with everything he has... cheeks inflate... nothing ("
     push_in(cam, 0.2)
 elif n == 16:  # night blue: the huddle leans in over the glowing crystal-ball app
     for i, sg in ((1, 1), (2, -1)):
-        r = O[f'OF{i}']; e = r.location.copy(); r0 = r.rotation_euler.copy()
-        key(r, 'location', 0, (e.x + 0.12 * sg, e.y + 0.1, e.z)); key(r, 'location', 1.2, tuple(e))
+        r = O[f'OF{i}']; e = r.location.copy()
+        key(r, 'location', 0, (e.x - 0.2 * sg, e.y - 0.05, e.z))                     # start further OUT, creep IN to peek: never overlapping
+        for j in range(1, 9): key(r, 'location', j * 0.15, (e.x - 0.2 * sg * (1 - j / 8) + 0.012 * (-1) ** j, e.y - 0.05 * (1 - j / 8), e.z))   # nervous tremble
     o = O['PH_orb']; s0 = tuple(o.scale)
     for j in range(7): key(o, 'scale', j * 0.45, tuple(v * (1.25 if j % 2 else 1.0) for v in s0))
     push_in(cam, 0.3)

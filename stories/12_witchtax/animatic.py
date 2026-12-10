@@ -91,8 +91,9 @@ def audio_plan(first_input=1, music=None):
     Music (bible: no copyrighted songs over 60 s; YouTube Audio Library / royalty-free only) sits ~-20 dB and ducks under the voice."""
     beats = [10.6, 18.4, 25.0, 35.7]; peak = 54.9; k = first_input
     ins = ['-i', os.path.join(HERE, 'vo.mp3')] + sum([['-i', f'{SFX}/beat_{n + 1}.wav'] for n in range(4)], []) + ['-i', f'{SFX}/payoff_fire.wav', '-stream_loop', '-1', '-i', f'{SFX}/fire_loop.wav']
-    f = ''.join(f'[{k + n + 1}]adelay={int(b * 1000)}|{int(b * 1000)},volume=0.45[b{n}];' for n, b in enumerate(beats))
-    f += f'[{k + 5}]adelay={int(peak * 1000)}|{int(peak * 1000)},volume=0.55[p];[{k + 6}]atrim=end={END - peak - 0.6:.2f},adelay={int((peak + 0.6) * 1000)}|{int((peak + 0.6) * 1000)},volume=0.18[fl];'
+    lead = [0.080, 0.097, 0.112, 0.124]           # sfx v2: ratchet before the clunk -> start early so the clunk lands on the beat
+    f = ''.join(f'[{k + n + 1}]adelay={int((b - lead[n]) * 1000)}|{int((b - lead[n]) * 1000)},volume=0.62[b{n}];' for n, b in enumerate(beats))
+    f += f'[{k + 5}]adelay={int((peak - 0.35) * 1000)}|{int((peak - 0.35) * 1000)},volume=0.7[p];[{k + 6}]atrim=end={END - peak - 0.6:.2f},adelay={int((peak + 0.6) * 1000)}|{int((peak + 0.6) * 1000)},volume=0.18[fl];'
     if music:
         ins += ['-stream_loop', '-1', '-i', music]
         f += f'[{k}]asplit=2[vo][vok];[{k + 7}]atrim=end={END:.2f},afade=t=in:d=0.4,afade=t=out:st={END - 1.5:.2f}:d=1.5,volume={MUSIC_VOL}[mus];'

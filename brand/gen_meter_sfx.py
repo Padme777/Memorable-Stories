@@ -31,30 +31,46 @@ def fade(x, fi=0.002, fo=0.03):
 def norm(x, peak=0.89): return x / (np.abs(x).max() + 1e-9) * peak
 def save(name, x): wavfile.write(os.path.join(OUT, name), SR, (fade(norm(x)) * 32767).astype(np.int16))
 
-def beat(level):  # level 1..4
-    d = 0.55; t = t_(d); n = len(t)
-    thunk = np.sin(2 * np.pi * 150 * t) * env(n, .002, .05) + lp(rng.standard_normal(n), 900) * env(n, .001, .015) * .5
-    f0 = 330 * 2 ** ((level - 1) * 3 / 12)                       # minor third per level
-    boing_f = f0 * (1 + .06 * np.exp(-t * 18) * np.sin(2 * np.pi * 14 * t))   # spring wobble
-    boing = np.sin(2 * np.pi * np.cumsum(boing_f) / SR) * env(n, .006, .16) * .55
-    whoop_f = f0 * 2 * (0.75 + 0.35 * np.minimum(1, t / .12))
-    whoop = np.sin(2 * np.pi * np.cumsum(whoop_f) / SR) * env(n, .02, .09) * .22
-    return lp(thunk + boing + whoop, 6000)
+def bell(f, n, decay=.5, index=3.0, ratio=1.4):            # FM bell: bright, game-UI chime
+    t = np.arange(n) / SR
+    return np.sin(2 * np.pi * f * t + index * np.exp(-t / (decay * .35)) * np.sin(2 * np.pi * f * ratio * t)) * env(n, .001, decay)
 
-def payoff():
-    d = 2.6; t = t_(d); n = len(t)
-    boom = np.sin(2 * np.pi * np.cumsum(55 + 50 * np.exp(-t * 9)) / SR) * env(n, .003, .45)
-    crack = np.zeros(n)
-    for k in range(9):                                            # glass: a few sharp ticks, not a smash
-        i = int((0.01 + k * 0.018 + rng.random() * .01) * SR); m = int(.05 * SR)
-        crack[i:i + m] += hp(rng.standard_normal(m), 2500) * env(m, .0005, .008) * (1 - k / 10)
-    whoosh = lp(rng.standard_normal(n), 1400) * np.minimum(1, t / .12) * np.exp(-np.maximum(0, t - .2) / .9) * .6
-    crackle = np.zeros(n)
-    for _ in range(140):
-        i = int(rng.random() * (n - 2000)); m = int(rng.uniform(.002, .008) * SR)
-        crackle[i:i + m] += bp(rng.standard_normal(m), 1500, 5000) * env(m, .0003, .002) * rng.uniform(.2, 1) * np.exp(-i / SR / 1.6)
-    sparkle = sum(np.sin(2 * np.pi * f * t) * env(n, .005, .35) * .08 for f in (2093, 2637, 3136))
-    return boom * .9 + crack * .5 + whoosh + crackle * .45 + sparkle
+def beat(level):  # level 1..4  (v2, creator 2026-12-10: "better sfx") -> ratchet climb + punchy clunk + level-up chime
+    d = 0.9; t = t_(d); n = len(t); out = np.zeros(n)
+    # 1) ratchet: 3-6 clicks accelerating as the needle climbs (first 0.11 s)
+    k, gap, clicks = 0.0, 0.032, 2 + level
+    for c in range(clicks):
+        i = int(k * SR); m = int(.012 * SR)
+        out[i:i + m] += (bp(rng.standard_normal(m), 2500, 7000) * env(m, .0003, .0025) * .5 + np.sin(2 * np.pi * (1800 + 120 * c) * np.arange(m) / SR) * env(m, .0005, .003) * .25)
+        k += gap; gap *= .82
+    hit = int(k * SR)                                              # 2) the snap/clunk lands after the ratchet
+    m = n - hit; tt = np.arange(m) / SR
+    sub = np.sin(2 * np.pi * np.cumsum(120 * np.exp(-tt * 18) + 52) / SR) * env(m, .002, .09 + .03 * level)
+    tok = np.sin(2 * np.pi * 760 * tt) * env(m, .0008, .03) * .6 + lp(rng.standard_normal(m), 3500) * env(m, .0005, .008) * .7
+    notes = [523.25, 659.25, 783.99, 1046.5]                       # C5 E5 G5 C6: each level climbs the chord
+    chime = bell(notes[level - 1], m, .45) * .32 + bell(notes[level - 1] * 2, m, .25, 2.0) * .12
+    if level >= 2: chime += bell(notes[max(0, level - 2)], m, .35) * .14          # previous note under it = sounds like it's building
+    out[hit:] += sub * (0.9 + .15 * level) + tok + chime
+    if level == 4: out[hit:] += lp(rng.standard_normal(m), 900) * env(m, .002, .12) * .35   # extra weight at UNHINGED
+    return lp(out, 12000)
+
+def payoff():  # fire finale v2: riser -> BIG hit -> ignition roar + crackle + crash + ta-da chord
+    pre = 0.35; d = 3.2 + pre; t = t_(d); n = len(t); out = np.zeros(n)
+    rn = int(pre * SR); tr = np.arange(rn) / SR                      # riser builds into the hit (sound file starts 0.35 s early)
+    sweep = bp(rng.standard_normal(rn), 300, 4000) * (tr / pre) ** 2 * .45
+    out[:rn] += sweep + np.sin(2 * np.pi * np.cumsum(200 + 900 * (tr / pre) ** 2) / SR) * (tr / pre) ** 2 * .15
+    m = n - rn; tt = np.arange(m) / SR
+    boom = np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(44 + 90 * np.exp(-tt * 10)) / SR) * env(m, .002, .55))
+    crash = hp(rng.standard_normal(m), 4000) * env(m, .001, .9) * .35
+    roar = lp(rng.standard_normal(m), 900) * np.minimum(1, tt / .15) * np.exp(-np.maximum(0, tt - .3) / 1.2) * .55
+    ign = bp(rng.standard_normal(m), 600, 3000) * np.minimum(1, tt / .04) * np.exp(-tt / .25) * .5
+    crackle = np.zeros(m)
+    for _ in range(220):
+        i = int(rng.random() * (m - 2000)); w = int(rng.uniform(.002, .007) * SR)
+        crackle[i:i + w] += bp(rng.standard_normal(w), 1500, 6000) * env(w, .0003, .002) * rng.uniform(.2, 1) * np.exp(-i / SR / 2.0)
+    tada = sum(bell(f, m, .9, 2.5) for f in (523.25, 659.25, 783.99, 1046.5)) * .11
+    out[rn:] += boom + crash + roar + ign + crackle * .5 + tada
+    return lp(out, 14000)
 
 def explode():
     d = 2.8; t = t_(d); n = len(t)
