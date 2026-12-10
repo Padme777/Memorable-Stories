@@ -3,7 +3,7 @@
 // Frame-by-frame meter for animatics: window.draw(t) clears + draws, window.grab() returns the top-left region as PNG data.
 import {absurdMeter} from './absurd_meter.js';await document.fonts.load('900 80px MSD');
 const q=new URLSearchParams(location.search), cv=document.getElementById('c'), G=cv.getContext('2d');
-const BEATS=JSON.parse(q.get('beats')), O={x:+q.get('x'),y:+q.get('y'),s:+q.get('s'),finale:q.get('finale')||'fire'};
+const BEATS=JSON.parse(q.get('beats')), O={x:+q.get('x'),y:+q.get('y'),s:+q.get('s'),finale:q.get('finale')||'fire'}; if(q.has('appear')) O.appear=+q.get('appear');
 const crop=document.createElement('canvas'); crop.width=600; crop.height=720; const C2=crop.getContext('2d');
 window.draw=t=>{G.clearRect(0,0,1080,1920); absurdMeter(G,t,BEATS,O);};
 window.grab=()=>{C2.clearRect(0,0,600,720); C2.drawImage(cv,0,0,600,720,0,0,600,720); return crop.toDataURL('image/png');};
