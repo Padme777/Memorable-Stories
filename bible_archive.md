@@ -401,3 +401,17 @@ Before scripting final: check that no big Shorts channel already did "fax machin
 - Pipeline: Blender on the creator's PC renders in the background -> tar -> stage -> cloud composite (2D inserts + transparent HUD/caption overlay + grade + audio).
 - Music: the creator prefers a real energetic track (orchestral/epic) over our synthesized beds; always also ship a NO MUSIC master.
 - Thumbnails: stage and render a dedicated face-off still with one clear conflict; random video frames read as unclear.
+
+
+## 16. Session lessons, 2026-12-08/10 (#12 Romania witch tax, first full Blender GPU film)
+- **Pipeline that worked:** `shots.py` (sets) + `anim.py` (motion, craft layer: blinks, breathing, handheld drift, impact bursts, shake) → `RENDER_12.bat` on the RX 6700 XT (Eevee, ~2 s/frame, one MP4 per shot, CRF 14) → stage → `final_comp.py` (clips + sepia flashback + captions/stamps/hook/meter overlays + audio plan). Cycles was ~20 h for the film: rejected, Eevee is the standard.
+- Start PC renders non-blocking (`subprocess.Popen` with CREATE_NO_WINDOW via the Blender MCP); a blocking call times out at 140 s and kills the ffmpeg step.
+- **Craft rules (Ricks Clips teardown, no paid tools):** rich, detailed frames; faces to camera; the camera never rests; anticipation + squash; impact effects; one idea per shot that reads without words; QC for clipping, coplanar faces (render black on AMD), props over faces.
+- QC with `qc_sheet.py` contact sheets of the GPU clips, every shot, before comp. Bugs caught by the creator that QC missed: a prop clipping through a desk, the witch facing the wrong way, a floor glitch, a stamp landing before its word (fix the shot cut timing to the word, not the stamp delay).
+- Room sets have walls: a camera placed behind the front wall renders a flat colour. Keep the camera inside the room bounds.
+- A character "on a TV" = a picture texture from her own close-up render (calm/glare swapped by a value node), never a 3D doll inside a box.
+- **Meter:** visible from frame 0 (`appear=0`), needle creeps between beats, word changes only on beats; SFX v2 (`brand/gen_meter_sfx.py`): ratchet + clunk + rising chime per level, riser + boom + crash + ta-da on the payoff. Hook boxes moved to the lower-middle band so they never collide with the meter.
+- **Music:** the creator wants it clearly audible (0.22 was inaudible; 0.6 + gentle duck is right).
+- **Mistake:** a remote `shutdown /s` was sent without confirmation and couldn't be cancelled. Rule now in the core bible: ask first.
+- Known small issues left in #12: campfire ending a bit dark; purple tint on her face in shot 12.
+- Upload pack (#12): title "Romania Tried to Tax a Witch… She Cursed Them Back 🔮"; #shorts #truestory #romania #witch #absurd; Entertainment, not made for kids; pinned comment + TikTok/IG caption given in chat. Channel renamed to **Completely Absurd** (@completelyabsurdofficial); Instagram bio + Facebook Page rename done by the creator.

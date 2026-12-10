@@ -91,7 +91,7 @@ Story, structure, setting/era, palette, side characters, signature metaphor, end
 5. **RENDER** on the PC: one template `.blend` (`C:\MemorableStories\emu_blocky.blend`), background render → tar → stage. Cloud does only compositing (fixed HUD + caption + mascot overlay template, grade, audio).
 6. **ONE hook build**, not 5 options: follow rule 3.1, show the creator one frame-0 still before full render.
 7. **QC:** contact sheet every 0.5 s + the 14-point checklist (archive §11) → fix → render.
-8. **PUBLISH:** NO-MUSIC master; song added in-app (creator likes a real energetic/epic track). AI label on every platform. YouTube: category Education (Gaming for game topics), AI use = Yes. Pinned comment on every platform. Cover = a staged face-off still, 3 lines bottom-centre ≤80% width, checked on the 3:4 crop.
+8. **PUBLISH:** since #12 the music is baked into the master (YouTube Audio Library track, `MUSIC_VOL` 0.6 with a sidechain duck; target mix ≈ −16 LUFS, music bed ≈ 6 dB under the voice), so every platform gets the same mix. Thumbnail/cover = `thumbnail.py` (frame-0 face pushed in + meter at ABSURD! + 2 hook boxes under the chin). AI label on every platform. YouTube: category Education (Gaming for game topics), AI use = Yes. Pinned comment on every platform. Cover = a staged face-off still, 3 lines bottom-centre ≤80% width, checked on the 3:4 crop.
 9. **BIBLE:** ask once at the finish line. Add one row to §6 here, lessons to the archive, `python3 engine/variety.py stories/NN --log`. Commit sources + bible (never videos/frames/tokens).
 - Use Opus/Fable only for new builds (new rig, new engine feature). Routine edits/scripts on Sonnet.
 - Don't update the bible every prompt. Ask before heavy work (renders, research, browser automation).
@@ -116,6 +116,7 @@ Story, structure, setting/era, palette, side characters, signature metaphor, end
 | 8 | 12-03 | Fortnite last countdown | official Epic art | 42s | 1.5K, 70% viewed |
 | 10 | 12 | Bugha, 16-year-old Fortnite champion | Three.js | — | 1.3K, 60% viewed |
 | 11 | 12-05 | Great Emu War | **blocky 3D (now the house style)** | 48s | 1.3K, 80% viewed |
+| 12 | 12-10 | Romania tried to tax a witch | blocky 3D, full Blender/Eevee GPU render, 31 shots, meter from frame 0, music baked in | ~60s | uploaded 12-10, waiting for results |
 Snapshot 2026-12-09: 11.8K views, 6.4K engaged, 66% avg viewed, 59.3% stayed, 15 subs.
 
 ## 7. Absurd-true backlog (verify every fact with 2+ sources before scripting)
@@ -131,6 +132,11 @@ Snapshot 2026-12-09: 11.8K views, 6.4K engaged, 66% avg viewed, 59.3% stayed, 15
 - **Sir Nils Olav:** a penguin holding real military rank in the Norwegian King's Guard, knighted.
 - Game origins series (GTA format): games that started as something else or were saved by an accident.
 - (add: story, the contradiction line 1, the oddest detail, sources)
+
+### Hard rules from the creator (2026-12-10)
+- **Never render final frames in the cloud.** Final renders = PC GPU only (`RENDER_NN.bat`, Eevee). Cloud = single preview stills + compositing.
+- **Ask before any irreversible action on the PC** (shutdown, delete, overwrite). Wait for a clear yes.
+- Visual ideas must read **without words** in one look (shot 16 lesson: "officials split into three" confused him; "witch glaring from a TV, officials duck behind a desk" worked).
 
 ## 8. Open decisions for the creator
 - Series name on screen/title ("Absurd But True #N") + one specific spoken end CTA to test.
