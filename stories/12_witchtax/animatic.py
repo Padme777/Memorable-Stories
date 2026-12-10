@@ -85,6 +85,7 @@ def frame(i):
     if os.path.exists(mp): im.alpha_composite(Image.open(mp).convert('RGBA'), (0, 0))
     im.convert('RGB').save(f'{FR}/{i:05d}.jpg', quality=88)
 
+MUSIC_VOL = 0.6                                  # creator 2026-12-10: 0.22 was inaudible on a phone
 def audio_plan(first_input=1, music=None):
     """ffmpeg inputs + filter for VO, beat SFX, fire payoff, quiet fire loop and optional music bed; output label [a].
     Music (bible: no copyrighted songs over 60 s; YouTube Audio Library / royalty-free only) sits ~-20 dB and ducks under the voice."""
@@ -94,8 +95,8 @@ def audio_plan(first_input=1, music=None):
     f += f'[{k + 5}]adelay={int(peak * 1000)}|{int(peak * 1000)},volume=0.55[p];[{k + 6}]atrim=end={END - peak - 0.6:.2f},adelay={int((peak + 0.6) * 1000)}|{int((peak + 0.6) * 1000)},volume=0.18[fl];'
     if music:
         ins += ['-stream_loop', '-1', '-i', music]
-        f += f'[{k}]asplit=2[vo][vok];[{k + 7}]atrim=end={END:.2f},afade=t=in:d=0.4,afade=t=out:st={END - 1.5:.2f}:d=1.5,volume=0.22[mus];'
-        f += '[mus][vok]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[duck];'
+        f += f'[{k}]asplit=2[vo][vok];[{k + 7}]atrim=end={END:.2f},afade=t=in:d=0.4,afade=t=out:st={END - 1.5:.2f}:d=1.5,volume={MUSIC_VOL}[mus];'
+        f += '[mus][vok]sidechaincompress=threshold=0.05:ratio=2.5:attack=30:release=400[duck];'   # gentle duck: the song stays audible on phone speakers
         f += '[vo][b0][b1][b2][b3][p][fl][duck]amix=inputs=8:normalize=0,alimiter=limit=0.95[a]'
     else:
         f += f'[{k}][b0][b1][b2][b3][p][fl]amix=inputs=7:normalize=0,alimiter=limit=0.95[a]'
