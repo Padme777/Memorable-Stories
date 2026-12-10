@@ -185,16 +185,33 @@ def office(C):
     cube('OFF_desk', C, (-2.4, 1.2, 0.45), (1.6, 0.8, 0.9), toon('O_desk2', '#6a3e22', '#341c0e'), outl=0.012)
     cube('OFF_flagpole', C, (2.9, 2.0, 1.5), (0.05, 0.05, 3.0), toon('O_pole', '#c8a050', '#7a5a20'))
     plight('L_cool', C, (1.5, -2.5, 3.6), '#7a9aff', 120, 1.5)
-if shot == '16':  # "Here's the thing. The people in charge were scared of her too": huddle around a crystal-ball app
+if shot == '16':  # "Here's the thing. The people in charge were scared of her too": Bratara glares from a TV, the officials cower behind a desk
     office(C)
-    M = official('OF0', C, (0, 0.2, 0), face=0.0)
-    M['arms']['L'].rotation_euler = (-1.1, 0, 0.25); M['arms']['R'].rotation_euler = (-1.1, 0, -0.25); M['head'].rotation_euler = (0.35, 0, 0)
-    phone('PH', C, (0, -0.48, 0.98), rot=(0.25, 0, 0)); bpy.data.objects['PH'].scale = (1.8, 1.8, 1.8)   # he shows the others: screen toward us, orb glowing
-    for i, (x, f) in enumerate(((-0.76, 30), (0.76, -30))):     # spaced so the three bodies never touch; both turned IN toward the phone
-        o = official(f'OF{i+1}', C, (x, 0.05, 0), face=math.radians(f), sweat=True); o['head'].rotation_euler = (0.3, 0, 0)
-    plight('L_screen', C, (0, -0.3, 1.25), '#b88aff', 45, 0.1)          # screen glow lights the faces from below
-    cam = camera('CAM', C, (0.15, -3.3, 1.75), (0.0, -0.1, 1.2), lens=27, roll=math.radians(-4))
-    render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); dof(cam, bpy.data.objects['OF0_head'], 3.5)
+    r45 = math.radians(45); rtv = math.radians(30); co, si = math.cos(rtv), math.sin(rtv)        # TV turned 30 deg: screen mostly toward the camera
+    def tvw(x, y, cx=-0.55, cy=0.45): return (cx + x * co - y * si, cy + x * si + y * co)        # TV-local -> world (TV turned 45 deg toward the desk + camera)
+    tv = piv('TV', C, (-0.55, 0.45, 0.0), rot=(0, 0, rtv)); body = toon('TV_body', '#2a2a34', '#0e0e14')
+    W, Hh, D, Z0 = 1.5, 1.05, 0.75, 1.05                                                             # screen opening 1.5 x 1.05, bottom at z 1.05
+    cube('TV_top', C, (0, 0.1, Z0 + Hh + 0.08), (W + 0.3, D + 0.2, 0.16), body, tv, outl=0.01)
+    cube('TV_bot', C, (0, 0.1, Z0 - 0.08), (W + 0.3, D + 0.2, 0.16), body, tv, outl=0.01)
+    for sx in (1, -1): cube(f'TV_side{sx}', C, (sx * (W / 2 + 0.08), 0.1, Z0 + Hh / 2), (0.16, D + 0.2, Hh + 0.32), body, tv, outl=0.01)
+    cube('TV_back', C, (0, D / 2 + 0.15, Z0 + Hh / 2), (W + 0.3, 0.1, Hh + 0.32), body, tv, outl=0.01)
+    cube('TV_stand', C, (0, 0.1, Z0 / 2 - 0.08), (0.3, 0.3, Z0 - 0.16), body, tv, outl=0.008)
+    cube('TV_foot', C, (0, 0.1, 0.04), (0.9, 0.6, 0.08), body, tv, outl=0.008)
+    cube('TV_led', C, (W / 2 - 0.05, -D / 2 + 0.03, Z0 - 0.08), (0.05, 0.02, 0.03), flat('X_led', '#4aff6a', 3.0), tv, outl=0)
+    cube('TV_bg', C, (0, D / 2 + 0.08, Z0 + Hh / 2), (W, 0.02, Hh), flat('TV_bgf', '#3a1a5a', 1.2), tv, outl=0)   # her studio backdrop: violet glow
+    wx, wy = tvw(0.0, 0.2)
+    Q = queen_witch('TVW', C, (wx, wy, Z0 + Hh / 2 - 1.2), face=rtv, mood='smug'); Q['root'].scale = (0.6, 0.6, 0.6)   # her FACE fills the screen (hat runs up inside the box)
+    plight('L_tvin', C, (tvw(0, -0.2)[0], tvw(0, -0.2)[1], Z0 + 0.6), '#ffe6d0', 4, 0.2)
+    plight('L_tvspill', C, (tvw(0, -1.0)[0], tvw(0, -1.0)[1], Z0 + 0.5), '#9a7aff', 140, 0.8)                       # screen light spills onto the officials
+    # the desk they hide behind + the three officials crouched behind it, turned toward the TV
+    c45, s45 = math.cos(r45), math.sin(r45); f = (-c45, -s45); p_ = (c45, -s45); c0 = (0.72, 0.55)
+    cube('HIDE_desk', C, (0.85, 0.12, 0.5), (1.85, 0.6, 1.0), toon('O_desk2', '#6a3e22', '#341c0e'), outl=0.014)          # desk square to camera
+    for k in range(3): cube(f'HIDE_paper{k}', C, (0.3 + k * 0.55, 0.1, 1.01), (0.3, 0.38, 0.008), toon('O_form', '#f6ead0', '#c8b48a'), rot=(0, 0, 0.2 * (k - 1)), outl=0.003)
+    for i, x in enumerate((0.3, 0.85, 1.4)):                                                        # side by side (nobody hidden behind anybody), all turned to the TV
+        o = official(f'OF{i}', C, (x, 0.62, -0.28), face=math.radians(-35), sweat=True)
+        o['arms']['L'].rotation_euler = (-1.3, 0, 0.2); o['arms']['R'].rotation_euler = (-1.3, 0, -0.2)
+    cam = camera('CAM', C, (0.1, -3.75, 1.8), (0.1, 0.45, 1.42), lens=31, roll=math.radians(-3))    # longer lens from further back: TV face + peeking officials packed together, little desk
+    render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT)
 elif shot == '17':  # "known to wear purple": a rail of purple suits, he knots a purple tie
     office(C)
     cube('RAIL', C, (0, 0.9, 2.15), (2.8, 0.05, 0.05), toon('V_metal', '#b8b8c0', '#5a5a64'), outl=0.004)

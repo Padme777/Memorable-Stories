@@ -213,13 +213,22 @@ elif n == 15:  # he blows with everything he has... cheeks inflate... nothing ("
     for k in range(8): key(hd, 'rotation_euler', 0.6 + k * 0.12, (-0.1 + 0.03 * (-1) ** k, 0, 0.02 * (-1) ** k))   # straining shake
     key(hd, 'rotation_euler', 1.9, (0.15, 0, 0)); key(hd, 'rotation_euler', 2.4, (0.2, 0, 0))                   # then the sad droop
     push_in(cam, 0.2)
-elif n == 16:  # night blue: the huddle leans in over the glowing crystal-ball app
-    for i, sg in ((1, 1), (2, -1)):
+elif n == 16:  # she narrows her eyes on the TV -> all three DUCK at once -> slowly peek back up
+    NARROW, DUCK = 1.35, 1.55
+    for sx in (1, -1):                                                     # the glare
+        for nm in (f'TVW_eyeW{sx}', f'TVW_eyeP{sx}'):
+            e_ = O.get(nm)
+            if e_: s0 = tuple(e_.scale); key(e_, 'scale', NARROW - 0.05, s0); key(e_, 'scale', NARROW + 0.12, (s0[0], s0[1], s0[2] * 0.4))
+        br = O.get(f'TVW_brow{sx}')
+        if br: r0 = br.rotation_euler.copy(); key(br, 'rotation_euler', NARROW - 0.05, tuple(r0)); key(br, 'rotation_euler', NARROW + 0.12, (r0.x, sx * 0.45, r0.z))
+    th = O['TVW_head']; key(th, 'rotation_euler', NARROW - 0.1, (0, 0, 0)); key(th, 'rotation_euler', NARROW + 0.15, (-0.12, 0, 0))   # leans in at them
+    bg = O['TV_bg']
+    for i in range(3):
         r = O[f'OF{i}']; e = r.location.copy()
-        key(r, 'location', 0, (e.x - 0.2 * sg, e.y - 0.05, e.z))                     # start further OUT, creep IN to peek: never overlapping
-        for j in range(1, 9): key(r, 'location', j * 0.15, (e.x - 0.2 * sg * (1 - j / 8) + 0.012 * (-1) ** j, e.y - 0.05 * (1 - j / 8), e.z))   # nervous tremble
-    o = O['PH_orb']; s0 = tuple(o.scale)
-    for j in range(7): key(o, 'scale', j * 0.45, tuple(v * (1.25 if j % 2 else 1.0) for v in s0))
+        for j in range(int(DUCK / 0.1)): key(r, 'location', j * 0.1, (e.x + 0.01 * (-1) ** (j + i), e.y, e.z + 0.008 * (-1) ** j))   # trembling peek
+        key(r, 'location', DUCK, tuple(e)); key(r, 'location', DUCK + 0.1, (e.x, e.y, e.z - 0.7))                                   # DUCK (all at once)
+        key(r, 'scale', DUCK + 0.08, (1, 1, 1)); key(r, 'scale', DUCK + 0.12, (1.06, 1.06, 0.9)); key(r, 'scale', DUCK + 0.25, (1, 1, 1))
+        key(r, 'location', 2.3 + 0.12 * i, (e.x, e.y, e.z - 0.7)); key(r, 'location', 2.9 + 0.12 * i, (e.x, e.y, e.z - 0.12))         # slowly peek back: eyes only
     push_in(cam, 0.3)
 elif n == 17:  # he knots the purple tie; the purple suits sway on the rail
     for sd, z in (('L', -0.6), ('R', 0.6)):
@@ -391,6 +400,8 @@ elif n in (14, 15):   # the crowd keeps moving (every third fan bobs) + 15: a sa
         for j in range(int(D / 0.3) + 1): key(o, 'location', j * 0.3, (e.x, e.y, e.z + (0.12 if (j + k) % 2 else 0)))
     if n == 14: burst('WHIP', wp('REF_handR', 0.68), 0.68, n_=6, size=0.6)
     else: particles('PUFF', wp('REF_whistle', 1.85) + Vector((0, -0.1, 0)), 1.85, 2.05, 5, (0, -0.25, 0.15), '#d8d8e0', size=0.05, spread=0.03, seed=15, strength=0.9)
+elif n == 16:
+    shake(1.57, 0.03)
 elif n == 18:
     shake(0.2 + 5 * 0.1, 0.045)
 elif n == 21:
