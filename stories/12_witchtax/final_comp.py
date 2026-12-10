@@ -31,8 +31,8 @@ subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '
 
 # 2) overlay layer (RGBA PNG per frame): captions + stamps + meter (meter frames at 30 fps from brand/meter_seq.html)
 MSEQ = '/tmp/mseq30'
-def hook(im, t):                                          # frame-0 hook boxes (readable by 0.5 s), slam in on the first frames
-    for k, (txt, cy, fill, ink, rot) in enumerate((('ROMANIA TAXED A WITCH', 250, (246, 234, 208, 255), (28, 19, 13), 2), ('SHE CURSED THEM BACK', 400, (226, 48, 47, 255), (255, 255, 255), -2))):
+def hook(im, t):                                          # frame-0 hook boxes (readable by 0.5 s), slam in; lower-middle band because the meter owns the top-left from frame 0
+    for k, (txt, cy, fill, ink, rot) in enumerate((('ROMANIA TAXED A WITCH', 1160, (246, 234, 208, 255), (28, 19, 13), 2), ('SHE CURSED THEM BACK', 1300, (226, 48, 47, 255), (255, 255, 255), -2))):
         u = min(1.0, max(0.0, (t - k * 0.12) / 0.15))
         if u <= 0: continue
         F = ImageFont.truetype(A.FP, int(64 * (1.25 - 0.25 * u))); d = ImageDraw.Draw(im); w = d.textlength(txt, font=F); Wb, Hb = int(w + 64), int(104 * (1.25 - 0.25 * u))
