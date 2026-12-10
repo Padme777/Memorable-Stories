@@ -190,10 +190,10 @@ if shot == '16':  # "Here's the thing. The people in charge were scared of her t
     M = official('OF0', C, (0, 0.2, 0), face=0.0)
     M['arms']['L'].rotation_euler = (-1.1, 0, 0.25); M['arms']['R'].rotation_euler = (-1.1, 0, -0.25); M['head'].rotation_euler = (0.35, 0, 0)
     phone('PH', C, (0, -0.48, 0.98), rot=(0.25, 0, 0)); bpy.data.objects['PH'].scale = (1.8, 1.8, 1.8)   # he shows the others: screen toward us, orb glowing
-    for i, (x, f) in enumerate(((-0.76, -30), (0.76, 30))):     # spaced so the three bodies never touch
+    for i, (x, f) in enumerate(((-0.76, 30), (0.76, -30))):     # spaced so the three bodies never touch; both turned IN toward the phone
         o = official(f'OF{i+1}', C, (x, 0.05, 0), face=math.radians(f), sweat=True); o['head'].rotation_euler = (0.3, 0, 0)
     plight('L_screen', C, (0, -0.3, 1.25), '#b88aff', 45, 0.1)          # screen glow lights the faces from below
-    cam = camera('CAM', C, (0.2, -2.9, 1.75), (0.0, -0.1, 1.2), lens=27, roll=math.radians(-4))
+    cam = camera('CAM', C, (0.15, -3.3, 1.75), (0.0, -0.1, 1.2), lens=27, roll=math.radians(-4))
     render_setup(int(1080 * scale), int(1920 * scale), samples=32); lit_setup(**NIGHT); dof(cam, bpy.data.objects['OF0_head'], 3.5)
 elif shot == '17':  # "known to wear purple": a rail of purple suits, he knots a purple tie
     office(C)
