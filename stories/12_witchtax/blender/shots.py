@@ -198,14 +198,29 @@ if shot == '16':  # "Here's the thing. The people in charge were scared of her t
     cube('TV_stand', C, (0, 0.1, Z0 / 2 - 0.08), (0.3, 0.3, Z0 - 0.16), body, tv, outl=0.008)
     cube('TV_foot', C, (0, 0.1, 0.04), (0.9, 0.6, 0.08), body, tv, outl=0.008)
     cube('TV_led', C, (W / 2 - 0.05, -D / 2 + 0.03, Z0 - 0.08), (0.05, 0.02, 0.03), flat('X_led', '#4aff6a', 3.0), tv, outl=0)
-    cube('TV_bg', C, (0, D / 2 + 0.08, Z0 + Hh / 2), (W, 0.02, Hh), flat('TV_bgf', '#3a1a5a', 1.2), tv, outl=0)   # her studio backdrop: violet glow
-    wx, wy = tvw(0.0, 0.2)
-    Q = queen_witch('TVW', C, (wx, wy, Z0 + Hh / 2 - 1.2), face=rtv, mood='smug'); Q['root'].scale = (0.6, 0.6, 0.6)   # her FACE fills the screen (hat runs up inside the box)
-    plight('L_tvin', C, (tvw(0, -0.2)[0], tvw(0, -0.2)[1], Z0 + 0.6), '#ffe6d0', 4, 0.2)
+    # the screen: a broadcast picture of Bratara (calm -> glare), two textures mixed by an animated value (no 3D doll in a box)
+    scr = cube('TV_screen', C, (0, -D / 2 + 0.06, Z0 + Hh / 2), (W, 0.01, Hh), flat('TV_tmp', '#000000'), tv, outl=0)
+    m = bpy.data.materials.new('TV_pic'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
+    texdir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex')
+    tc = nt.nodes.new('ShaderNodeTexImage'); tc.image = bpy.data.images.load(os.path.join(texdir, 'tv_calm.png'))
+    tg = nt.nodes.new('ShaderNodeTexImage'); tg.image = bpy.data.images.load(os.path.join(texdir, 'tv_glare.png'))
+    uv = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping')
+    nt.links.new(uv.outputs['Generated'], mp.inputs['Vector'])
+    mp.inputs['Location'].default_value = (0, 0, 0); mp.inputs['Rotation'].default_value = (math.radians(90), 0, 0)   # cube's generated X/Z -> image U/V
+    sep = nt.nodes.new('ShaderNodeSeparateXYZ'); com = nt.nodes.new('ShaderNodeCombineXYZ'); nt.links.new(uv.outputs['Generated'], sep.inputs['Vector'])
+    nt.links.new(sep.outputs['X'], com.inputs['X']); nt.links.new(sep.outputs['Z'], com.inputs['Y'])
+    nt.links.new(com.outputs['Vector'], tc.inputs['Vector']); nt.links.new(com.outputs['Vector'], tg.inputs['Vector'])
+    val = nt.nodes.new('ShaderNodeValue'); val.name = 'GLARE'; val.outputs[0].default_value = 0.0
+    mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'
+    nt.links.new(val.outputs[0], mix.inputs['Factor']); nt.links.new(tc.outputs['Color'], mix.inputs[6]); nt.links.new(tg.outputs['Color'], mix.inputs[7])
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value = 1.25; nt.links.new(mix.outputs[2], em.inputs['Color'])
+    out_ = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out_.inputs['Surface'])
+    scr.data.materials.clear(); scr.data.materials.append(m)
+    cube('TV_inner', C, (0, 0.1, Z0 + Hh / 2), (W, D, Hh), flat('TV_dark', '#05050a'), tv, outl=0)   # solid behind the screen
     plight('L_tvspill', C, (tvw(0, -1.0)[0], tvw(0, -1.0)[1], Z0 + 0.5), '#9a7aff', 140, 0.8)                       # screen light spills onto the officials
     # the desk they hide behind + the three officials crouched behind it, turned toward the TV
     c45, s45 = math.cos(r45), math.sin(r45); f = (-c45, -s45); p_ = (c45, -s45); c0 = (0.72, 0.55)
-    cube('HIDE_desk', C, (0.85, 0.12, 0.5), (1.85, 0.6, 1.0), toon('O_desk2', '#6a3e22', '#341c0e'), outl=0.014)          # desk square to camera
+    cube('HIDE_desk', C, (0.85, 0.12, 0.5), (2.3, 0.6, 1.0), toon('O_desk2', '#6a3e22', '#341c0e'), outl=0.014)          # desk square to camera
     for k in range(3): cube(f'HIDE_paper{k}', C, (0.3 + k * 0.55, 0.1, 1.01), (0.3, 0.38, 0.008), toon('O_form', '#f6ead0', '#c8b48a'), rot=(0, 0, 0.2 * (k - 1)), outl=0.003)
     for i, x in enumerate((0.3, 0.85, 1.4)):                                                        # side by side (nobody hidden behind anybody), all turned to the TV
         o = official(f'OF{i}', C, (x, 0.62, -0.28), face=math.radians(-35), sweat=True)
