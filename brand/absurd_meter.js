@@ -86,12 +86,27 @@ let _off = null;                                                     // offscree
 function offscreen() { if (!_off) { _off = document.createElement('canvas'); _off.width = 440; _off.height = 360; } return _off; }
 
 export function absurdMeter(g, t, beats, o = {}) {
+  // COLD OPEN (experiment #13): o.cold={until,rw,finale}. Slams to ABSURD! with its own finale (default fire) for the hook, then a tape-rewind
+  // spin back to MILD over rw seconds; after that the normal beats run (put a [until+rw, 0] beat first).
+  if (o.cold && t < o.cold.until + o.cold.rw) {
+    const c = o.cold, base = { ...o, cold: null };
+    if (t < c.until) {
+      if (!c.ignite) return absurdMeter(g, t, [[0, 1]], { ...base, finale: c.finale ?? 'fire' });   // finale from frame 0
+      if (t < c.ignite) return absurdMeter(g, t, [[0, 0]], base);                                  // calm at MILD until the hit
+      const u = t - c.ignite;                                                                       // 0 -> 100 INSTANTLY on the hit, needle overshoots and rattles
+      return absurdMeter(g, t, [[0, 0], [c.ignite, 1]], { ...base, finale: c.finale ?? 'fire', lv: 1 + 0.07 * Math.exp(-u * 8) * Math.cos(u * 34) });
+    }
+    const u = clamp((t - c.until) / c.rw), e = u * u * (3 - 2 * u);
+    return absurdMeter(g, t, [[-9, 0]], { ...base, lv: .96 * (1 - e), spinA: -2 * Math.PI * e, step: u < .5 ? .96 : 0 });
+  }
   const x = o.x ?? 215, y = o.y ?? 440, s = o.s ?? 1, finale = o.finale ?? 'fire';
   const appear = o.appear ?? (beats[0]?.[0] ?? 0) - 0.15;
   if (t < appear) return;
   const pop = clamp((t - appear) / 0.25), popS = 0.6 + 0.4 * (1 + 2.7 * Math.pow(pop - 1, 3) + 1.7 * Math.pow(pop - 1, 2));
-  const lv = meterLevel(t, beats), tl = target(t, beats);
-  const maxed = tl >= 0.999, peakT = maxed ? beats.find(b => b[1] >= 0.999)[0] : 1e9, sinceP = t - peakT;
+  const lv = o.lv ?? meterLevel(t, beats), tl = o.lv ?? target(t, beats);
+  const maxed = tl >= 0.999; let peakT = maxed ? beats.find(b => b[1] >= 0.999)[0] : 1e9;
+  if (maxed && o.punches) for (const pt of o.punches) if (t >= pt && pt > peakT) peakT = pt;   // re-punch the finale (#13)
+  const sinceP = t - peakT;
   const sinceW = t - (beats[0]?.[0] ?? 0);
 
   // personality: wake-up jolt on beat 1, nervous rattle that grows near the top
@@ -101,12 +116,12 @@ export function absurdMeter(g, t, beats, o = {}) {
   if (maxed && finale === 'freeze') shake = sinceP < .25 ? 4 * (1 - sinceP / .25) : 0;          // frozen solid
   const jx = Math.sin(t * 61) * shake * .6, jy = Math.cos(t * 53) * shake * .4 + wake * .3;
 
-  let needleA = Math.PI + clamp(lv, -0.02, 1.08) * Math.PI;
+  let needleA = Math.PI + clamp(lv, -0.02, 1.08) * Math.PI + (o.spinA ?? 0);
   if (sinceW >= 0 && sinceW < .5) needleA += Math.sin(sinceW * 55) * .12 * Math.exp(-sinceW * 8);   // twitch awake
   if (maxed && finale === 'fire') needleA += Math.sin(t * 47) * .035;
-  if (maxed && finale === 'spin') needleA += Math.max(0, sinceP) * (14 + 10 * Math.sin(sinceP * 2));
+  if (maxed && finale === 'spin') { const sp = Math.max(0, sinceP); needleA += 40 * (1 - Math.exp(-sp / 2.2)) + 0.8 * sp + 0.15 * Math.sin(sp * 7); }   // wild spin that settles into a slow dizzy turn
   if (maxed && finale === 'melt') needleA += clamp(sinceP / 1.5) * .9;                             // needle droops
-  const st = { maxed, sinceP, finale, needleA, step: stepLevel(t, beats) };
+  const st = { maxed, sinceP, finale, needleA, step: o.step ?? stepLevel(t, beats) };
   const punch = maxed && sinceP >= 0 && finale !== 'freeze' ? 1 + 0.22 * Math.exp(-sinceP * 6) * Math.cos(sinceP * 18) : 1;
   const rot = wake * .004 + (maxed && finale === 'spin' ? Math.sin(sinceP * 5) * .12 : 0);
 

@@ -14,3 +14,5 @@ brand/sfx/demo_mix.wav
 
 # rendered frames (never commit)
 renders/
+stories/13_sindarov/board2d/rec/*.mp4
+stories/13_sindarov/skins/*.png

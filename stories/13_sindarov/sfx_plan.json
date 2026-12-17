@@ -1,0 +1,51 @@
+{
+ "_": "#13 meter SFX cues (seconds on vo.mp3 timeline, dB vs file level)",
+ "cues": [
+  [
+   "payoff_fire.wav",
+   1.41,
+   -12
+  ],
+  [
+   "fire_loop.wav",
+   1.41,
+   -14,
+   "trim 2.0, fade out 3.1-3.4"
+  ],
+  [
+   "impact_slam.wav",
+   1.41,
+   -6
+  ],
+  [
+   "rewind.wav",
+   3.45,
+   -9
+  ],
+  [
+   "beat_1.wav",
+   7.42,
+   -9
+  ],
+  [
+   "beat_2.wav",
+   16.09,
+   -9
+  ],
+  [
+   "beat_3.wav",
+   18.7,
+   -8
+  ],
+  [
+   "payoff_explode.wav",
+   26.56,
+   -7
+  ],
+  [
+   "impact_slam.wav",
+   26.56,
+   -6
+  ]
+ ]
+}
