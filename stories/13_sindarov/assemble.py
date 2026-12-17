@@ -5,7 +5,7 @@ W=json.load(open('words.json')); target=float(sys.argv[1]) if len(sys.argv)>1 el
 GAPS={6:0.40,7:0.30,8:0.28}; GAP=0.14; PRE=0.04; POST=0.06; nwords=sum(len(l) for l in W)
 parts=[(max(0,l[0][1]-PRE),l[-1][2]+POST) for l in W]
 dur=sum(b-a for a,b in parts)+sum(GAPS.get(i,GAP) for i in range(len(parts)-1))
-tempo=dur/(nwords/target); print(f'cut length {dur:.2f}s -> tempo x{tempo:.3f} -> {dur/tempo:.2f}s')
+import os; tempo=float(os.environ['TEMPO']) if 'TEMPO' in os.environ else dur/(nwords/target); print(f'cut length {dur:.2f}s -> tempo x{tempo:.3f} -> {dur/tempo:.2f}s')
 f=[];lab=[]
 for i,(a,b) in enumerate(parts):
   f.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st={b-a-0.015:.3f}:d=0.015[s{i}]")

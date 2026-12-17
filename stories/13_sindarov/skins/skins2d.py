@@ -51,16 +51,16 @@ def stamp(im, text, cx, cy, k, col=(255, 205, 60), size=150, ang=-6):
 
 def camera(im, t, t0, punch_times):
     """Slow push-in + handheld drift + punch-in on every hit."""
-    z = 1 + 0.03 * (t - t0)
+    z = 1 + 0.05 * (t - t0)
     for pt in punch_times:
         u = t - pt
         if u >= 0: z += 0.06 * math.exp(-u * 7)
-    sx = 6 * math.sin(t * 1.7) + 4 * math.sin(t * 3.1); sy = 5 * math.cos(t * 1.3)
+    sx = 16 * math.sin(t * 1.1) + 5 * math.sin(t * 2.3); sy = 12 * math.cos(t * 0.9)
     for pt in punch_times:
         u = t - pt
         if 0 <= u < 0.5: sx += 14 * math.exp(-u * 9) * math.sin(u * 60); sy += 10 * math.exp(-u * 9) * math.cos(u * 50)
     a = np.asarray(im.convert('RGB'))[:, :, ::-1]
-    M = cv2.getRotationMatrix2D((W / 2, H / 2 - 100), 0.4 * math.sin(t * 0.9), z); M[0, 2] += sx; M[1, 2] += sy
+    M = cv2.getRotationMatrix2D((W / 2, H / 2 - 100), 0.9 * math.sin(t * 0.8), z); M[0, 2] += sx; M[1, 2] += sy
     a = cv2.warpAffine(a, M, (W, H), borderMode=cv2.BORDER_REFLECT)
     small = cv2.resize(a, (W // 4, H // 4)); hi = cv2.threshold(small, 225, 255, cv2.THRESH_TOZERO)[1]     # bloom
     a = cv2.addWeighted(a, 1.0, cv2.resize(cv2.GaussianBlur(hi, (0, 0), 6), (W, H)), 0.5, 0)
@@ -97,7 +97,12 @@ def case(im, cy, name, col, t_on, t):
     d.rounded_rectangle((90, cy - 190, 990, cy + 190), radius=26, fill=(30, 24, 40, 220), outline=c + (255,), width=6)
     d.rectangle((120, cy + 150, 960, cy + 165), fill=c + (255,))
     gl = L.resize((W // 4, H // 4)).filter(ImageFilter.GaussianBlur(8 if k > 0.5 else 3)).resize((W, H)); im.alpha_composite(gl); im.alpha_composite(L)
-    if k < 1: glow_paste(im, SIL[name], 540, cy - 10, 800, (0, 0, 0), -6, 0)                 # locked: black silhouette
+    if k < 1:                                                                               # locked: floating black silhouette + light sweep
+        glow_paste(im, SIL[name], 540, cy - 10 + 12 * math.sin(t * 2.2 + cy), 800, (0, 0, 0), -6 + 2 * math.sin(t * 1.6 + cy), 0)
+        sw = Image.new('RGBA', (W, H)); ds = ImageDraw.Draw(sw); x = -300 + ((t * 900 + cy) % 1700)
+        ds.polygon([(x, cy - 190), (x + 110, cy - 190), (x - 40, cy + 190), (x - 150, cy + 190)], fill=col + (int(70 * (1 - k)),))
+        m = Image.new('L', (W, H)); ImageDraw.Draw(m).rounded_rectangle((96, cy - 184, 984, cy + 184), radius=22, fill=255)
+        sw.putalpha(Image.fromarray(np.minimum(np.asarray(sw.getchannel('A')), np.asarray(m)))); im.alpha_composite(sw)
     if k > 0:
         u = t - t_on; sc = 1 + 0.12 * math.exp(-u * 7)
         s = IMG[name].copy(); s.putalpha(s.getchannel('A').point(lambda v: int(v * k)))

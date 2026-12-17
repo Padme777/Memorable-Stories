@@ -38,9 +38,9 @@ SFX cues: `sfx_plan.json` (fire, rewind, beat 1–3, payoff_explode).
 | 20 | 37.6–40.0 | And his family could only pay for one chess career | Modest family kitchen: parents at the table with ONE coin jar; two little brothers play chess on the floor | Warm home light |
 | 21 | 40.0–42.9 | so his little brother, a world champion as a kid, had to quit | Younger brother (with two small trophies) quietly packs his board into a box and slides it across to Javokhir | Emotional beat; meter stays in its exploded state, no SFX |
 | 22 | 43.1–45.1 | Now he's won over a million dollars | Back to the stage, warm gold: confetti, the champion lifts the trophy | Caption "$1,000,000+" accent |
-| 23 | 45.1–48.7 | and his Team Vitality teammate ropz posted: "Dragon Lore is coming." | 2D phone overlay: a chat-style post bubble "Dragon Lore is coming" (no logos, no real UI); behind it the golden dragon rifle glows again | Text only as a flat 2D overlay |
+| 23 | 43.1–50.8 | Now he's won over a million dollars, but he never had to buy the Dragon Lore. Two days after the title, a Counter-Strike caster gave him his own, for free. | Our own 2D trade-offer card (no Steam UI, no logos): the Dragon Lore slides into his inventory, "$0" stamp on "for free" | Source: pley.gg + UzDaily, 12 Dec 2026 (launders promised 9 Dec, Sindarov thanked him 12 Dec) |
 | 24 | 48.9–52.9 | Honestly, the best sacrifice of his career wasn't on the board. It was his brother's. | Close-up: the two brothers (grown up) side by side; the little brother claps, Javokhir puts an arm around him | Softest moment; music swells |
-| 25 | 53.1–54.6 | …and that's a true story. | Pull back over the board, his hand lifts the rook → match-cut to frame 0 (loop) | Loop bridge ≤1 s |
+| 25 | 55.4–56.9 | …and that's a true story. | Pull back over the board, his hand lifts the rook → match-cut to frame 0 (loop) | Loop bridge ≤1 s |
 
 ## New builds (add to the shared library afterwards)
 chess set + stage + arm-to-hand rig (done), gaming desk + monitors + headset, skin rack (knives, gloves), two display cases + our two rifle designs, kid version + bedroom, family kitchen + coin jar, cardboard box, confetti, generic opponent (stylized, not a likeness).
@@ -49,4 +49,4 @@ Reuse from #12: `birthday_cake`, `certificate`, `phone`, `client`, `plight`, `cl
 ## Facts on screen (all with 2+ sources)
 game 6 13...Rxf3, won in 25 moves · lost game 11 · game 12 on his 21st birthday, 33...Qe2+, Gukesh resigned · title clinched with a draw in game 13 ·
 CS when nervous, skins after big wins, 11 knives + 9 glove pairs · promise: Dragon Lore + Wild Lotus, ~$20.6K FN pair · GM at 12, then distracted by games, peers passed him ·
-family could fund one career, brother Islombek (two world titles as a kid) quit · ropz: "Dragon lore is coming" · over $1M guaranteed prize.
+family could fund one career, brother Islombek (two world titles as a kid) quit · caster launders gifted him an AWP Dragon Lore (promised 9 Dec, received 12 Dec; pley.gg, UzDaily) · over $1M guaranteed prize.

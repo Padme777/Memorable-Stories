@@ -112,7 +112,8 @@ def skin_reveal(im, t, sx, sy, t_in=2.45, t_land=2.75, t_out=3.15):
 def sq_xy(sq): f, r = sq; return f + 0.5, 7 - r + 0.5        # centre of a square in board-square units (a8 = 0,0)
 
 class Sac:
-    def __init__(self, seg, rec_pre, rec_land, fen_pre, frm, to, t_cut, hit, t_out=0.9, col=(230, 230, 60), check=None):
+    def __init__(self, seg, rec_pre, rec_land, fen_pre, frm, to, t_cut, hit, t_out=0.9, col=(230, 230, 60), check=None, blast=True):
+        self.blast = blast
         self.seg, self.frm, self.to, self.t_cut, self.hit, self.t_out, self.col, self.check = seg, frm, to, t_cut, hit, t_out, col, check
         fill = empty_same_colour(fen_pre, frm)
         self.bg = tex(rec_pre, erase=frm, fill=fill); self.land = tex(rec_land); self.spr = sprite(rec_pre, frm); self.full = tex(rec_pre)
@@ -171,7 +172,7 @@ class Sac:
                 st = min(1, u / 0.12) * 1.1 + 0.6 * math.exp(-u * 3)
                 f = M.fire_layer([(-40, H - 260), (W + 40, H - 260)], t, st * 0.7)
                 if f: im = Image.alpha_composite(im, f)
-            else:
+            elif self.blast:
                 ex = M.blast_layer(u, X, Y)
                 if ex: im = Image.alpha_composite(im, ex)
             im = Image.alpha_composite(im, D.fx_layer(u, X, Y))
